@@ -1,14 +1,31 @@
 # Project document contract
 
-Reuse existing canonical files and names. Scale documentation to the project:
-keep a tiny project's contract and short plan in one document; use the following
-roles for work that benefits from separate documents.
+- [`README.md`](#readmemd)
+- [`spec.md`](#specmd)
+- [Quality bar](#quality-bar)
+- [`docs/implementation-plan.md`](#docsimplementation-planmd)
+- [`docs/future-ideas.md`](#docsfuture-ideasmd)
+- [`AGENTS.md`](#agentsmd)
 
-Choose a combined contract/plan or separate files. Keep task lists and status in
-exactly one location; link to the backlog from other documents instead of copying
-its steps or checkboxes. For a specification-only request, record the intended
-agent handoff in the contract. During an authorized bootstrap, add durable agent
+Reuse existing canonical files and names. Apply the README guidance whenever the
+project has a `README.md`. Keep a tiny project's contract and short plan in one
+document. Split them when the project benefits from separate documents.
+
+Keep task lists and status in exactly one location. Link to the backlog from
+other documents. For a specification-only request, record the intended agent
+handoff in the contract. During an authorized bootstrap, add durable agent
 guidance when future work needs it.
+
+## `README.md`
+
+Keep `README.md` focused on running, configuring, and verifying the project
+locally: prerequisites, fresh-checkout setup, runtime configuration, core usage,
+and local verification commands. If hosted CI enforces the shared checks, put
+any local hook installation steps in an optional section of `README.md`.
+
+Do not duplicate GitHub Actions triggers, path filters, concurrency queues, or
+internal CI/CD mechanics in `README.md`; keep workflow files as the single
+source of truth for CI behavior.
 
 ## `spec.md`
 

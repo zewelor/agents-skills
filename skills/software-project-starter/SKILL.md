@@ -31,8 +31,8 @@ Before implementation, select project-local skills using the stack guidance and
   Renovate and Docker only when those choices are undecided.
 - [Testing](references/testing.md): briefly assess PBT, stateful testing, and
   formal methods against concrete risks before finalizing the contract.
-- [Project documents](references/project-docs.md): for contracts, plans, and
-  durable project guidance.
+- Read [Project documents](references/project-docs.md) before writing or updating
+  a `README.md`, project contract, plan, or durable agent guidance.
 - [Docker](references/docker.md): after Docker is selected; apply image-build
   guidance when building project-owned images.
 - [Go](references/go.md) or [Ruby](references/ruby.md): for the selected stack.
