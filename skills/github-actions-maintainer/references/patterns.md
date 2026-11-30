@@ -5,8 +5,7 @@
 - [1. Read-Only PR Verification (`verify.yaml`)](#1-read-only-pr-verification-verifyyaml)
 - [2. Current-Main App CI and GHCR Publish (`ci.yaml`)](#2-current-main-app-ci-and-ghcr-publish-ciyaml)
 - [3. Filtered Image Publish, Recovery, and Manual Diagnostic (`image.yaml`)](#3-filtered-image-publish-recovery-and-manual-diagnostic-imageyaml)
-- [4. Monthly GHCR Cleanup — Stage-1 Dry-Run (`ghcr-cleanup.yaml`)](#4-monthly-ghcr-cleanup--stage-1-dry-run-ghcr-cleanupyaml)
-- [5. Compose Test Fixture Modifier](#5-compose-test-fixture-modifier)
+- [4. Compose Test Fixture Modifier](#4-compose-test-fixture-modifier)
 
 Use these copy-and-fill workflows as starting structures. Before committing,
 substitute repository-specific toolchain/test commands, verify current upstream
@@ -60,7 +59,7 @@ jobs:
       - uses: actions/checkout@<40-char-sha> # vX.Y.Z
         with:
           persist-credentials: false
-      # Set up repository toolchain; insert Pattern 5 if tests need Compose services.
+      # Set up repository toolchain; insert Pattern 4 if tests need Compose services.
       - name: Run tests
         run: just test
 ```
@@ -99,7 +98,7 @@ jobs:
       - uses: actions/checkout@<40-char-sha> # vX.Y.Z
         with:
           persist-credentials: false
-      # Set up repository toolchain (insert Pattern 5 if tests need Compose services).
+      # Set up repository toolchain (insert Pattern 4 if tests need Compose services).
       - name: Run verification
         run: just ci-checks
 
@@ -112,7 +111,7 @@ jobs:
       contents: read
       packages: write
     concurrency:
-      # Preserve an existing repo key if present; share across publish, promotion, and cleanup.
+      # Preserve an existing repo key if present; share across publish and promotion.
       group: ghcr-${{ github.repository }}
       queue: max
       cancel-in-progress: false
@@ -363,59 +362,7 @@ jobs:
             >> "${GITHUB_STEP_SUMMARY}"
 ```
 
-## 4. Monthly GHCR Cleanup — Stage-1 Dry-Run (`ghcr-cleanup.yaml`)
-
-Keep starter cleanup literally `dry-run: true` so copying it cannot delete
-packages. Confirm package **Admin** access, review dry-run logs, and obtain
-explicit authorization before moving to Stage-2 live deletion per
-[GHCR Cleanup](cleanup.md#two-stage-dry-run-rollout).
-
-```yaml
-name: Monthly GHCR cleanup
-
-on:
-  schedule:
-    - cron: '27 3 1 * *'
-  workflow_dispatch:
-
-permissions: {}
-
-jobs:
-  cleanup:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      packages: write
-    concurrency:
-      # Must match the exact group used by publish and promotion jobs for this package.
-      group: ghcr-${{ github.repository }}
-      queue: max
-      cancel-in-progress: false
-    steps:
-      - name: Require default branch for manual cleanup
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          if [[ "${GITHUB_REF}" != "refs/heads/${DEFAULT_BRANCH}" ]]; then
-            echo "::error::Run GHCR cleanup from the default branch (${DEFAULT_BRANCH})."
-            exit 1
-          fi
-
-      - name: Preview old GHCR versions (Stage 1 dry-run)
-        uses: dataaxiom/ghcr-cleanup-action@<40-char-sha> # vX.Y.Z (latest stable)
-        with:
-          package: ${{ github.event.repository.name }} # package name only, no ghcr.io/<owner>/ prefix
-          older-than: 60 days
-          keep-n-tagged: 10
-          delete-untagged: true # omit completely if using keep-n-untagged
-          exclude-tags: latest,v* # add buildcache if registry Buildx cache is used
-          validate: true # multi-arch safety (warns only); default false suffices for single-platform
-          delete-partial-images: false
-          dry-run: true
-```
-
-## 5. Compose Test Fixture Modifier
+## 4. Compose Test Fixture Modifier
 
 When local integration tests already define a Compose fixture, reuse the same
 file in CI rather than duplicating `services:` blocks or env vars (record why

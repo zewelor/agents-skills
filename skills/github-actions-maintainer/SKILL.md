@@ -1,6 +1,6 @@
 ---
 name: github-actions-maintainer
-description: Maintain GitHub Actions workflows, permissions, and publishing boundaries. Use for designing, writing, reviewing, or debugging workflows, changing CI test services, and evaluating how build, test, or deployment inputs affect job selection even when workflow files are unchanged.
+description: Maintain GitHub Actions workflows, permissions, and publishing boundaries. Use for designing, writing, reviewing, debugging, or retiring workflows, changing CI test services, and evaluating how build, test, or deployment inputs affect job selection even when workflow files are unchanged.
 ---
 
 # GitHub Actions Maintainer
@@ -58,7 +58,7 @@ Follow these steps in order and read only the references that apply to the task:
 
 1. **Choose a baseline workflow structure.** Identify the repository's release
    unit and whether it needs read-only PR checks, current-main GHCR publishing,
-   filtered publishing, or GHCR cleanup. Start from the copy-and-fill workflows
+   or filtered publishing. Start from the copy-and-fill workflows
    and Compose fixture modifier in
    [canonical workflow patterns](references/patterns.md).
 2. **Define triggers, selection, and concurrency.** Before changing triggers,
@@ -69,18 +69,17 @@ Follow these steps in order and read only the references that apply to the task:
    fork, or `workflow_dispatch` handling, job permissions, secrets, artifacts,
    or `uses:` references, read
    [trust boundaries and pinning](references/trust.md).
-4. **Configure container builds, GHCR publishing, and cleanup** (only when
-   container images or releases are in scope):
+4. **Configure container builds and GHCR publishing** (when container
+   images or releases are in scope):
+   - Preserve GHCR image versions and retire automated deletion per the [retention policy](references/publishing.md#image-retention).
    - Verify whether each built or tested image actually needs registry
-     publication even when cleanup is outside the task.
+     publication.
    - Before changing Docker builds, native smoke tests, multi-platform targets,
      Buildx cache, or build reproducibility, read
      [Docker builds and Buildx cache](references/docker-build.md).
    - Before changing GHCR addressing, publish models, tags, shared write locks,
      freshness checks, deploy webhooks, or releases, read
      [GHCR publishing and releases](references/publishing.md).
-   - Before adding, reviewing, or retiring GHCR cleanup and retention rules,
-     read [GHCR cleanup and retention](references/cleanup.md).
 5. **Tune CI runtime or dependency churn** (only when explicitly in scope).
    Before changing runner labels (`ubuntu-slim`), grouping jobs, caching Go
    tests/linters, or tuning Renovate digest-update cadence, read
@@ -102,7 +101,7 @@ without authorization.
   selection-only edits, validate YAML syntax and the event/path matrix without
   running full application or image suites unless required.
 - **Hosted evidence and handoff:** When acceptance requires hosted CI,
-  publication, cleanup, or deployment proof, inspect an available run matching
+  publication or deployment proof, inspect an available run matching
   the target revision and event (including affected steps and outcomes). Report
   missing hosted proof explicitly instead of assuming it passed.
 - Finish with `git diff --check` and a focused diff review. Separate

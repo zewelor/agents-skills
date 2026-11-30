@@ -45,8 +45,7 @@ orchestration here.
     cross-ref reuse beyond GitHub cache visibility is genuinely required (a
     manual event alone does not justify registry cache). Specify the full OCI
     reference, grant `packages: write` only to exporting jobs per
-    [Trust Boundaries](trust.md), protect `:buildcache` in
-    [GHCR Cleanup](cleanup.md), and place an inline YAML comment directly next
+    [Trust Boundaries](trust.md), and place an inline YAML comment directly next
     to the cache config explaining why that backend was chosen:
 
     ```yaml

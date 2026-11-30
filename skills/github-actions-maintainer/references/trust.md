@@ -21,7 +21,7 @@
 - Avoid `pull_request_target` with checkout or execution of pull-request code.
   If unavoidable, keep the job metadata-only and never execute content from the
   untrusted ref.
-- Gate live `workflow_dispatch` publish, deployment, cleanup, or sync mutations
+- Gate live `workflow_dispatch` publish, deployment, or sync mutations
   to the trusted default branch (or a protected environment). Reserve arbitrary
   selected refs for read-only verification or isolated diagnostic tags
   (`manual-<7>`).
@@ -61,7 +61,7 @@ Start from this baseline and add scopes only when a step proves the need:
   package's **Manage Actions access** settings; `packages: read` alone does not
   grant cross-repository access.
 - Keep `packages: read` for pulls and grant `packages: write` only on actual
-  mutation jobs (push, registry cache export, cleanup).
+  mutation jobs (push, registry cache export).
 - Grant `id-token: write` only to jobs that request OIDC tokens or generate
   attestations requiring them.
 - Treat caller permissions as the ceiling for reusable workflows: nested

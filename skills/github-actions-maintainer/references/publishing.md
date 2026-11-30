@@ -3,6 +3,7 @@
 ## Contents
 
 - [Publication Need and Gates](#publication-need-and-gates)
+- [Image Retention](#image-retention)
 - [GHCR Package Addressing](#ghcr-package-addressing)
 - [Publication Models](#publication-models)
 - [Tag and Channel Contracts](#tag-and-channel-contracts)
@@ -17,20 +18,32 @@
   external repositories) needs the image in GHCR. For test-only images (such as
   unused `:ci` pushes), build and use them locally without pushing, and propose
   removing unnecessary pushes. If consumer need remains unclear after
-  inspection, report findings, ask who pulls the image, and defer push and
-  cleanup changes until clarified.
+  inspection, report findings, ask who pulls the image, and defer publication
+  changes until clarified.
 - Publish only from trusted events per artifact, gated on same-revision
   verification via job-level `uses:` and `needs:` per [Events](events.md), with
   least-privilege `GITHUB_TOKEN` scopes per [Trust Boundaries](trust.md).
 - Deploy and roll back by immutable digest even when a mutable tag is used
   during builds.
 
+## Image Retention
+
+- Preserve tagged and untagged GHCR image versions. Do not add or keep
+  automated deletion of GHCR image versions in scheduled or manually
+  dispatched workflows, publisher jobs, or scripts.
+- Retire existing automated cleanup, remove its workflow references, and
+  preserve publishing jobs and shared publish/promotion locks.
+- [GHCR storage and bandwidth are currently free](https://docs.github.com/en/billing/concepts/product-billing/github-packages).
+  Keep older digests pullable for pinned deployments and rollbacks.
+  Remove a retired package manually only with explicit authorization and
+  after identifying its remaining consumers.
+
 ## GHCR Package Addressing
 
 - Reuse the repository's existing package address when modifying established
   workflows. If the workflow address disagrees with `README.md`, `justfile`, or
-  consumer manifests, reconcile with actual consumers before changing publish or
-  cleanup targets.
+  consumer manifests, reconcile with actual consumers before changing the
+  publication target.
 - Inline the image reference when it appears once; extract a shared `IMAGE`
   variable when referenced multiple times.
 - Derive new addresses consistently (`docker/metadata-action` normalizes
@@ -40,8 +53,6 @@
     `-<component>` suffix for additional packages).
   - Independent package name:
     `ghcr.io/${{ github.repository_owner }}/<explicit-name-or-input>`.
-- Pass only the **package name** (without `ghcr.io/<owner>/`) to GHCR cleanup
-  actions.
 
 ## Publication Models
 
@@ -72,9 +83,7 @@ example in `.github/workflows/README.md` or workflow header comments):
 - For GitOps `latest`-tracking packages, publish `latest` plus a short-SHA
   lookup alias (`sha-<7>`, the default of `docker/metadata-action` `type=sha`,
   or the repository's documented alias) in one build. Treat a short-SHA tag as a
-  rebuildable lookup alias — it also lets `keep-n-tagged` preserve recent
-  history after `latest` moves, while deployment and rollback still pin the
-  immutable digest.
+  lookup alias. Pin the immutable digest for deployment and rollback.
 - In `docker/metadata-action`, set `flavor: latest=false` by default and add
   `latest` explicitly for the intended event. Default `flavor: latest=auto`
   silently adds `latest` on `type=ref,event=tag` and `type=semver` pushes even
@@ -91,8 +100,8 @@ example in `.github/workflows/README.md` or workflow header comments):
 
 ## Package Write Locks and Freshness
 
-- Share one job-level `concurrency` group per GHCR package across publish,
-  promotion, and cleanup jobs (`queue: max`, `cancel-in-progress: false`; see
+- Share one job-level `concurrency` group per GHCR package across publish
+  and promotion jobs (`queue: max`, `cancel-in-progress: false`; see
   [Events](events.md#concurrency-queues-and-reruns) for queue limits). Preserve
   the repository's existing concurrency key when modifying or pairing workflows;
   for new setups default to `ghcr-${{ github.repository }}` (or

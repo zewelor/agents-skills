@@ -121,8 +121,8 @@
 
 - Scope concurrency to the release unit or shared mutable destination (see
   [GHCR Publishing](publishing.md#package-write-locks-and-freshness) for
-  package locks). Keep PR verification cancellation independent of publish,
-  cleanup, and `merge_group` queues, and prevent reusable workflows from
+  package locks). Keep PR verification cancellation independent of publish and
+  `merge_group` queues, and prevent reusable workflows from
   cancelling callers or unrelated runs.
 - Account for native
   [concurrency limits](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency):
