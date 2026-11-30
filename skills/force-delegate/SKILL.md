@@ -43,19 +43,12 @@ Handle actual dispatch failures as described above; do not add a preliminary
 availability inventory.
 
 For implementation, plan the existing `reviewer` as the default independent
-reviewer unless the user overrides that choice. Ask once, early in the agreed
-delivery scope, whether the user also wants AGY or another named reviewer.
-Make answering easy: offer the default reviewer alone and the default reviewer
-plus AGY; allow a named alternative in free text. Ask for a model or reasoning
-level only when the selected alternative has no usable configured default.
-The default reviewer is already independent of implementation; this question
-is about an additional review. Reuse an existing answer instead of asking
-again each turn or after each fix. An unanswered question leaves extra review
-unselected; continue execution, validation, and the default review.
-
-For selected AGY review, read the installed `agy:reviewer` skill before dispatch
-and use its jobs workflow for collection. Report an unavailable selected
-reviewer and ask before substituting unless a fallback is already authorized.
+reviewer unless the user overrides that choice. Run an additional review only
+when the user requests it. Before sending work to any external reviewer,
+confirm the exact data scope unless the user already authorized that transfer.
+If a selected reviewer has a dedicated skill, follow its dispatch and
+collection instructions within the approved scope. If a reviewer is unavailable,
+report it and ask before substituting unless a fallback is already authorized.
 Do not start a review round for research-only or formatting-only work unless
 the user requests it or a concrete risk warrants it.
 
@@ -75,8 +68,8 @@ diffs, and perform the decisive checks. Fix small integration defects directly;
 send substantive gaps back as focused follow-ups. Do not rerun every worker
 check without a new failure, change, or unresolved concern.
 
-For implementation, send the stable combined result and requirements to the
-default reviewer with fresh context, without the implementer's conclusions.
+For implementation, give the selected independent reviewer the stable combined
+result and requirements. Provide fresh context without the implementer's conclusions.
 Run any user-selected extra review independently as well; that explicit choice
 permits an additional reviewer beyond the usual one broad review. Resolve
 actionable findings and verify their fixes with focused checks or a focused

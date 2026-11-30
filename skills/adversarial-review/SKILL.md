@@ -29,14 +29,18 @@ Put any probes or fixtures in an isolated temporary workspace.
 
 ## Dispatch an independent reviewer
 
-If the user has not selected a reviewer for this review, ask them to choose the
-configured read-only Codex `reviewer` or `$agy:reviewer`. Wait for the selection
-before dispatch. Give the selected reviewer fresh context for the first pass
+Use the configured read-only `reviewer` agent unless the user selects another
+reviewer for this review. Give the reviewer fresh context for the first pass
 and honor any specified model the host supports. Add a second reviewer only on
 explicit request for distinct coverage. When paired with
 `$guided-review auto`, use its staged target and run one independent reviewer
 in its existing review slot. Give that reviewer the same fingerprint and request
 an explicit accept or hold with any material uncertainty.
+
+Before using an external reviewer, confirm what may be shared unless the user
+already authorized that transfer. Ask before dispatch if a reviewer cannot
+honor the approved limits. If the selected reviewer has a dedicated skill,
+follow its dispatch and collection instructions within the approved scope.
 
 Give each reviewer the target, intent, constraints, focus, and relevant check
 results within the approved disclosure scope. On the first pass, withhold your
@@ -47,10 +51,6 @@ location, consequence, reproduction command, and observed versus expected
 result, or the specific check still needed. For plans, ask for a small prototype
 or a probe of current behavior where feasible. Accept an empty findings list
 with coverage limits.
-
-When the user chooses AGY, run `$agy:reviewer` from the target repository.
-Use Neon High unless the user specifies another model. Honor any explicit limits
-on what may be shared; if the runner cannot meet them, ask before dispatch.
 
 Report a missing review or unavailable model and ask before substituting
 another reviewer.
@@ -78,4 +78,4 @@ another reviewer.
 - `$adversarial-review staged`
 - `$adversarial-review PR #105, focus on retries and shutdown`
 - `$adversarial-review recheck the two fixes in the staged package`
-- `$guided-review auto $adversarial-review with AGY`
+- `$guided-review auto $adversarial-review`

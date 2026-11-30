@@ -42,7 +42,7 @@ Interpret these commands and their natural-language equivalents as follows:
 | `$guided-review next` | Approve the current package. If the [commit gate](#gate-commits-and-the-next-package) passes, commit it and prepare the next chunk in the same turn. |
 | `$guided-review auto [scope]` | Prepare one coherent package if the index is empty, run [two reviews of the staged package](#review-one-staged-package-in-auto), and report its readiness. |
 | `$guided-review auto $adversarial-review` | Use the explicitly invoked adversarial review as the independent review of the staged package. |
-| `$guided-review second-opinion` | Run a manually requested independent review using a source selected by the user. |
+| `$guided-review second-opinion` | Run a manually requested independent review. |
 | `$guided-review explain` | Explain a selected part of the current scope or produce a concrete scenario/counterexample without changing code. |
 
 Accept clear natural-language equivalents, including “zrób review tej zmiany”,
@@ -332,22 +332,23 @@ explicitly, restage only its intended scope, and rerun the affected review and v
 ## Select an independent reviewer
 
 For `auto` or `second-opinion`, use the reviewer the user selected for this review.
-Otherwise ask “Codex subagent or AGY reviewer?” and wait for the choice.
-For Codex, use a read-only subagent. For AGY, invoke `$agy:reviewer` in the
-target repository and honor any explicit sharing limits.
+Otherwise use the configured read-only `reviewer` agent.
+
+Share only the selected diff and necessary context. Instruct a local agent
+to leave files and Git state unchanged and return its verdict only to you.
+For an external service, redact secrets and unrelated content. Show the exact
+data scope and obtain confirmation before sending it, unless the user already
+authorized that transfer, for example, “send this diff to MCP X”. Treat a
+service name alone as a reviewer selection.
+
+If the selected reviewer has a dedicated skill, follow its dispatch and
+collection instructions within the approved scope.
 
 ## Run a manual second opinion
 
-[Select one reviewer](#select-an-independent-reviewer). Also accept a named tool,
-a supplied review report, or cancellation when requested. If it is unavailable, report that fact and
-ask whether to use another source; do not silently substitute one. Give a local
-subagent only the selected diff and necessary context (the staged diff for a prepared
-package),
-and instruct it not to edit files, commit, push, or publish a verdict. For another external
-MCP or service, show the exact data scope before sending it and obtain confirmation;
-accept an explicit instruction such as “send this diff to MCP X” as that confirmation,
-but do not treat naming a tool alone as consent to disclose the diff. Redact secrets and
-unrelated content, and send only the minimum review context.
+Use a supplied review report or honor a cancellation when requested. Otherwise
+[select one reviewer](#select-an-independent-reviewer). If the reviewer is
+unavailable, report that fact and ask before substituting another source.
 
 Keep the second opinion independent: do not reveal the primary findings to it unless the
 user explicitly asks to critique those findings. Present the returned result separately,
