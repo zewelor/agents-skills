@@ -28,6 +28,12 @@ For each Go module, keep `go.mod` and `go.sum` tidy and configure CI to run
 ensure the shared preset or local configuration enables `postUpdateOptions: ["gomodTidy"]` so dependency PRs include tidy changes.
 Review the resulting module changes; retain sums that Go still requires.
 
+Require `golangci-lint` from the first implementation slice. Pin a version
+compatible with the project's Go toolchain and commit a configuration with the
+agreed rules. Reuse an existing baseline where available and agree with the user
+on rules that introduce new requirements or risk frequent false positives. Run
+the same lint check locally and in CI when CI is in scope. Keep failures blocking.
+
 Choose validation for the contracts that exist: command/API behavior, persistence,
 failure recovery, and cancellation. Use the race detector for shared-state
 concurrency and built-in fuzzing for meaningful input properties when warranted.

@@ -55,6 +55,14 @@ pushes, and other delivery actions only within the user's authorization.
 - Use complexity, duplication, coverage, or mutation analysis when it addresses
   a concrete risk. Review findings in context; do not optimize a score or add a
   tool merely to satisfy a universal threshold.
+- Enforce coding standards with the project's linter wherever a reliable check
+  is available. When a change exposes a pattern that lint could reliably catch,
+  check the current configuration and propose an existing rule if the pattern is
+  uncovered. Propose a custom rule if no existing rule fits and the pattern
+  warrants automated enforcement.
+- Before enabling a rule that introduces a new standard or risks frequent false
+  positives, agree on it with the user. Show a violation it would catch and a
+  valid case it should allow. Verify approved rules against both kinds of code.
 - Finish with a simplification pass over the changed area; remove unnecessary
   machinery introduced by the change while retaining required behavior and recovery.
 - Report the result, checks performed, and gaps.
