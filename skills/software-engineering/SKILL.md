@@ -1,6 +1,6 @@
 ---
 name: software-engineering
-description: Apply focused engineering practices when implementing, fixing, or refactoring software. Use when selected for a project or explicitly requested; skip routine documentation and configuration-only changes.
+description: Simplify code changes and audit regression tests. Use for new abstractions or settings, or changes to state models, recovery, or shared contracts. Skip routine edits.
 ---
 
 # Software Engineering
@@ -65,5 +65,14 @@ pushes, and other delivery actions only within the user's authorization.
   valid case it should allow. Verify approved rules against both kinds of code.
 - Finish with a simplification pass over the changed area; remove unnecessary
   machinery introduced by the change while retaining required behavior and recovery.
+- On the stable diff, delegate a read-only review to `simplicity_reviewer` when
+  the change adds a substantial mechanism, such as a new abstraction, state model,
+  or configuration path. Use `test_value_auditor` when it is unclear which test
+  catches a concrete regression or when removing tests for supposed overlap.
+  Honor requests for either or both reviews even without those signals.
+- Run both reviews in parallel when both apply. Give each reviewer the same
+  diff, requirements, and relevant context without sharing your verdict or the
+  other review. Resolve supported findings within scope, verify fixes with
+  focused checks, and report any requested review that could not run.
 - Report the result, checks performed, and gaps.
   State what was actually exercised; leave wider runtime claims unverified.
