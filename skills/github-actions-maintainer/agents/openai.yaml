@@ -1,4 +1,4 @@
 interface:
   display_name: "GitHub Actions Maintainer"
-  short_description: "Audit and harden GitHub Actions workflows"
-  default_prompt: "Use $github-actions-maintainer to audit and harden GitHub Actions workflows."
+  short_description: "Design, review, and harden GitHub Actions workflows"
+  default_prompt: "Use $github-actions-maintainer to design, review, and harden GitHub Actions workflows."

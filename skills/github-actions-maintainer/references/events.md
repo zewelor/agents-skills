@@ -1,59 +1,180 @@
-## Execution Selection
+# Execution Selection and Concurrency
 
-- Start with the repository's release unit and simplest sufficient flow. For one
-  application, prefer native workflow triggers, verification jobs, and publication
-  gated by `needs`. Publishing the fully verified revision on every qualifying
-  main run is a valid simplicity tradeoff; explain that test/config changes may
-  publish too. Distinguish latest successful state from every pushed tip or every
-  commit within a push; pending replacement cannot satisfy an every-run contract.
-  Split workflows for independently released components when their triggers and
-  concurrency can be independent. Reuse verification through
-  `workflow_call` when useful; moving conditions to another file is not simplification.
-- Keep native exclusions for inputs outside the release unit. A skipped workflow
-  does not replace a pending run; distinguish that from an admitted run that
-  cancels verification or skips publication through a per-push image filter.
-  Do not remove all path filters merely because pending replacement is possible.
-- Match guarantees to the actual requirement. For a small project accepting
-  latest-successful publication and explicit reruns, prefer native `needs` and
-  concurrency. Add custom promotion scripts, ancestry checks or registry state
-  only for a demonstrated stricter requirement; compare their ongoing cost with
-  the accepted race. Do not add application-language tests solely for CI glue.
+## Contents
+
+- [Event and Path Selection](#event-and-path-selection)
+- [Required Status Checks](#required-status-checks)
+- [Concurrency, Queues, and Reruns](#concurrency-queues-and-reruns)
+- [Stricter Recovery and Multi-Component Contracts](#stricter-recovery-and-multi-component-contracts)
+- [Selection Matrix Check](#selection-matrix-check)
+
+## Event and Path Selection
+
+- Start from [Canonical Patterns](patterns.md) and the repository's release
+  unit. Prefer native `paths`, job-level `uses:` (`workflow_call`), and `needs:`
+  over custom diff scripts, registry-state inspection, or extra `fetch-depth`.
+- Match triggers to check scope and cost:
+  - Filter narrow optional checks (such as Markdown formatting) on their target
+    files, config files, tool-pin file, and workflow file. Prefer YAML anchors
+    and aliases when `push` and `pull_request` share identical filters inside
+    one workflow:
+
+    ```yaml
+    on:
+      push:
+        branches: [main]
+        paths: &doc_paths ["**/*.md", "docs/**", "dprint.json", "mise.toml", ".github/workflows/markdown.yaml"]
+      pull_request:
+        paths: *doc_paths
+    ```
+
+  - Run cheap broad check suites on every PR when maintaining path filters costs
+    more than extra runs.
+  - Run independent checks in separate jobs or workflows when one failure should
+    not hide another's results.
 - Separate eligibility to verify, build an artifact, publish it, and deploy it.
-  Successful verification is a prerequisite for publication, not evidence that
-  the change requires a new release. Preserve intentional tag, manual, scheduled
-  rebuild and per-commit release contracts; state any authorized policy change.
-- Derive each artifact's inputs from its actual build: source, dependencies,
-  embedded assets, generated inputs, Dockerfile stages, COPY and ignore rules.
-  A test database, Compose fixture or CI tool update may require integration
-  checks without requiring a production image. Documentation may be embedded;
-  do not exclude it by filename alone. Treat independently deployed components
-  separately, including their shared inputs.
-- Inspect overlapping workflows and `push`/`pull_request` triggers. Prefer one
-  verification per intended revision/event; preserve branch-before-PR checks
-  when required by the repository or automation. Concurrency keyed by ref does
-  not deduplicate a branch push and its PR merge ref.
-- Choose the simplest mechanism that preserves these boundaries. Native path
-  filters suit whole workflows; job conditions suit differing scopes or required
-  checks that must report success. Check required-status behavior before filtering
-  a workflow. Prefer existing helpers or documented tooling over custom diff logic.
-- When comparing changes, verify the chosen tool's push, PR, initial-branch and
-  manual/tag semantics. Cover multi-commit pushes, deletions and renames; unavailable
-  comparison data must fail visibly, not silently skip required work. Keep source
-  lists aligned with build inputs and avoid weakening tested-artifact guarantees.
-- Evaluate selection together with concurrency and release state. A diff against
-  the previous push does not include unpublished changes from a cancelled, failed,
-  or replaced run. Even `cancel-in-progress: false` can replace a pending run.
-  Cancel superseded verification only when its replacement still covers the full
-  release unit. Use independent component triggers/concurrency or a verified
-  successful-publication baseline when selective publication is required; do not
-  add persisted tracking when publishing each qualifying run meets the task.
-  Treat an already-started external publication separately: cancellation does not
-  roll back side effects. Preserve intentional manual retry/recovery contracts.
-- Before editing filters, record representative change/event cases and expected
-  jobs: production input, test/fixture-only, docs/tooling-only, mixed changes,
-  PR and main push, plus supported release events. Validate both required runs
-  and required skips against the resulting configuration. Report local selection
-  evidence separately from hosted runs or measured savings. Include sequences:
-  runtime then tests-only, component A then B, pending replacement, cancelled or
-  failed verification/publication, and rerun. Check which complete revision and
-  components are ultimately published, not only each run's isolated predicate.
+  Invoke reusable verification workflows via job-level `uses:` and gate
+  downstream publish/deploy jobs via `needs:` (never treat `needs:` as workflow
+  invocation). Trace invoked commands (such as `just ci-checks`) to confirm
+  which failures block merge versus publication.
+- Prefer one verification per intended event and share compilers or test runs
+  where requirements agree. Before removing a duplicate check, confirm failures
+  still block publication where required. Count local Git hooks separately from
+  CI.
+- Derive inputs for costly tests and builds from the actual consumer: source
+  code, dependency lockfiles, `Dockerfile`, `.dockerignore`, migrations,
+  embedded assets, generated inputs, helper scripts, local actions/callees, and
+  the workflow files themselves.
+  - Documentation, Renovate **config** files, and agent skills may skip
+    application builds only when actually independent of the built artifact;
+    Renovate PRs that update `Dockerfile` or dependency lockfiles still run
+    normal CI. Build documentation if it produces its own artifact or executes
+    code examples.
+  - A test database, Compose fixture, or CI tool change may require integration
+    tests without requiring a production image.
+  - Never combine `paths` and `paths-ignore` on the same event (see
+    [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)).
+    Because `paths-ignore` cannot selectively re-include workflow or local
+    action files inside an ignored `.github/**` subtree, use ordered `paths`
+    where later matches override earlier `!` exclusions:
+
+    ```yaml
+    paths:
+      - "**"
+      - "!docs/**"
+      - "!tests/**"
+      - "!.github/**"
+      - ".github/workflows/image.yaml"
+      - ".github/workflows/verify.yaml"
+      - ".github/actions/**"
+    ```
+
+- Keep native exclusions for inputs outside the release unit. A skipped workflow
+  does not replace a pending run; do not drop path filters solely because
+  pending replacement is possible.
+
+## Required Status Checks
+
+- Check the repository's actual branch protection rules or rulesets before
+  treating a narrow path-filtered optional check as a broken required check.
+- Run required-check workflows on every `pull_request` — and add `merge_group`
+  when a merge queue is configured. Never skip an entire required-check workflow
+  via top-level `paths`/`paths-ignore`, or the required check stays `Pending`
+  (see
+  [troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)).
+- When a single required check runs directly, keep it running on every PR and
+  condition expensive steps internally if needed.
+- When one required check must summarize **multiple** conditional jobs, expose
+  an aggregate gate job with `if: always()` and every gated job in `needs:`.
+  `always()` alone never fails on upstream errors, and a job `skipped` because
+  a prerequisite failed must **fail** the gate — accept `skipped` only for
+  conditional jobs explicitly marked inapplicable to the changed paths:
+
+  ```yaml
+  required-gate:
+    if: always()
+    needs: [changes, lint, test, image-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      CHANGES_RESULT: ${{ needs.changes.result }}
+      LINT_RESULT: ${{ needs.lint.result }}
+      TEST_RESULT: ${{ needs.test.result }}
+      SMOKE_RESULT: ${{ needs.image-smoke.result }}
+      RUN_SMOKE: ${{ needs.changes.outputs.image }}
+    steps:
+      - name: Evaluate required checks
+        run: |
+          set -euo pipefail
+          for result in "$CHANGES_RESULT" "$LINT_RESULT" "$TEST_RESULT"; do
+            [[ "$result" == "success" ]] || exit 1
+          done
+          if [[ "$RUN_SMOKE" == "true" ]]; then
+            [[ "$SMOKE_RESULT" == "success" ]] || exit 1
+          else
+            [[ "$SMOKE_RESULT" == "skipped" || "$SMOKE_RESULT" == "success" ]] || exit 1
+          fi
+  ```
+
+## Concurrency, Queues, and Reruns
+
+- Scope concurrency to the release unit or shared mutable destination (see
+  [GHCR Publishing](publishing.md#package-write-locks-and-freshness) for
+  package locks). Keep PR verification cancellation independent of publish,
+  cleanup, and `merge_group` queues, and prevent reusable workflows from
+  cancelling callers or unrelated runs.
+- Account for native
+  [concurrency limits](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency):
+  - Group names are case-insensitive and repository-scoped.
+  - Default `queue: single` keeps at most 1 pending item and cancels/replaces
+    it when a newer run arrives.
+  - `queue: max` with `cancel-in-progress: false` queues up to 100 pending
+    items (additional arrivals are cancelled once full) and cannot be combined
+    with `cancel-in-progress: true`.
+  - Queues dispatch FIFO by lock-wait arrival, **not** commit order.
+- Cancel superseded verification only on `pull_request` when the replacing run
+  covers the full release unit. Cancellation never rolls back an
+  already-started external publish. Preserve unique tag/manual run groups when
+  every request must be retained; switching them to a shared replacing group
+  requires an explicit policy decision.
+- Distinguish
+  [Re-run failed jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
+  from `workflow_dispatch`:
+  - `Re-run failed jobs` re-executes failed and dependent jobs using the
+    **original commit SHA, ref, actor privileges, and workflow YAML** from that
+    historical commit, reusing previously successful predecessor jobs. A rerun
+    of a historical run created **before** a freshness guard was committed does
+    **not** execute the new guard — always test guards on a post-guard run and
+    recover pre-guard failures with a new default-branch run.
+  - `workflow_dispatch` starts a **new workflow run** on the selected ref using
+    current workflow YAML and fresh inputs. Keep diagnostic tags separate from
+    channel publication and authorized default-branch recovery runs.
+
+## Stricter Recovery and Multi-Component Contracts
+
+Apply these rules only when the repository requires independent multi-component
+releases or custom change comparison beyond native triggers (after passing the
+simplicity gate in `SKILL.md`):
+
+- Split workflows for independently released components when triggers and
+  concurrency can be independent; moving conditions to another file alone is not
+  simplification.
+- Verify push, PR, initial-branch, manual/tag, multi-commit push, deletion, and
+  rename semantics, and fail visibly when comparison data is unavailable. Do not
+  add application-language tests solely for CI glue.
+- Evaluate selection together with concurrency and release state: a diff against
+  the previous push misses unpublished changes after cancelled, failed, or
+  replaced runs. Preserve deliberate tag, manual, scheduled, and recovery
+  contracts.
+
+## Selection Matrix Check
+
+- For any change affecting execution selection, produce a short event/path
+  matrix showing which verify, build, publish, and deploy jobs run or skip for:
+  docs/tooling-only, test/fixture-only, runtime/build-config/workflow changes,
+  mixed changes, a failed required gate, fork PRs, and qualifying push/tag/manual
+  runs on the same revision.
+- When concurrency, filtered publishing, or mutable channels are in scope, also
+  trace the publication sequences in
+  [GHCR Publishing](publishing.md#package-write-locks-and-freshness).

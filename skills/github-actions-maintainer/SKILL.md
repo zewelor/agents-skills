@@ -1,66 +1,110 @@
 ---
 name: github-actions-maintainer
-description: Maintain GitHub Actions workflows, permissions, and publishing boundaries. Use when workflow configuration is in scope, including CI failures caused by it.
+description: Maintain GitHub Actions workflows, permissions, and publishing boundaries. Use for designing, writing, reviewing, or debugging workflows, changing CI test services, and evaluating how build, test, or deployment inputs affect job selection even when workflow files are unchanged.
 ---
 
 # GitHub Actions Maintainer
 
-Keep workflow behavior explicit, least-privileged, and easy to verify. Prefer a
-small trusted pipeline over reusable abstraction that hides events,
-permissions, credentials, or publication conditions.
+Design and maintain workflows that are explicit, least-privileged, and easy to
+verify. Prefer the smallest native pipeline over reusable abstractions or custom
+scripts that obscure triggers, permissions, credentials, or publication state.
 
-Before editing, inspect affected callers and called workflows far enough to identify
-which jobs execute code, receive credentials, or publish. Identify the trust boundary and
-publication side effects before changing triggers, privileges or credentials.
-Keep publication, release and settings changes within explicit authorization.
-When reviewing, diagnosing, or changing a workflow, read the guidance for the topics involved.
+## Core Guardrails
 
-- [Event selection, concurrency or reruns](references/events.md)
-- [Trust boundaries, permissions or action references](references/trust.md)
-- [Image builds, ghcr, buildx cache or releases](references/publishing.md)
+- Keep workflow files as the single source of truth for triggers, path filters,
+  and concurrency queues; do not mirror those mechanics in root `README.md`.
+  Keep root `README.md` focused on fresh checkout, prerequisites, and the first
+  local test command, listing optional Git hooks separately when CI enforces the
+  same checks. (Consumer-facing publication policy and `latest` semantics belong
+  in `.github/workflows/README.md` or workflow header comments per
+  [GHCR Publishing](references/publishing.md).)
+- Keep one authority per version or rule (dependency lockfile, Dockerfile base,
+  host tool manager, formatter config). Share formatter rules across editor,
+  local commands, and CI, and separate format-write from format-check. When a
+  repository uses `mise`, invoke pinned tools via `mise exec --` in hooks or
+  scripts so shell activation is unnecessary.
+- Before adding a custom CI script (such as `.github/scripts/*`), custom
+  `git diff` or registry-state inspection, extra workflow files, or custom
+  staleness guards (other than the narrow pre-write freshness check for mutable
+  channels and deploy webhooks in [GHCR Publishing](references/publishing.md)),
+  stop and propose the simplest native alternative (`paths`, `needs`,
+  `workflow_call`, job-level `concurrency`, or an authorized default-branch
+  recovery run) with its trade-off; run an independent simplicity check before
+  editing.
+- Before reviewing, diagnosing, or editing, inspect affected callers and called
+  workflows far enough to map which jobs execute code, receive credentials, or
+  mutate external state. Never trigger CI runs, publish packages, run live
+  cleanup, deploy, or change repository/package settings without explicit
+  authorization.
+- Preserve existing runner labels (architecture and Ubuntu version) unless
+  changing them is in scope. Default new jobs to `ubuntu-latest` (x64); use a
+  native ARM runner when needed, verify labels in current GitHub documentation,
+  and document any fixed Ubuntu version in an adjacent YAML comment.
+- Bound every job with `timeout-minutes`. Keep shell commands fail-fast
+  (`set -euo pipefail`), quote variables, and never expose secrets in command
+  lines or logs.
+- Retry only idempotent operations with bounded attempts and elapsed time,
+  propagate failure after exhaustion, test recovery and permanent failure on
+  harmless fixtures, and account for action pre/post hooks before assuming
+  invocation count.
+- Consider step-level `parallel` (`background: true`, `wait`, `wait-all`,
+  `cancel`) for independent steps within a job; check the
+  [workflow syntax documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsparallel)
+  before using it.
 
-## Reliability and Validation
+## Decision Path
 
-- Add `timeout-minutes` to bound stuck jobs.
-- Consider `parallel` for independent steps within one job; execution continues
-  after the group finishes. Use `background: true` for asynchronous steps,
-  `wait`/`wait-all` to synchronize, and `cancel` to stop background services.
-  Check the [workflow syntax documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsparallel)
-  before implementation.
-- Scope concurrency to the release unit and apply the sequence checks in [Execution Selection](references/events.md) before enabling cancellation or replacing pending runs. Keep reusable
-  workflow groups from unintentionally cancelling their callers or unrelated work.
-  Group writes by their shared mutable destination: separate branch/tag/manual
-  groups can still race on `latest`. Unique run groups prevent replacement but
-  allow overlapping writers. Serialization does not guarantee commit-order dispatch;
-  state the intended behavior for old-ref reruns and manual publications. Preserve
-  unique tag/manual run groups when every request must be retained; changing them
-  to a shared group also authorizes pending replacement and needs a policy decision.
-- Preserve existing runner labels, including architecture and Ubuntu version,
-  unless changing them is in scope. For new jobs, default to `ubuntu-latest` on
-  x64; use a native ARM runner when needed. Verify available labels in current
-  GitHub documentation and explain a fixed Ubuntu version in an adjacent YAML
-  comment.
-- Keep shell commands fail-fast and quote variables. Avoid embedding secrets in
-  command lines or logs.
-- Retry only an operation that is safe to repeat. Bound attempts and elapsed
-  time, and propagate failure after exhaustion. Check recovery and permanent
-  failure with harmless fixtures; account for wrapper pre/post hooks before
-  assuming how many times a command executes.
-- Run repository-native validation first. Run `actionlint` and `zizmor` when
-  already available; do not install missing tools automatically without user
-  approval.
-- Parse every changed workflow as YAML and inspect the complete caller/callee
-  permission chain.
-- For changes to Docker inputs or build/smoke commands, run the relevant
-  repository Dockerfile lint and smoke build. For selection-only changes, validate
-  event/path decisions and workflow syntax; do not add full application or image
-  suites unless repository requirements or an identified risk require them.
-  Treat a native smoke build as different from a multi-platform push.
-- When acceptance requires hosted Actions evidence, inspect an available run
-  matching the relevant revision and event, including the affected step and its
-  result. If matching evidence is unavailable, report the missing proof; do not
-  trigger a run, publish, or deploy without the necessary authorization.
-- Finish with `git diff --check` and a focused diff review. State which behavior
-  was validated locally, which was verified in Actions, and which remains
-  pending a trusted publish or deployment event. List any remaining repository or
-  package settings needed for the workflow to work.
+Follow these steps in order and read only the references that apply to the task:
+
+1. **Choose a baseline workflow structure.** Identify the repository's release
+   unit and whether it needs read-only PR checks, current-main GHCR publishing,
+   filtered publishing, or GHCR cleanup. Start from the copy-and-fill workflows
+   and Compose fixture modifier in
+   [canonical workflow patterns](references/patterns.md).
+2. **Define triggers, selection, and concurrency.** Before changing triggers,
+   path filters, `merge_group`, required status checks, concurrency queues, or
+   rerun behavior, read
+   [execution selection and concurrency](references/events.md).
+3. **Lock down trust boundaries, permissions, and pins.** Before changing PR,
+   fork, or `workflow_dispatch` handling, job permissions, secrets, artifacts,
+   or `uses:` references, read
+   [trust boundaries and pinning](references/trust.md).
+4. **Configure container builds, GHCR publishing, and cleanup** (only when
+   container images or releases are in scope):
+   - Verify whether each built or tested image actually needs registry
+     publication even when cleanup is outside the task.
+   - Before changing Docker builds, native smoke tests, multi-platform targets,
+     Buildx cache, or build reproducibility, read
+     [Docker builds and Buildx cache](references/docker-build.md).
+   - Before changing GHCR addressing, publish models, tags, shared write locks,
+     freshness checks, deploy webhooks, or releases, read
+     [GHCR publishing and releases](references/publishing.md).
+   - Before adding, reviewing, or retiring GHCR cleanup and retention rules,
+     read [GHCR cleanup and retention](references/cleanup.md).
+5. **Tune CI runtime or dependency churn** (only when explicitly in scope).
+   Before changing runner labels (`ubuntu-slim`), grouping jobs, caching Go
+   tests/linters, or tuning Renovate digest-update cadence, read
+   [CI performance and runner tuning](references/performance.md).
+
+## Verification and Handoff
+
+Apply the checks relevant to the edit together with any domain-specific checks
+in the references read above; do not invent unrelated suites or run live CI
+without authorization.
+
+- **Local syntax and static checks:** Run repository-native validation first.
+  Run `actionlint` and `zizmor` when already installed; do not install missing
+  tools without approval. Parse every changed workflow as YAML and trace the
+  complete caller/callee permission, `uses:`, and `needs:` chain.
+- **Scoped build and selection checks:** For Dockerfile or build/smoke edits,
+  run the repository's Dockerfile lint and local native smoke build (keep local
+  native smoke distinct from published multi-arch runtime proof). For
+  selection-only edits, validate YAML syntax and the event/path matrix without
+  running full application or image suites unless required.
+- **Hosted evidence and handoff:** When acceptance requires hosted CI,
+  publication, cleanup, or deployment proof, inspect an available run matching
+  the target revision and event (including affected steps and outcomes). Report
+  missing hosted proof explicitly instead of assuming it passed.
+- Finish with `git diff --check` and a focused diff review. Separate
+  revision-linked evidence across local validation, hosted CI, publication, and
+  deployment, and list any remaining repository or package settings required.
