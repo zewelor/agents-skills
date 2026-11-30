@@ -1,0 +1,4 @@
+interface:
+  display_name: "In Your Own Words"
+  short_description: "Restate the user’s intended outcome"
+  default_prompt: "Use $in-your-own-words to restate what I want to achieve."
