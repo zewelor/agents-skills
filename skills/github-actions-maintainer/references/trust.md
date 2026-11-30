@@ -21,7 +21,7 @@
 - Avoid `pull_request_target` with checkout or execution of pull-request code.
   If unavoidable, keep the job metadata-only and never execute content from the
   untrusted ref.
-- Gate live `workflow_dispatch` publish, deployment, or sync mutations
+- Gate live `workflow_dispatch` publish, deployment, cleanup, or sync mutations
   to the trusted default branch (or a protected environment). Reserve arbitrary
   selected refs for read-only verification or isolated diagnostic tags
   (`manual-<7>`).
