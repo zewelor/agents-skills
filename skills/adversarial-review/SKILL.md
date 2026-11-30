@@ -1,6 +1,6 @@
 ---
 name: adversarial-review
-description: Challenge a change or design with an independent reviewer and verify material failure claims. Use only when the user explicitly invokes $adversarial-review, alone or with $guided-review auto.
+description: Challenge a change or design with an independent reviewer and verify material failure claims. Use when the user explicitly invokes $adversarial-review or selects the $guided-review auto rounds mode.
 ---
 
 # Adversarial Review

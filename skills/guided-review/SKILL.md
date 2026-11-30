@@ -23,7 +23,7 @@ worktree changes. Keep the user in control of the review and publication decisio
 - Apply the commit gate to each package. Require separate authorization to publish.
 - Never push as part of this workflow unless the user separately requests it.
 
-Call each independently reviewable change package a **chunk** (spójna paczka zmian).
+Call each independently reviewable change package a **chunk**.
 
 Do not silently unstage, discard, reset, overwrite, or reformat unrelated work. Treat an
 existing staged diff as a candidate user boundary, not as automatically commit-ready.
@@ -42,12 +42,21 @@ Interpret these commands and their natural-language equivalents as follows:
 | `$guided-review next` | Approve the current package. If the [commit gate](#gate-commits-and-the-next-package) passes, commit it and prepare the next chunk in the same turn. |
 | `$guided-review auto [scope]` | Prepare one coherent package if the index is empty, run [two reviews of the staged package](#review-one-staged-package-in-auto), and report its readiness. |
 | `$guided-review auto $adversarial-review` | Use the explicitly invoked adversarial review as the independent review of the staged package. |
+| `$guided-review auto rounds [N] [scope]` | Select `$adversarial-review` automatically for [up to N review rounds](#run-adversarial-rounds). |
 | `$guided-review second-opinion` | Run a manually requested independent review. |
 | `$guided-review explain` | Explain a selected part of the current scope or produce a concrete scenario/counterexample without changing code. |
 
-Accept clear natural-language equivalents, including “zrób review tej zmiany”,
-“przygotuj następną paczkę”, “zrób self-review”, and “tak, commituj i zacznij nową
-paczkę”. Do not interpret an answer alone as commit approval.
+Accept clear natural-language equivalents, including “review this change”,
+“prepare the next chunk”, “run a self-review”, and “yes, commit it and start
+the next chunk”. Do not interpret an answer alone as commit approval.
+
+At the first prepared-package summary in a session, make the deeper review
+option discoverable if adversarial review has not already run. For example,
+“For a closer look at this chunk, say ‘review it more deeply’.”
+Offer it alongside the available next action, without pausing for a mode choice.
+Accept “review it more deeply” or “run 3 review rounds” as an explicit request for
+[adversarial rounds](#run-adversarial-rounds) on the current package. Honor a
+specific follow-up such as “take a closer look at this bug” as a focused request.
 
 ## Select a review scope
 
@@ -113,12 +122,42 @@ changes outside the package.
 
 ## Summarize the review
 
-Give one summary after review and validation. State what changes, the exact
-scope, findings, and validation results. Include gaps or assumptions that
-affect approval. Keep routine summaries brief and explain material risks.
+Give one summary after review and validation. Open with the practical effect
+that matters most to the user's decision. Lead with a regression if it outweighs
+the intended benefit. Say when the benefit is uncertain or no practical gain
+is evident. Follow with the rule or mechanism that explains your assessment.
+Give your assessment of a trade-off that affects approval. Explain why changes
+belong together if the connection is unclear. Ground the account in the
+reviewed diff and established context. Identify inferred motivation.
 
+Load and use `$explain` when a material consequence is non-obvious or hard to
+follow (such as multi-step interactions, hidden default changes, or rollout
+dependencies). If `$explain` is unavailable, explain in plain technical language
+and follow ASD-STE100 for English. For a straightforward single-path change, give
+a one- or two-sentence before/after summary instead of loading `$explain` or
+adding tables or diagrams.
+
+Show a material consequence before and after on the same concrete command, input,
+event, or failure. Name who encounters it, what condition or default determines
+the outcome, and what they will see or need to do. Say when the effect takes
+hold if it depends on a rollout or another step. Include an exception or failure
+case if it changes the approval decision. For a test-only package, describe
+the effect on coverage, reliability of the test result, or maintenance effort.
+If coverage is preserved, say what the reworked tests still catch when that
+matters to approval. For other internal changes, describe the practical impact
+on maintenance, including any added work.
+
+Distinguish observed results from expectations based on the diff or documentation.
+When an important effect is still unverified, name the check and the observable
+result that would confirm it. State each concrete example or reproducer once and
+reference it from findings rather than repeating the same table or output across
+sections.
+
+Then give the exact scope, findings, validation results, and any gaps or
+assumptions that affect approval. Keep routine summaries brief.
 For a prepared package, include the staged files or hunks, the staged fingerprint,
-and the draft commit message before asking for approval. For an automatically
+and the draft commit message before asking for approval (while `HOLD` applies,
+omit the draft commit message or mark it provisional until blockers are resolved). For an automatically
 selected package, mention remaining packages or why the scope was kept together.
 Call out important related changes left unstaged. Put any optional question last.
 
@@ -241,14 +280,7 @@ Use `git --no-pager rev-parse --verify HEAD` for an existing base and
 complete staged snapshot. If the base or tree changes, review the delta and renew
 affected validation before allowing `next`. Retain evidence for unaffected checks.
 
-## Discuss changes people will notice
-
-Use `$explain` for a hard-to-follow before/after consequence. Ground it in a task
-the user performs, such as using a shortcut, handling a changed default, or
-recovering from a failed deploy.
-
-If `$explain` is unavailable, explain in plain technical language and follow
-ASD-STE100 for English.
+## Ask an optional question
 
 Offer one optional question when a package materially changes how someone uses,
 configures, or operates the system and their answer could reveal a preference or
@@ -284,20 +316,56 @@ report `HOLD`.
 
 Give the independent reviewer the staged diff, fingerprint, user scope, intended
 behavior, relevant context and check results within the approved disclosure scope.
-Withhold your own findings on its first pass. Ask for evidence of failures, lost
-coverage, missing prerequisites or scope violations, and its verdict on that
-fingerprint.
+Withhold your own findings on its first pass. For packages that change executable
+code, operational scripts, CI, or runtime behavior, instruct the reviewer to try to
+break the change against the real entry point and prove each locally reproducible
+behavioral finding with a non-interactive run outside the repository (exact command,
+observed output, and output the intent requires), omitting unverified speculation
+and keeping style-only notes out of blocking findings. When a runtime, CI, or
+deployment surface cannot be executed locally (such as GitHub Actions trigger or
+permission semantics or remote APIs), instruct the reviewer to rely on static and
+documented-contract evidence, record the coverage limit, and avoid synthetic
+reproductions that do not exercise the real trust or runtime boundary. For
+documentation-only or formatting packages, ask for syntax, link, and contract checks
+instead of runtime reproductions. Request coverage limits and an explicit `READY` or
+`HOLD` verdict on that fingerprint.
 
-Check each material objection against the diff, contract or a focused run. Give the
-reviewer your evidence if you disagree. Report `READY` only when required checks pass,
-the independent reviewer has assessed every material acceptance criterion, and both
-agents accept the same fingerprint.
+Check each material objection against the diff, contract, or a focused run. Give the
+reviewer your evidence if you disagree. Treat any run-proven behavioral defect,
+misclassification, or output corruption introduced or worsened by the staged change
+(or violating its stated contract) as a `BLOCKER` that forces `HOLD`; do not
+downgrade a reproduced defect to a non-blocking `SHOULD-FIX` and report `READY`. Report `READY` only when required checks pass, the independent
+reviewer has assessed every material acceptance criterion, and both agents accept
+the same fingerprint.
 Otherwise report `HOLD` with the concrete objection or missing evidence, your
 assessment and what would resolve it.
 
-End the invocation with the verdict and a brief review summary. Leave the package
-staged for the user. If the base or index changes, renew both reviews and affected
-checks and present the new verdict before asking for approval.
+For `auto rounds`, issue one verdict covering all findings when the
+[review rounds end](#run-adversarial-rounds). End the invocation with the verdict
+and the [review summary](#summarize-the-review).
+Leave the package staged for the user. If the base or index changes, renew both
+reviews and affected checks and present the new verdict before asking for approval.
+
+## Run adversarial rounds
+
+Treat `auto rounds` as an explicit request for adversarial review. If the user
+has not specified a positive integer limit, ask once how many rounds to run.
+Offer 5 (default), 3, or 1 and accept another positive integer. Wait for a
+selection or an explicit request to use the default. Use a supplied limit directly.
+
+For a follow-up on a package already shown to the user, use its recorded base
+commit (or unborn state) and full index tree as the target. Recheck both
+immediately before dispatching the first round, after any round-count selection.
+If either differs, leave Git unchanged and ask which revision to review.
+For a fresh invocation, use ordinary `auto` package selection.
+
+Apply the `auto` review and verdict rules. Load `$adversarial-review`
+for the first independent review. Use the same reviewer and fingerprint for
+follow-up rounds, each focused on a distinct plausible failure or a specific
+gap in the evidence. Reuse completed checks. Stop at the limit, on a confirmed
+blocker, or when there is no further material question. Report rounds completed
+against the limit, why the review stopped, and the ordinary `auto` verdict.
+Keep fixes subject to an explicit implementation request.
 
 ## Gate commits and the next package
 
@@ -366,7 +434,7 @@ changed selected scope as making both opinions stale.
 ## Explain without editing
 
 For `$guided-review explain` and natural follow-ups such as “why?”, use
-`$explain` or the [fallback above](#discuss-changes-people-will-notice).
+`$explain` or the [fallback in the summary](#summarize-the-review).
 Answer the point the user asked about. Stop after the explanation unless that
 message also contains an explicit commit or `next` request. Apply the normal
 commit gates to that request. Keep the explanation read-only.
