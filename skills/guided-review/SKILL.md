@@ -19,7 +19,8 @@ worktree changes. Keep the user in control of the review and publication decisio
 - Review only the selected diff plus the minimum relevant repository context.
 - Run focused, repository-approved validation before reporting the selected scope as ready.
 - Ask optional questions about material changes to how people use or operate the system.
-- Treat answers as discussion. Require an explicit request to implement changes.
+- Treat answers as discussion. Require implementation authorization as defined in
+  [Run adversarial rounds](#run-adversarial-rounds) or in a separate user request.
 - Apply the commit gate to each package. Require separate authorization to publish.
 - Never push as part of this workflow unless the user separately requests it.
 
@@ -42,7 +43,7 @@ Interpret these commands and their natural-language equivalents as follows:
 | `$guided-review next` | Approve the current package. If the [commit gate](#gate-commits-and-the-next-package) passes, commit it and prepare the next chunk in the same turn. |
 | `$guided-review auto [scope]` | Prepare one coherent package if the index is empty, run [two reviews of the staged package](#review-one-staged-package-in-auto), and report its readiness. |
 | `$guided-review auto $adversarial-review` | Use the explicitly invoked adversarial review as the independent review of the staged package. |
-| `$guided-review auto rounds [N] [scope]` | Select `$adversarial-review` automatically for [up to N review rounds](#run-adversarial-rounds). |
+| `$guided-review auto rounds [N] [scope]` | Run [up to N adversarial review rounds](#run-adversarial-rounds) and fix confirmed blockers within the prepared package when the correction is clear. |
 | `$guided-review second-opinion` | Run a manually requested independent review. |
 | `$guided-review explain` | Explain a selected part of the current scope or produce a concrete scenario/counterexample without changing code. |
 
@@ -55,8 +56,10 @@ option discoverable if adversarial review has not already run. For example,
 “For a closer look at this chunk, say ‘review it more deeply’.”
 Offer it alongside the available next action, without pausing for a mode choice.
 Accept “review it more deeply” or “run 3 review rounds” as an explicit request for
-[adversarial rounds](#run-adversarial-rounds) on the current package. Honor a
-specific follow-up such as “take a closer look at this bug” as a focused request.
+[adversarial rounds](#run-adversarial-rounds) on the current package. Apply
+automatic fixes when the user selects `auto rounds` or asks to fix findings.
+Honor a specific follow-up such as “take a closer look at this bug” as a
+focused request.
 
 ## Select a review scope
 
@@ -348,8 +351,10 @@ reviews and affected checks and present the new verdict before asking for approv
 
 ## Run adversarial rounds
 
-Treat `auto rounds` as an explicit request for adversarial review. If the user
-has not specified a positive integer limit, ask once how many rounds to run.
+Treat `auto rounds` as an explicit request for adversarial review and for fixing
+confirmed blockers with a clear correction inside a prepared package. Honor an
+explicit read-only or no-edits instruction. If the user has not specified a
+positive integer limit, ask once how many rounds to run.
 Offer 5 (default), 3, or 1 and accept another positive integer. Wait for a
 selection or an explicit request to use the default. Use a supplied limit directly.
 
@@ -359,13 +364,28 @@ immediately before dispatching the first round, after any round-count selection.
 If either differs, leave Git unchanged and ask which revision to review.
 For a fresh invocation, use ordinary `auto` package selection.
 
-Apply the `auto` review and verdict rules. Load `$adversarial-review`
-for the first independent review. Use the same reviewer and fingerprint for
-follow-up rounds, each focused on a distinct plausible failure or a specific
-gap in the evidence. Reuse completed checks. Stop at the limit, on a confirmed
-blocker, or when there is no further material question. Report rounds completed
-against the limit, why the review stopped, and the ordinary `auto` verdict.
-Keep fixes subject to an explicit implementation request.
+Apply the `auto` review and verdict rules. Load `$adversarial-review` for the
+first independent review. Keep the independent reviewer read-only. Reuse the
+same reviewer and current fingerprint for follow-up rounds.
+Focus each round on an affected fix, a distinct plausible
+failure, or a specific evidence gap. Reuse evidence for unaffected checks.
+
+- When edits are authorized, fix confirmed blockers with a clear correction
+  inside the selected package yourself between rounds. Preserve unrelated work,
+  including unstaged hunks in the same files. Hold if a fix requires a decision,
+  wider scope, or additional authorization.
+- Recheck the current fingerprint before editing or dispatching a round. If
+  either component changed unexpectedly, stop and ask which revision to review.
+- After fixing a blocker, stage only the intended changes and rerun affected
+  checks. Before recording the updated fingerprint, verify that the base is
+  unchanged and the staged delta contains only the fix.
+  Use the next round to review the fixes on that fingerprint and continue
+  investigating material risks within the remaining rounds. Count every
+  independent round toward the original limit, including rechecks of fixes.
+- Stop at the limit, when no material review question remains, or when a blocker
+  still requires input or cannot be resolved within scope. If a fix made in the
+  last round still needs independent review, report `HOLD` and name the missing
+  check. Report the rounds completed, why they ended, and the final verdict.
 
 ## Gate commits and the next package
 
