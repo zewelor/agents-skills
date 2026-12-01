@@ -1,0 +1,7 @@
+interface:
+  display_name: "Handoff"
+  short_description: "Write a handoff for a fresh chat"
+  default_prompt: "Use $handoff to prepare a message I can paste into a new chat."
+
+policy:
+  allow_implicit_invocation: false
