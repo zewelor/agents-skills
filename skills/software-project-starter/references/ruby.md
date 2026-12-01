@@ -41,5 +41,12 @@ boundaries. Apply the same MVP and verification decisions without importing Go
 package or direct-SQL defaults. Use DHH/37signals style guidance only when the
 user or repository explicitly adopts it; keep plain Ruby CLI guidance separate.
 
+When Renovate is selected, reuse the core Rails gem group
+[`group:rubyOnRails`](https://docs.renovatebot.com/presets-group/#grouprubyonrails)
+from `config:recommended` via `group:recommended`. Add it explicitly only if the
+project needs Rails grouping and the selected presets omit it. Check whether a
+local Bundler `groupName` overrides the Rails group. If narrowing the grouping
+rule, preserve the schedule and automerge policy for Rails updates.
+
 Verify version-sensitive Ruby, Bundler, Zeitwerk, and Rails behavior in official
 documentation before adding exact syntax or making toolchain changes.
