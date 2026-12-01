@@ -45,6 +45,31 @@ Ensure each skill contains the required UI metadata file:
 - Ensure all instructions are written in the **imperative/infinitive** form (e.g., *Freeze*, *Use*, *Avoid*, *Extract*).
 - Keep reference files under 100 lines where possible. If a reference file exceeds 100 lines, include a table of contents at the top.
 
+## Compare skill behavior during review
+
+For a behavioral skill review, run a paired A/B benchmark with
+`plugin-eval:evaluate-skill`. Use the previous revision as A, or disable the
+skill to measure its value over the unaided agent. Use the exact candidate as
+B. For purely editorial changes, use the technical audit above.
+
+1. Before running either variant, write down the decision the comparison
+   should inform and the observable pass criteria. Start with a real failure
+   or representative task. Add a nearby case where behavior should stay the
+   same and a boundary or failure case where it matters. Keep expected answers
+   out of the prompts. When testing activation, use natural requests without
+   forcing the skill to load.
+2. Run each variant and scenario in a fresh session with its own clean copy
+   of the same fixture. Match prompts, model, reasoning effort, tools and
+   permissions. Record the skill revisions or content hashes and verify which
+   skill was available or loaded.
+3. Check artifacts, state and tool traces against the criteria. For a workflow
+   handoff, inspect what the recipient actually received. For qualitative
+   outputs, hide variant labels, shuffle their order and judge both against
+   the same rubric. Record critical failures separately from aggregate scores.
+4. Report per-case results with evidence, run counts, relevant costs and
+   limits. Repeat close or inconsistent comparisons before claiming a reliable
+   advantage. Keep a reproducible regression case for future reviews.
+
 ## Critical Workflow: Source-First Skill Updates
 
 Treat this repository as the only authoring source for its skills. Never make a
