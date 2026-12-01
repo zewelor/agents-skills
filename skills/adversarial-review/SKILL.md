@@ -1,6 +1,6 @@
 ---
 name: adversarial-review
-description: Challenge a change or design with an independent reviewer and verify material failure claims. Use when the user explicitly invokes $adversarial-review or selects the $guided-review auto rounds mode.
+description: Challenge a change or design with an independent reviewer and verify material failure claims, or draft the review prompt on request. Use when the user explicitly invokes $adversarial-review or selects the $guided-review auto rounds mode.
 ---
 
 # Adversarial Review
@@ -10,7 +10,7 @@ Put any probes or fixtures in an isolated temporary workspace.
 
 ## Establish the target and intent
 
-1. Honor the supplied scope and focus. With a bare invocation, use the current
+1. Honor the supplied scope and focus. If no target is supplied, use the current
    agreed review target, then a nonempty index, then the relevant branch and
    working changes relative to the merge base with an established base branch.
    Include relevant untracked files only in a worktree review. Record the exact
@@ -22,10 +22,39 @@ Put any probes or fixtures in an isolated temporary workspace.
 3. Pin the review to the selected state. For staged work, use the base commit
    (or unborn state) and full index tree as the fingerprint. Read all relevant
    code, including unchanged dependencies, from that tree. Use the same tree
-   for the independent reviewer's code context. Run checks affected by unstaged
-   changes in an isolated index snapshot. For PRs and ranges, identify the
+   for the independent reviewer's code context. Use an isolated index snapshot for
+   checks affected by unstaged changes. For PRs and ranges, identify the
    reviewed revisions.
    Recheck the target before reporting and tie the evidence to the reviewed state.
+
+## Prepare the reviewer brief
+
+Include the pinned target and how to inspect it, intent, contracts, constraints,
+scope and exclusions, user-supplied focus, and relevant check results within the
+approved disclosure scope. On the first pass, withhold your conclusions and
+other reviewers' findings. Ask what plausible input, state, or sequence would
+violate the change's contract. Prioritize material regressions, missing
+prerequisites, and failure paths. For each candidate request the trigger,
+location, consequence, reproduction command, and observed versus expected
+result, or the specific check still needed. For plans, ask for a small prototype
+or a probe of current behavior where feasible. Accept an empty findings list
+with coverage limits. For a recheck, give the reviewer the specific fixes and
+their affected behavior to verify.
+
+## Return the prompt
+
+With the explicit `prompt` argument, establish the target and return the brief
+as one standalone prompt for an independent reviewer in a fresh session. Give
+the reviewer the applicable [verification and reporting steps](#verify-and-report),
+including read-only review, isolated probes, and evidence tied to the pinned
+target. Identify any snapshot, plan text, or access the recipient needs to
+review that exact target. Apply any additional focus or limits the user gives.
+If the user names an external recipient, honor the disclosure limits below
+and identify any context that requires approval before sharing.
+
+If paired with `$guided-review auto`, use its agreed staged fingerprint,
+request an explicit accept or hold, and leave the review pending the result.
+Return the prompt and stop before dispatching a reviewer or running review checks.
 
 ## Dispatch an independent reviewer
 
@@ -42,15 +71,7 @@ already authorized that transfer. Ask before dispatch if a reviewer cannot
 honor the approved limits. If the selected reviewer has a dedicated skill,
 follow its dispatch and collection instructions within the approved scope.
 
-Give each reviewer the target, intent, constraints, focus, and relevant check
-results within the approved disclosure scope. On the first pass, withhold your
-conclusions and other reviewers' findings. Ask what plausible input, state, or
-sequence would violate the change's contract. Prioritize material regressions,
-missing prerequisites, and failure paths. For each candidate request the trigger,
-location, consequence, reproduction command, and observed versus expected
-result, or the specific check still needed. For plans, ask for a small prototype
-or a probe of current behavior where feasible. Accept an empty findings list
-with coverage limits.
+Give each reviewer the prepared brief.
 
 Report a missing review or unavailable model and ask before substituting
 another reviewer.
@@ -76,6 +97,7 @@ another reviewer.
 ## Example invocations
 
 - `$adversarial-review staged`
+- `$adversarial-review prompt staged, focus on retries and shutdown`
 - `$adversarial-review PR #105, focus on retries and shutdown`
 - `$adversarial-review recheck the two fixes in the staged package`
 - `$guided-review auto $adversarial-review`
