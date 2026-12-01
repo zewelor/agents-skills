@@ -37,6 +37,9 @@
   downstream publish/deploy jobs via `needs:` (never treat `needs:` as workflow
   invocation). Trace invoked commands (such as `just ci-checks`) to confirm
   which failures block merge versus publication.
+  When an ancestor intentionally skips, check whether implicit `success()`
+  also skips the publisher. If it must run, retain the trusted-event guard,
+  require `!cancelled()`, and check each mandatory direct dependency for success.
 - Prefer one verification per intended event and share compilers or test runs
   where requirements agree. Before removing a duplicate check, confirm failures
   still block publication where required. Count local Git hooks separately from
@@ -72,6 +75,11 @@
 - Keep native exclusions for inputs outside the release unit. A skipped workflow
   does not replace a pending run; do not drop path filters solely because
   pending replacement is possible.
+- Evaluate a PR's three-dot diff from the merge base and a push to an existing
+  branch's two-dot diff between its before and after commits. A docs-only
+  follow-up can still trigger PR smoke while the PR retains runtime changes.
+  Account for the documented diff limits and new-branch behavior when relevant.
+  [GitHub path comparisons](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons)
 
 ## Required Status Checks
 
@@ -133,6 +141,10 @@
     items (additional arrivals are cancelled once full) and cannot be combined
     with `cancel-in-progress: true`.
   - Queues dispatch FIFO by lock-wait arrival, **not** commit order.
+- Keep the required queue policy when a linter lags GitHub syntax. Verify a
+  supported linter version or use a repository-approved exception for the
+  specific `queue` diagnostic. Switch to `queue: single` only if the release
+  policy accepts replacement of pending runs.
 - Cancel superseded verification only on `pull_request` when the replacing run
   covers the full release unit. Cancellation never rolls back an
   already-started external publish. Preserve unique tag/manual run groups when

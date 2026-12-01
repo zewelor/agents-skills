@@ -25,8 +25,8 @@ scripts that obscure triggers, permissions, credentials, or publication state.
   scripts so shell activation is unnecessary.
 - Before adding a custom CI script (such as `.github/scripts/*`), custom
   `git diff` or registry-state inspection, extra workflow files, or custom
-  staleness guards (other than the narrow pre-write freshness check for mutable
-  channels and deploy webhooks in [GHCR Publishing](references/publishing.md)),
+  staleness guards (except the freshness checks for mutable channels and deploy
+  webhooks in [GHCR Publishing](references/publishing.md)),
   stop and propose the simplest native alternative (`paths`, `needs`,
   `workflow_call`, job-level `concurrency`, or an authorized default-branch
   recovery run) with its trade-off; run an independent simplicity check before
@@ -59,7 +59,7 @@ Follow these steps in order and read only the references that apply to the task:
 1. **Choose a baseline workflow structure.** Identify the repository's release
    unit and whether it needs read-only PR checks, current-main GHCR publishing,
    or filtered publishing. Start from the copy-and-fill workflows
-   and Compose fixture modifier in
+   and targeted modifiers in
    [canonical workflow patterns](references/patterns.md).
 2. **Define triggers, selection, and concurrency.** Before changing triggers,
    path filters, `merge_group`, required status checks, concurrency queues, or
@@ -71,14 +71,13 @@ Follow these steps in order and read only the references that apply to the task:
    [trust boundaries and pinning](references/trust.md).
 4. **Configure container builds and GHCR publishing** (when container
    images or releases are in scope):
-   - Preserve GHCR image versions and retire automated deletion per the [retention policy](references/publishing.md#image-retention).
    - Verify whether each built or tested image actually needs registry
      publication.
    - Before changing Docker builds, native smoke tests, multi-platform targets,
      Buildx cache, or build reproducibility, read
      [Docker builds and Buildx cache](references/docker-build.md).
    - Before changing GHCR addressing, publish models, tags, shared write locks,
-     freshness checks, deploy webhooks, or releases, read
+     freshness checks, retention, deploy webhooks, or releases, read
      [GHCR publishing and releases](references/publishing.md).
 5. **Tune CI runtime or dependency churn** (only when explicitly in scope).
    Before changing runner labels (`ubuntu-slim`), grouping jobs, caching Go

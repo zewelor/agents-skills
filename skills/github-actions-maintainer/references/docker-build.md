@@ -14,11 +14,18 @@ orchestration here.
 
 - Authenticate to a private registry before any build step whose `FROM` may pull
   a private base image.
-- Run a lightweight smoke test against the image actually built for publication
-  (such as CLI `--help` or service readiness against a Compose fixture) before
-  publishing. Treat a local native smoke test (`amd64`) as distinct from runtime
-  verification of a published multi-platform image, and record the smoke scope
-  explicitly.
+- Identify the artifact and platforms covered by smoke. For a tested-artifact
+  contract, trace that output to the published tags. For a direct multi-arch
+  push after native smoke, report the tested platform and the separately
+  published index.
+- For single-platform publication, prefer one build with `load: true`, a smoke
+  test with `docker run --pull=never`, and `docker push` of the loaded image.
+  Use `--all-tags` only when the local repository holds solely the intended
+  release tags. If permissions require separate jobs, transfer the tested
+  image within the trusted run. If the release requires an OCI index or
+  BuildKit attestations, preserve them with a compatible exporter and publish
+  by tested image digest.
+  Record which platforms were actually smoke-tested.
 - Inspect which Dockerfile stages execute target-architecture binaries. Choose
   cross-compilation (`$BUILDPLATFORM` targeting `TARGETOS`/`TARGETARCH`),
   QEMU/binfmt, or native runners based on toolchain support, compatibility, and
@@ -56,8 +63,9 @@ orchestration here.
 
 - Use `mode=max` when intermediate build stages (dependency downloads, compiler
   caches) should be exported.
-- Make a cache toggle control both restore and export; if it intentionally
-  controls one direction only, name it `restore_cache` or `export_cache`.
+- Keep normal caching for a recovery-only rerun. Add a cache toggle only for
+  an established use case. Make it control both restore and export, or name
+  a one-direction toggle `restore_cache` or `export_cache`.
 - Treat `pull: true` and layer caching independently so base images refresh
   without implying `no-cache`.
 - Never store credentials in cacheable layers or `build-args`; use BuildKit
@@ -92,7 +100,7 @@ output digests for unchanged runtime inputs (for example, GitOps tracking
   or changing commit labels when a stable index digest is contracted).
 - Inline attestations (such as BuildKit inline
   [SLSA provenance](https://docs.docker.com/build/metadata/attestations/slsa-provenance/))
-  change the full OCI index digest on every build. Handle provenance per the
+  can change the full OCI index digest across builds. Handle provenance per the
   repository's contract:
   - **Stable full index and provenance both required (separate attestations
     permitted)**: set `provenance: false` on BuildKit and attest the pushed

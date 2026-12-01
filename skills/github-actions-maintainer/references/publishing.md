@@ -20,21 +20,19 @@
   removing unnecessary pushes. If consumer need remains unclear after
   inspection, report findings, ask who pulls the image, and defer publication
   changes until clarified.
-- Publish only from trusted events per artifact, gated on same-revision
-  verification via job-level `uses:` and `needs:` per [Events](events.md), with
-  least-privilege `GITHUB_TOKEN` scopes per [Trust Boundaries](trust.md).
+- For each artifact, publish only from trusted events and after verifying the
+  same revision. Use job-level `uses:` for reusable verification workflows and
+  `needs:` to gate publishing on separate verification jobs per [Events](events.md).
+  Apply least-privilege `GITHUB_TOKEN` scopes per [Trust Boundaries](trust.md).
 - Deploy and roll back by immutable digest even when a mutable tag is used
   during builds.
 
 ## Image Retention
 
-- Preserve tagged and untagged GHCR image versions. Do not add or keep
-  automated deletion of GHCR image versions in scheduled or manually
-  dispatched workflows, publisher jobs, or scripts.
-- Retire existing automated cleanup, remove its workflow references, and
-  preserve publishing jobs and shared publish/promotion locks.
-- [GHCR storage and bandwidth are currently free](https://docs.github.com/en/billing/concepts/product-billing/github-packages).
-  Keep older digests pullable for pinned deployments and rollbacks.
+- Keep tagged and untagged GHCR image versions pullable for pinned deployments
+  and rollbacks. Do not automate deletion of GHCR image versions. Retire deletion
+  automation and its references in workflows, standalone scripts, and external
+  scheduled jobs. Preserve publishers and shared publish/promotion locks.
   Remove a retired package manually only with explicit authorization and
   after identifying its remaining consumers.
 
@@ -100,16 +98,21 @@ example in `.github/workflows/README.md` or workflow header comments):
 
 ## Package Write Locks and Freshness
 
-- Share one job-level `concurrency` group per GHCR package across publish
-  and promotion jobs (`queue: max`, `cancel-in-progress: false`; see
+- Share one job-level `concurrency` group per GHCR package across jobs that
+  can update the same mutable channel (`queue: max`,
+  `cancel-in-progress: false`; see
   [Events](events.md#concurrency-queues-and-reruns) for queue limits). Preserve
   the repository's existing concurrency key when modifying or pairing workflows;
   for new setups default to `ghcr-${{ github.repository }}` (or
   `ghcr-${{ github.repository }}-<package>` / `ghcr-${{ inputs.package }}` for
-  multi-package repositories).
-- Immediately before **any** mutable write — **under** the shared lock — recheck
-  channel eligibility so an out-of-order queued run or a late
-  `Re-run failed jobs` execution cannot regress state. Apply this guard to
+  multi-package repositories). Include diagnostic jobs if the repository
+  requires package-wide serialization. Pattern 3 keeps them on isolated tags.
+- Confirm every writer shares the same repository's concurrency domain as
+  well as the same key. Writers in other repositories require coordination
+  outside the native lock.
+- Under the shared lock, recheck channel eligibility as close as possible to
+  each mutable write. Reject superseded runs even if they acquire the lock out
+  of commit order, including late reruns. Apply this guard to
   `latest`, other mutable channels (`:stable`, `:test`, `:local`, floating
   version aliases, movable GitHub Releases), and post-publish deployment
   webhooks:
@@ -133,7 +136,10 @@ example in `.github/workflows/README.md` or workflow header comments):
         fi
     ```
 
-  - **Filtered mutable-channel model**: a silent `HEAD == sha` skip drops
+  - **Filtered mutable-channel model**: preserve an existing release-input
+    policy if it allows verified `A` to publish after a docs-only `B`.
+    Check eligibility against the current branch tip under the writer lock.
+    When the channel requires exact HEAD, a silent mismatch skip drops
     healthy `A (runtime) -> B (docs)` publishes because `B` is skipped by path
     filters. Instead, **fail visibly** (`::error::...; exit 1`) on `HEAD != sha`
     and recover via an authorized `workflow_dispatch` run on the current default
@@ -144,6 +150,26 @@ example in `.github/workflows/README.md` or workflow header comments):
     candidates and failing visibly when baseline data is unavailable.
   - **Latest-release model**: confirm the tag still matches the current Latest
     GitHub Release before moving `latest`.
+- For a direct multi-platform `push: true`, finish setup and registry login,
+  then check HEAD immediately before the combined build-and-push step. The
+  branch can advance during the build or upload while the package lock is held.
+  If that window is unacceptable, build to a candidate reference or exporter
+  that preserves the OCI index and attestations, verify its digest, and check
+  HEAD again immediately before promoting that digest to the mutable tag.
+  For a candidate index already in the destination registry, use
+  `docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE@$DIGEST"`
+  with that index as the single source, and verify the resulting tag resolves
+  to the tested index digest.
+  [Buildx imagetools create](https://docs.docker.com/reference/cli/docker/buildx/imagetools/create/)
+- For a single-platform `load: true`, build and smoke-test before checking
+  HEAD. Authenticate before the build if a private base image needs it, or
+  after smoke when login is only for push. Complete login before the final
+  check so its latency stays outside the interval between check and push.
+- Add an early check under the same lock only when skipping superseded builds
+  saves meaningful time. Preserve the channel's mismatch behavior and still
+  check at the last available point. Both forms have a race between check and
+  write. The package lock serializes participating writers and leaves Git
+  branch updates independent. A check after push cannot undo the write.
 - Remember the historical rerun boundary in
   [Events](events.md#concurrency-queues-and-reruns): `Re-run failed jobs` on a
   run created **before** a freshness guard was added executes that older
@@ -170,7 +196,8 @@ example in `.github/workflows/README.md` or workflow header comments):
 
 ## Publication Checks
 
-- Verify qualifying push, tag, and manual runs publish the verified revision,
-  obey the tag contract (`latest`, short-SHA alias, immutable version,
-  `manual-<7>`), and record run URL, full commit SHA, pushed digest, and smoke
-  scope (`local native` vs `published multi-arch`) in `$GITHUB_STEP_SUMMARY`.
+- Use the workflow run's commit SHA and push output to verify which tags and
+  digest reached the registry and check them against the tag contract. Read
+  the smoke job's logs for the tested artifact and platforms. Add a summary
+  only when required evidence is otherwise missing or a consumer needs
+  structured output.
