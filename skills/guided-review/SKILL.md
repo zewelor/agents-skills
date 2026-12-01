@@ -43,7 +43,7 @@ Interpret these commands and their natural-language equivalents as follows:
 | `$guided-review next` | Approve the current package. If the [commit gate](#gate-commits-and-the-next-package) passes, commit it and prepare the next chunk in the same turn. |
 | `$guided-review auto [scope]` | Prepare one coherent package if the index is empty, run [two reviews of the staged package](#review-one-staged-package-in-auto), and report its readiness. |
 | `$guided-review auto $adversarial-review` | Use the explicitly invoked adversarial review as the independent review of the staged package. |
-| `$guided-review auto rounds [N] [scope]` | Run [up to N adversarial review rounds](#run-adversarial-rounds) and fix confirmed blockers within the prepared package when the correction is clear. |
+| `$guided-review auto rounds [N] [scope]` | Run [up to N adversarial review rounds](#run-adversarial-rounds), fix clear blockers within the package, and recheck fixes made after the last round. |
 | `$guided-review second-opinion` | Run a manually requested independent review. |
 | `$guided-review explain` | Explain a selected part of the current scope or produce a concrete scenario/counterexample without changing code. |
 
@@ -345,9 +345,9 @@ the same fingerprint.
 Otherwise report `HOLD` with the concrete objection or missing evidence, your
 assessment and what would resolve it.
 
-For `auto rounds`, issue one verdict covering all findings when the
-[review rounds end](#run-adversarial-rounds). End the invocation with the verdict
-and the [review summary](#summarize-the-review).
+For `auto rounds`, issue one verdict covering all findings after the
+[review rounds and any final recheck](#run-adversarial-rounds). End the invocation
+with the verdict and the [review summary](#summarize-the-review).
 Leave the package staged for the user. If the base or index changes, renew both
 reviews and affected checks and present the new verdict before asking for approval.
 
@@ -376,18 +376,25 @@ failure, or a specific evidence gap. Reuse evidence for unaffected checks.
   inside the selected package yourself between rounds. Preserve unrelated work,
   including unstaged hunks in the same files. Hold if a fix requires a decision,
   wider scope, or additional authorization.
-- Recheck the current fingerprint before editing or dispatching a round. If
-  either component changed unexpectedly, stop and ask which revision to review.
+- Recheck the current fingerprint before editing or dispatching a round or
+  recheck. If either component changed unexpectedly, stop and ask which
+  revision to review.
 - After fixing a blocker, stage only the intended changes and rerun affected
   checks. Before recording the updated fingerprint, verify that the base is
   unchanged and the staged delta contains only the fix.
-  Use the next round to review the fixes on that fingerprint and continue
-  investigating material risks within the remaining rounds. Count every
-  independent round toward the original limit, including rechecks of fixes.
-- Stop at the limit, when no material review question remains, or when a blocker
-  still requires input or cannot be resolved within scope. If a fix made in the
-  last round still needs independent review, report `HOLD` and name the missing
-  check. Report the rounds completed, why they ended, and the final verdict.
+  Use the next round, if available, to review the fixes on that fingerprint and
+  investigate remaining material risks.
+- If a fix from the final allowed round passes the affected checks, automatically
+  run one focused independent recheck with the same reviewer on the updated
+  fingerprint before reporting a verdict. Ask the reviewer to check the fixes
+  and their affected behavior and return `READY` or `HOLD` for that fingerprint.
+  Allow this recheck in addition to the requested rounds. Honor an explicit cap
+  on total reviewer calls.
+- Stop when no material review question remains, when the rounds and any final
+  recheck are complete, or when a blocker requires input or cannot be resolved
+  within scope. If the final recheck is blocked, unavailable, or finds a blocker,
+  report `HOLD` with the concrete reason. Report the rounds completed, any final
+  recheck, and the final verdict.
 
 ## Gate commits and the next package
 
