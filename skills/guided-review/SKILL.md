@@ -129,7 +129,9 @@ Give one summary after review and validation. Open with the practical effect
 that matters most to the user's decision. Lead with a regression if it outweighs
 the intended benefit. Say when the benefit is uncertain or no practical gain
 is evident. Follow with the rule or mechanism that explains your assessment.
-Give your assessment of a trade-off that affects approval. Explain why changes
+Give your assessment of a trade-off that affects approval. When a regression
+blocks approval, explain what problem the proposed design solves and whether
+fixing the regression preserves that benefit. Explain why changes
 belong together if the connection is unclear. Ground the account in the
 reviewed diff and established context. Identify inferred motivation.
 
