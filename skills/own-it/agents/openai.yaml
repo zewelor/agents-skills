@@ -1,0 +1,7 @@
+interface:
+  display_name: "Own It"
+  short_description: "Carry engineering work through verified delivery"
+  default_prompt: "Use $own-it to take this engineering task through its agreed acceptance criteria."
+
+policy:
+  allow_implicit_invocation: false
