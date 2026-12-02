@@ -18,6 +18,13 @@ For projects that use uv, consult the [official Docker guide](https://docs.astra
 2. Pick the smallest viable runtime using [Minimal Non-Root Runtimes](image-runtime.md). Start truly static binaries with `scratch` and required runtime data; expand only for demonstrated needs.
 3. Choose variable lifetime: use `ARG` for build-only versions, source revisions, toolchain paths, and compiler flags (including across later `RUN` instructions in the same stage); use `ENV` for values intentionally kept in the image or the build-stage environment, such as `PATH`. Re-declare global `ARG` after `FROM` when needed. Pass credentials through BuildKit secret or SSH mounts, never `ARG` or `ENV`. For automatic platform arguments, follow [Cross-Platform Builds](#cross-platform-builds).
 4. Separate dependency installation from frequently changing source when the installer can run independently. Add cache mounts when repeated downloads or compilation justify them.
+   For a costly `RUN`, trace which earlier inputs invalidate its cache, including
+   copied files and build arguments. Move a frequently changing input after that
+   step only if the affected instructions still receive every input they need.
+   Populate the cache with the revised Dockerfile, then change only that input
+   and rebuild with the same builder, target, and platform. Check that BuildKit
+   reports `CACHED` for the costly step. If you cannot run the check, report cache
+   reuse as unverified.
 5. If Compose is in scope, apply compatible runtime hardening from [Orchestration Security Hardening](runtime.md#orchestration-security-hardening) and select `build.target` when needed.
 6. Clean non-mounted package caches in the install RUN and remove unneeded docs/man pages before the runtime stage. Preserve cache-mounted directories; follow [Build Cache Mounts](#build-cache-mounts-buildkit) for cached installs.
 
