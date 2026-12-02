@@ -34,6 +34,12 @@ agreed rules. Reuse an existing baseline where available and agree with the user
 on rules that introduce new requirements or risk frequent false positives. Run
 the same lint check locally and in CI when CI is in scope. Keep failures blocking.
 
+Use the official release binary for `golangci-lint` as an exception to
+`go get -tool`. If CI already uses mise, provision the binary through Aqua.
+Otherwise, use the [official lint action](https://github.com/golangci/golangci-lint-action)
+after `actions/setup-go` on GitHub Actions. If that job runs a shared lint
+recipe, set `install-only: true` and run the recipe once in the same job.
+
 Choose validation for the contracts that exist: command/API behavior, persistence,
 failure recovery, and cancellation. Use the race detector for shared-state
 concurrency and built-in fuzzing for meaningful input properties when warranted.
