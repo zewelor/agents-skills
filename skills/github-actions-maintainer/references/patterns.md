@@ -16,7 +16,7 @@ helper scripts out of starter workflows.
 
 ## 1. Read-Only PR Verification (`verify.yaml`)
 
-Use for standalone read-only PR checks or as the reusable callee for Pattern 3.
+Use for standalone read-only PR checks or as a reusable verification workflow.
 Keep independent checks in separate jobs so one failure does not hide another.
 For optional narrow checks (such as Markdown formatting), use the YAML-anchor
 `paths` fragment in [Events](events.md#event-and-path-selection).
@@ -67,8 +67,8 @@ jobs:
 
 ## 2. Current-Main App CI and GHCR Publish (`ci.yaml`)
 
-Default for single-app repositories whose GitOps tracks `latest@sha256:...` on
-the default branch. Every push to `main` verifies and is eligible to publish,
+Use only for an explicit every-push publication contract.
+Every push to `main` verifies and is eligible to publish,
 so a green follow-up push publishes previously unpublished app changes. The
 example smoke-tests a single-platform image inside the trusted publish job.
 For separate image-smoke permissions, stable OCI index digests, or required
@@ -189,13 +189,34 @@ jobs:
 
 ## 3. Filtered Image Publish, Recovery, and Manual Diagnostic (`image.yaml`)
 
-Use only when skipping non-runtime image builds is measured worthwhile and
-paired with Pattern 1 (`verify.yaml`). Under filtered triggers, `publish`
-**fails loudly** when behind default-branch `HEAD` so a skipped non-runtime
-commit `B` cannot silently drop an unpublished runtime commit `A`; recover `A`
-via an authorized `workflow_dispatch` on the default branch. If recovery is
-the only manual use case, use a bare `workflow_dispatch` and restrict both
-the reusable verification call and publish job to default-branch runs.
+Run the repository checks once per PR or default-branch push in one workflow.
+Put the image-input decision in the verification job and pass its output to
+the image jobs. Reuse an existing change detector when available. The example
+uses [paths-filter](https://github.com/dorny/paths-filter) on PRs and pushes.
+Replace the sample paths with the actual production inputs. For colocated
+tests, pin a paths-filter revision with `some-with-excludes` support (v4.0.3
+or later) and verify both a test-only change and a mixed change. The sample
+matches any positive production path, then applies the exclusions to that file.
+Move existing checks into this workflow or call their implementation once.
+Remove only overlapping triggers. Adapt the sample push refs to retain existing
+branch and tag checks. Keep publication restricted to the intended channel.
+Keep the default PR merge checkout. Its first parent is the base revision
+for that run, including reruns. Use that parent for local PR comparisons.
+On default-branch pushes, let paths-filter use the previous push SHA.
+
+Preserve required check names. Enable `merge_group` for merge queues so the
+shared check and image smoke execute on the combined revision, even when the
+individual PRs had no image changes. If policy requires image smoke on every
+PR, remove its image-input condition for PRs too. Omit the smoke job when the
+repository only requires the shared checks.
+When `pr-smoke` is required, require `verify` too. A failed `verify` skips the
+dependent smoke job, and GitHub can accept the skipped check. For a single
+required status, use the [aggregate gate](events.md#required-status-checks).
+
+For recovery on the current default branch, allow manual publication regardless
+of changed paths. Fail visibly on a stale HEAD before updating the channel.
+If recovery is the only manual use case, use a bare dispatch restricted to the
+default branch.
 Remove the diagnostic job and references to
 `mode` from conditions and recovery messages. When diagnostic publishing is
 needed, keep it isolated to `manual-<7>` on a trusted ref. The example uses
@@ -208,10 +229,7 @@ coverage, reuse the tested-image flow while keeping the diagnostic tag.
 
 The `publish` job tests its single-platform image before updating the
 channel, using the same login and late check order as Pattern 2. Cancel stale
-PR smoke runs when a newer run for the same PR passes the path filter. Keep
-pushes and manual runs in unique workflow groups and serialize channel writes
-with the separate job-level package lock. The reusable Verify call inherits
-the caller event and only runs here on push and dispatch.
+PR runs when superseded. Serialize channel writes with the job-level package lock.
 
 ```yaml
 name: Image
@@ -219,18 +237,9 @@ name: Image
 on:
   push:
     branches: [main]
-    paths: &image_paths
-      - "**"
-      - "!docs/**"
-      - "!**/*.md"
-      - "!tests/**"
-      - "!compose.dev.yaml"
-      - "!.github/**"
-      - ".github/workflows/image.yaml"
-      - ".github/workflows/verify.yaml"
-      - ".github/actions/**"
   pull_request:
-    paths: *image_paths
+  # Enable for repositories using a merge queue:
+  # merge_group:
   workflow_dispatch:
     inputs:
       mode:
@@ -244,22 +253,58 @@ on:
 permissions: {}
 
 concurrency:
-  # Distinct from verify.yaml and the package write lock.
+  # Distinct from the package write lock.
   group: image-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Standalone verify.yaml already runs on pull_request; invoke it here only for push and dispatch.
   verify:
     if: >-
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      ((github.event_name == 'push' && !github.event.deleted) || github.event_name == 'workflow_dispatch')
+      github.event_name == 'pull_request' || github.event_name == 'merge_group' ||
+      (github.event_name == 'push' && !github.event.deleted) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
-    uses: ./.github/workflows/verify.yaml
+    outputs:
+      image_changed: ${{ steps.changes.outputs.image }}
+    steps:
+      - uses: actions/checkout@<40-char-sha> # vX.Y.Z
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Identify base of checked-out PR merge
+        if: github.event_name == 'pull_request'
+        id: pr-base
+        run: |
+          base=$(git rev-parse --verify HEAD^1)
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+      - uses: dorny/paths-filter@<40-char-sha> # vX.Y.Z
+        id: changes
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+        with:
+          token: ''
+          base: ${{ steps.pr-base.outputs.sha }}
+          predicate-quantifier: some-with-excludes
+          filters: |
+            image:
+              - 'app/**'
+              - 'Dockerfile'
+              - '.dockerignore'
+              - '.github/workflows/image.yaml'
+              - '!**/*_test.go'
+              - '!**/testdata/**'
+      # Insert the repository toolchain setup and shared check command.
+      - run: just ci-checks
 
   pr-smoke:
-    if: github.event_name == 'pull_request'
+    needs: verify
+    if: >-
+      github.event_name == 'merge_group' ||
+      (github.event_name == 'pull_request' && needs.verify.outputs.image_changed == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -281,7 +326,7 @@ jobs:
 
   publish:
     if: >-
-      (github.event_name == 'push' && !github.event.deleted && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
+      (github.event_name == 'push' && needs.verify.outputs.image_changed == 'true' && !github.event.deleted && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
       (github.event_name == 'workflow_dispatch' && inputs.mode == 'recover_latest' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     needs: verify
     runs-on: ubuntu-latest

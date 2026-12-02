@@ -1,7 +1,7 @@
 # CI Performance and Runner Tuning
 
 Apply this guidance only when CI speed, runner cost, caching efficiency, or
-digest-update churn is explicitly in scope.
+dependency-update churn is explicitly in scope.
 
 ## Prune Redundant Work and Group Jobs
 
@@ -13,6 +13,13 @@ digest-update churn is explicitly in scope.
 - Measure any optimization on the **same commit** across cold and warm runs,
   comparing wall-clock critical path and rounded billable private minutes rather
   than relying on configuration assumptions.
+
+## Repeated CI for a dependency update
+
+- Compare the run head SHAs, commit parents, and patches before optimizing
+  individual jobs. For an unchanged Renovate patch on advancing base commits,
+  use `$renovate-maintainer` to check whether branch updates fall outside the
+  effective schedule.
 
 ## Lightweight Runners (`ubuntu-slim`)
 

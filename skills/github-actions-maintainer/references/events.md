@@ -43,7 +43,9 @@
 - Prefer one verification per intended event and share compilers or test runs
   where requirements agree. Before removing a duplicate check, confirm failures
   still block publication where required. Count local Git hooks separately from
-  CI.
+  CI. For filtered branch publication, run verification once in the same workflow
+  and gate the image job with `needs` and an image-input output (Pattern 3).
+  Count both direct event triggers and reusable calls for a runtime push.
 - Derive inputs for costly tests and builds from the actual consumer: source
   code, dependency lockfiles, `Dockerfile`, `.dockerignore`, migrations,
   embedded assets, generated inputs, helper scripts, local actions/callees, and
@@ -53,13 +55,19 @@
     Renovate PRs that update `Dockerfile` or dependency lockfiles still run
     normal CI. Build documentation if it produces its own artifact or executes
     code examples.
-  - A test database, Compose fixture, or CI tool change may require integration
-    tests without requiring a production image.
+  - Keep changes to test sources, test-only fixtures, and CI tools eligible for
+    the checks that use them. Exclude test sources and test-only fixtures from
+    the production context per the Docker skill. Use the effective context and
+    other image inputs to select production build and push steps. Verify a
+    test-only PR or push runs the affected checks and skips production build and
+    push. Trace image builds invoked by verification commands and publish jobs.
   - Never combine `paths` and `paths-ignore` on the same event (see
     [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)).
     Because `paths-ignore` cannot selectively re-include workflow or local
     action files inside an ignored `.github/**` subtree, use ordered `paths`
-    where later matches override earlier `!` exclusions:
+    where later matches override earlier `!` exclusions. When translating to
+    paths-filter with `some-with-excludes`, list positive inputs explicitly:
+    a later inclusion cannot override an exclusion in that mode.
 
     ```yaml
     paths:
@@ -94,6 +102,8 @@
   condition expensive steps internally if needed.
 - When one required check must summarize **multiple** conditional jobs, expose
   an aggregate gate job with `if: always()` and every gated job in `needs:`.
+  For Pattern 3's PR and merge queue checks, scope the gate itself to
+  `always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group')`.
   `always()` alone never fails on upstream errors, and a job `skipped` because
   a prerequisite failed must **fail** the gate — accept `skipped` only for
   conditional jobs explicitly marked inapplicable to the changed paths:
@@ -110,7 +120,7 @@
       LINT_RESULT: ${{ needs.lint.result }}
       TEST_RESULT: ${{ needs.test.result }}
       SMOKE_RESULT: ${{ needs.image-smoke.result }}
-      RUN_SMOKE: ${{ needs.changes.outputs.image }}
+      RUN_SMOKE: ${{ github.event_name == 'merge_group' && 'true' || needs.changes.outputs.image }}
     steps:
       - name: Evaluate required checks
         run: |
@@ -120,8 +130,10 @@
           done
           if [[ "$RUN_SMOKE" == "true" ]]; then
             [[ "$SMOKE_RESULT" == "success" ]] || exit 1
-          else
+          elif [[ "$RUN_SMOKE" == "false" ]]; then
             [[ "$SMOKE_RESULT" == "skipped" || "$SMOKE_RESULT" == "success" ]] || exit 1
+          else
+            exit 1
           fi
   ```
 

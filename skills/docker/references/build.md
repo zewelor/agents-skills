@@ -54,6 +54,18 @@ Inspect the context used by each Dockerfile. Keep the inputs its stages read
 through `COPY`, `ADD`, or build-time bind mounts, including files read by
 packaging tools (for example, a README used for package metadata).
 
+Exclude test sources and test-only data from the production build context.
+Trace production and CI test commands to their context paths, Dockerfiles,
+targets, and effective ignore files. Check the last matching rule for colocated
+tests and fixtures. A broad `!internal/**` can re-include files matched by
+earlier `**/*_test.go` or `**/testdata` exclusions.
+
+Check whether a test target copies those files from the same context before
+excluding them. Run the same checks from the checkout when sufficient. If the
+Docker test environment is required, preserve its inputs outside the production
+context. Use BuildKit with the same context and ignore rules to verify `COPY`
+visibility separately from final image contents and test execution.
+
 Exclude local credentials and private keys. Supply required build credentials
 through secret or SSH mounts. Exclude unrelated host artifacts, caches and logs
 to limit context transfers and avoid invalidating layers that copy directories.

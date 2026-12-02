@@ -58,9 +58,21 @@ Follow these steps in order and read only the references that apply to the task:
 
 1. **Choose a baseline workflow structure.** Identify the repository's release
    unit and whether it needs read-only PR checks, current-main GHCR publishing,
-   or filtered publishing. Start from the copy-and-fill workflows
-   and targeted modifiers in
-   [canonical workflow patterns](references/patterns.md).
+   or filtered publishing. Select the matching [canonical pattern](references/patterns.md).
+   Before consolidating workflows, map existing events and refs to their required
+   checks. Preserve coverage for standalone branch pushes (including Renovate
+   branch automerge) and tags wherever the repository requires it. Trace those
+   events through job conditions as well as triggers.
+   For filtered branch publication, start from
+   [Pattern 3](references/patterns.md#3-filtered-image-publish-recovery-and-manual-diagnostic-imageyaml).
+   Trigger one workflow on every PR and default-branch push, without workflow-level
+   path filters. Keep the shared check unconditional on changed files. Put the
+   image-input condition on the downstream job with `needs: verify` and `if:`.
+   Before delivery, trace the generated YAML for a fork PR, test-only push and
+   runtime push. Each must reach the shared check exactly once. Of these three
+   cases, only the runtime push may publish, after successful verification.
+   Correct missing or duplicate checks before reporting success. Apply explicit
+   tag-release policies separately.
 2. **Define triggers, selection, and concurrency.** Before changing triggers,
    path filters, `merge_group`, required status checks, concurrency queues, or
    rerun behavior, read
@@ -81,7 +93,8 @@ Follow these steps in order and read only the references that apply to the task:
      [GHCR publishing and releases](references/publishing.md).
 5. **Tune CI runtime or dependency churn** (only when explicitly in scope).
    Before changing runner labels (`ubuntu-slim`), grouping jobs, caching Go
-   tests/linters, or tuning Renovate digest-update cadence, read
+   tests/linters, or investigating repeated CI or digest-refresh cadence on
+   dependency branches, read
    [CI performance and runner tuning](references/performance.md).
 
 ## Verification and Handoff

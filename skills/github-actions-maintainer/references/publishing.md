@@ -58,14 +58,14 @@ Choose one explicit model per package (existing consumer contracts take
 precedence) and record the chosen policy concisely in the repository (for
 example in `.github/workflows/README.md` or workflow header comments):
 
-- **Current-main `latest` (default for GitOps digest tracking)**: every push to
+- **Current-main `latest` (explicit every-push contract)**: every push to
   the default branch verifies and is eligible to publish the verified current
   default branch, so a green CI-only or docs follow-up push publishes previously
   unpublished app changes without custom diff logic. Pair with
   [conditional build reproducibility](docker-build.md#conditional-build-reproducibility)
   to avoid digest churn on non-runtime pushes.
-- **Filtered publication**: skip image build/publish on non-runtime pushes only
-  when measured worthwhile. Explicitly preserve backlog recovery (Pattern 3 in
+- **Filtered publication (default for branch pushes)**: build and publish on
+  changes affecting the production image. Explicitly preserve backlog recovery (Pattern 3 in
   [Canonical Patterns](patterns.md)), multi-image shared-component fan-out
   (changing a shared component must trigger all dependent consumer images), and
   deliberate release/manual/refresh triggers.
