@@ -13,6 +13,9 @@ dependency-update churn is explicitly in scope.
 - Measure any optimization on the **same commit** across cold and warm runs,
   comparing wall-clock critical path and rounded billable private minutes rather
   than relying on configuration assumptions.
+- For a slow image build, check the BuildKit timings. If Dockerfile steps
+  dominate, use `$docker` to trace which inputs made those steps rerun,
+  replaying a representative dependency update when it triggered the rebuild.
 
 ## Repeated CI for a dependency update
 

@@ -93,8 +93,8 @@ Follow these steps in order and read only the references that apply to the task:
      [GHCR publishing and releases](references/publishing.md).
 5. **Tune CI runtime or dependency churn** (only when explicitly in scope).
    Before changing runner labels (`ubuntu-slim`), grouping jobs, caching Go
-   tests/linters, or investigating repeated CI or digest-refresh cadence on
-   dependency branches, read
+   tests/linters, diagnosing slow image builds, or investigating repeated CI or
+   digest-refresh cadence on dependency branches, read
    [CI performance and runner tuning](references/performance.md).
 
 ## Verification and Handoff
