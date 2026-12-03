@@ -17,10 +17,14 @@ Whenever you add a new skill or update an existing one, you **MUST** perform a f
 Follow these audit steps:
 
 ### 1. Run Technical Validation
-Always run the validation script from the `skill-creator` workspace utility to catch syntax or formatting errors:
+Run the repository lint from the source checkout after editing a skill and
+before handing it off, committing, or publishing it. Run `mise install` to
+install Just and Lychee from `mise.toml`. Use Python with PyYAML and resolve any
+failures before delivery.
 ```bash
-python3 .agents/skills/skill-creator/scripts/quick_validate.py skills/<skill-name>
+just lint
 ```
+If the shell has not activated mise, run `mise exec -- just lint`.
 
 ### 2. Generate/Validate UI Metadata (`agents/openai.yaml`)
 Ensure each skill contains the required UI metadata file:
