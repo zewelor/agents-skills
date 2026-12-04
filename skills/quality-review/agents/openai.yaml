@@ -1,0 +1,4 @@
+interface:
+  display_name: "Quality Review"
+  short_description: "Review change simplicity and test value"
+  default_prompt: "Use $quality-review to check this change for unnecessary complexity and weak or redundant tests."
