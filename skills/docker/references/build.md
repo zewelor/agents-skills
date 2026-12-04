@@ -60,8 +60,9 @@ to limit context transfers and avoid invalidating layers that copy directories.
 Check exclusions against the build inputs before applying broad patterns.
 
 Use the project's context preview when available. Otherwise, list the files and
-symlinks visible to `COPY .` after applying the root `.dockerignore` with the
-skill's [preview script](../scripts/check-dockerignore.sh) (Bash and Python 3).
+symlinks visible to `COPY .` with the skill's
+[preview script](../scripts/check-dockerignore.sh) (Bash and Python 3). It uses the
+root `.dockerignore` or `Dockerfile.dockerignore` for the default `Dockerfile`.
 Use a builder trusted with the context: it receives and can cache any files
 the ignore rules miss. The script prints one path per line using JSON escaping for special characters.
 Pass the absolute path to the build context directory:
@@ -70,8 +71,27 @@ Pass the absolute path to the build context directory:
 /path/to/skill/scripts/check-dockerignore.sh /path/to/project
 ```
 
-Keep assertions about required or forbidden paths in the project's own tests.
-For Dockerfile-specific ignore rules, validate with the matching Dockerfile.
+Propose a shared exporter when local tooling and CI both inspect the same
+Docker context, or when CI would otherwise duplicate `.dockerignore` rules in
+a path filter. Reuse an existing project exporter if it applies the effective
+ignore rules.
+
+To add the [exporter](../scripts/export_docker_context.sh) to a project, set
+`skills_checkout` to the source repository and `skills_commit` to the full
+commit SHA to copy. Run from the consumer repository in Bash.
+
+```bash
+set -o pipefail
+mkdir -p .github/scripts
+git -C "$skills_checkout" archive "$skills_commit" skills/docker/scripts/export_docker_context.sh |
+  tar -x --strip-components=3 -C .github/scripts
+```
+
+Call the copy with Bash, a context directory, and a Buildx output specification.
+Use `type=local,dest=...` for a directory or `type=tar,dest=-` for a tar stream.
+Record the source SHA when committing the copy. Keep CI selection rules and
+assertions about required or forbidden paths in the consumer repository.
+For a differently named Dockerfile, validate with the matching Dockerfile.
 To verify the published filesystem, export the actual release target and check
 its required and forbidden paths.
 

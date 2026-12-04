@@ -11,8 +11,8 @@ if [[ $1 != /* || ! -d $1 ]]; then
     exit 1
 fi
 
-printf 'FROM scratch\nCOPY . /\n' |
-    docker build -f - --output type=tar,dest=- "$1" |
+scripts_dir=$(dirname -- "${BASH_SOURCE[0]}")
+bash "$scripts_dir/export_docker_context.sh" "$1" type=tar,dest=- |
     python3 -I -c '
 import json
 import sys
