@@ -1,0 +1,7 @@
+interface:
+  display_name: "Be Delusional"
+  short_description: "Rewrite a task with an order-of-magnitude target"
+  default_prompt: "Use $be-delusional to rewrite my task with a much bolder target and a concrete way to verify it."
+
+policy:
+  allow_implicit_invocation: false
