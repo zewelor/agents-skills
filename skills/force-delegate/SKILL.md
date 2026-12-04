@@ -56,8 +56,8 @@ the user requests it or a concrete risk warrants it.
 
 Give each delegate a compact assignment: goal, owned files or read-only scope,
 relevant context, user constraints and authorizations, acceptance criteria,
-required evidence, and stop condition. Prefer fresh compact context over the
-whole conversation. Keep one writer per ownership area and use only useful
+required evidence, and stop condition. Prefer a new session with only that
+assignment. Keep one writer per ownership area and use only useful
 parallelism within available capacity. Delegation does not expand permissions;
 commits, pushes, deployments, and final integration remain with the main agent.
 
@@ -68,8 +68,10 @@ diffs, and perform the decisive checks. Fix small integration defects directly;
 send substantive gaps back as focused follow-ups. Do not rerun every worker
 check without a new failure, change, or unresolved concern.
 
-For implementation, give the selected independent reviewer the stable combined
-result and requirements. Provide fresh context without the implementer's conclusions.
+For implementation, start the selected independent reviewer in a new session
+with only a brief containing the stable combined result and requirements. Keep
+the implementer's conclusions out of the brief. For example, set `fork_turns` to
+`"none"` when spawning a reviewer in Codex.
 Run any user-selected extra review independently as well; that explicit choice
 permits an additional reviewer beyond the usual one broad review. Resolve
 actionable findings and verify their fixes with focused checks or a focused
