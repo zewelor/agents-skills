@@ -1,57 +1,63 @@
 # Minimal Non-Root Runtimes
 
+- [Base selection](#base-selection)
+- [Runtime data](#runtime-data)
 - [Non-root users](#non-root-user-creation-when-distroless-is-not-viable)
 - [Ruby and Bundler](#ruby--bundler)
 - [Base image parity and version alignment](#base-image-parity-and-version-alignment)
 
-Minimize production runtime contents. Use this preference order within the
-application's actual linking/runtime requirements; skip incompatible choices.
-Expand only for a demonstrated requirement or a justified maintenance/provenance
-need. Treat this as a contents preference, not a universal security ranking:
+## Base Selection
 
-1. For a truly static binary, start with `scratch`, the binary, and only required
-   runtime data. Copy trusted CA certificates for HTTPS using system trust;
-   declare a numeric non-root `USER`, such as `65532:65532`, and an exec-form
-   `ENTRYPOINT`. Verify static linking rather than inferring it from the language;
-   use `CGO_ENABLED=0` for Go when the application supports it.
-2. Before changing the base, add a missing data file or writable directory when
-   that is sufficient. Include timezone data only for named-zone conversion or
-   local-time behavior that needs it; UTC, timeouts, and unchanged timestamp
-   strings do not require it. For Go, consider embedding standard `time/tzdata`
-   instead of copying zoneinfo files. Refresh copied CA/zoneinfo data through
-   rebuilds; embedding tzdata requires rebuilding the binary to update it.
-   Do not copy the builder's entire filesystem.
-3. Consider a maintained static runtime, such as `dhi.io/static` or
-   `gcr.io/distroless/static-debianX:nonroot`, when its supplied runtime files or
-   maintenance/provenance benefits justify replacing the working scratch image.
-   Compare actual contents and supported releases; do not assume one provider's
-   static image is always smaller or safer. Keep static linking for these images;
-   moving to a static base does not resolve a missing dynamic loader/library.
-4. For dynamic linking, select the smallest maintained nonroot runtime providing
-   the required loader and libraries, such as Distroless
-   `base-debianX:nonroot` or `cc-debianX:nonroot`, or a matching DHI runtime. For interpreted apps, select a runtime for the language;
-   a generic Distroless `base` alone does not supply Node.js or Python.
-5. Use a minimal full-distribution runtime only when required capabilities cannot
-   reasonably be supplied by the earlier choices. Keep shells, package managers,
-   compilers, and debug utilities out of production unless the workload needs them.
+Use `scratch` with only the required files for file-only images, such as
+bundles mounted as Kubernetes image volumes. For a runnable image, keep the
+existing maintained base, including `scratch`, while it meets requirements.
+Add a missing data file or writable directory in place when sufficient.
 
-Treat Docker Hardened Images as a provider choice at the appropriate step,
-including `static`, rather than a larger final rung or a guarantee of greater
-security. Evaluate signed SBOM/provenance, update policy, registry authentication,
-and actual runtime contents alongside attack surface. Do not treat base-image
-attestations as proof of the final build or copied binary. Pin external bases by
-digest and deliberately refresh them; neither a minimal base nor DHI fixes
-vulnerabilities in the copied binary or its compiled dependencies.
+For a new runtime, start with `scratch` when a verified statically linked
+executable and its required [runtime data](#runtime-data) are sufficient.
+Otherwise choose the first eligible option below. Check the supported version,
+target platforms, runtime dependencies,
+[stage parity](#base-image-parity-and-version-alignment), and registry access
+wherever a required image is pulled.
+
+1. Public Google Distroless `nonroot`. Use a static variant for a static
+   binary, a matching `base` or `cc` variant for a dynamically linked binary,
+   or the matching language runtime for an interpreted application.
+2. Docker Hardened Images (DHI Community). Require registry authentication.
+   Prefer an eligible Alpine variant when all required stages pass on musl.
+   Check Debian when Alpine is ineligible.
+3. A maintained upstream `-slim` image or equivalent. Keep shells, package
+   managers, compilers, and debug utilities out of production unless required.
+
+Consult the [Distroless catalog](https://github.com/GoogleContainerTools/distroless)
+and [DHI runtime guidance](https://docs.docker.com/dhi/how-to/use/) for
+supported variants. Compare actual contents, update policy, and available SBOM
+and provenance attestations when evaluating a replacement. Verify the final
+image and track vulnerabilities in copied binaries and their dependencies
+separately from vulnerabilities in the base image.
+
+## Runtime Data
+
+For a `scratch` runtime, verify static linking and use an exec-form
+`ENTRYPOINT` with a numeric non-root `USER`. Copy only required runtime data
+from the builder.
+
+Provide CA roots where TLS is verified. Configure registry trust on the
+pulling host or builder. Supply a CA bundle when the application verifies
+TLS using system trust. For a `scratch` runtime, copy the bundle from a
+trusted build stage to the path the application uses. A file-only bundle
+needs no CA bundle merely to be pulled or mounted.
+
+Include timezone data only for named-zone conversion or local-time behavior
+that needs it. For Go, consider embedding standard `time/tzdata` instead of
+copying zoneinfo files. Refresh copied CA or zoneinfo data through rebuilds.
+Rebuild the binary to update embedded tzdata.
 
 Validate the resulting image through realistic runtime scenarios covering the
 application's actual needs: HTTPS trust, DNS resolution, nonroot permissions,
 writable paths, and named timezones when used. Record the missing capability or
 maintenance/provenance rationale before changing the base. Do not add a shell
 solely to make production debugging easier.
-
-Consult the [DHI runtime guidance](https://docs.docker.com/dhi/how-to/use/) and
-[Distroless image catalog](https://github.com/GoogleContainerTools/distroless)
-for supported variants and their contents.
 
 In a multi-stage build, use the paths configured by the project and base image
 for application files and installed dependencies. Check that the final stage
@@ -90,17 +96,26 @@ user can start the application with its locked gems.
 ## Base Image Parity and Version Alignment
 
 Keep distribution-based `dev`, `test`, and `production` stages on the same OS
-family and libc. Exclude `scratch` from this comparison because it has no
-distribution. If a migration breaks tooling, investigate fixes on the selected
-base. Before introducing a split between distribution-based stages, explain
-why it is needed and obtain the user's approval.
+family and libc. When choosing a new family, use Debian across all three if
+any requires glibc and Debian meets the requirements. Exclude `scratch` from
+this comparison because it has no distribution. If a migration breaks
+tooling, investigate fixes on the selected base. Before introducing a split
+between distribution-based stages, explain why it is needed and obtain the
+user's approval.
 
 For dynamically linked binaries and native extensions, verify target
 architecture, libc (glibc versus musl), loader, and library ABI compatibility.
 Prefer matching Debian releases for Debian build/runtime stages to reduce ABI
 mismatches; verify required libraries rather than assuming the suite alone
-is sufficient. Select explicit supported suite/version tags and pin digests.
+is sufficient.
+
+Pin external base images by verified digest and refresh those pins deliberately.
+Prefer the least specific published tag that tracks the required supported
+release line and runtime variant, especially when digest refreshes are automated.
+Include a patch version or distro release when required by the task, project
+policy, or compatibility.
 
 A build-only compiler stage can use a different distribution from the runtime
-when its binary is truly static and has no external ABI dependencies. An Alpine Go builder with `CGO_ENABLED=0` can target scratch
-or a compatible static runtime; validate the resulting artifact and image.
+when its binary is truly static and has no external ABI dependencies. For Go,
+use `CGO_ENABLED=0` when the application supports it. Validate the resulting
+artifact and image.

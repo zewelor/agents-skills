@@ -5,17 +5,16 @@
 - [Build cache mounts](#build-cache-mounts-buildkit)
 - [Cross-platform builds](#cross-platform-builds)
 
-Keep the existing maintained image provider when it meets project requirements.
-When choosing a new source or migrating registries, prefer publisher-maintained
-GHCR images over Docker Hub if they support the required version and platforms.
-Verify the registry in official publisher documentation, avoid unofficial
-mirrors, and pin the version and verified digest. When migrating registries,
-preserve the version and update matching Renovate or Dependabot package rules.
+When choosing a registry for the selected base, prefer a publisher-maintained
+GHCR image over its Docker Hub counterpart if it supports the required version
+and platforms. Verify the registry in official publisher documentation and
+avoid unofficial mirrors. When migrating registries, preserve the version
+and update matching Renovate or Dependabot package rules.
 
 For projects that use uv, consult the [official Docker guide](https://docs.astral.sh/uv/guides/integration/docker/).
 
 1. Identify the project's package manager and existing dependency-install command.
-2. Pick the smallest viable runtime using [Minimal Non-Root Runtimes](image-runtime.md). Start truly static binaries with `scratch` and required runtime data; expand only for demonstrated needs.
+2. Follow [base selection](image-runtime.md#base-selection) and [version alignment](image-runtime.md#base-image-parity-and-version-alignment) to choose the base, tag, and digest.
 3. Choose variable lifetime: use `ARG` for build-only versions, source revisions, toolchain paths, and compiler flags (including across later `RUN` instructions in the same stage); use `ENV` for values intentionally kept in the image or the build-stage environment, such as `PATH`. Re-declare global `ARG` after `FROM` when needed. Pass credentials through BuildKit secret or SSH mounts, never `ARG` or `ENV`. For automatic platform arguments, follow [Cross-Platform Builds](#cross-platform-builds).
 4. Separate dependency installation from frequently changing source when the installer can run independently. Add cache mounts when repeated downloads or compilation justify them.
    For a costly `RUN`, trace which earlier inputs invalidate its cache, including
