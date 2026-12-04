@@ -1,0 +1,4 @@
+interface:
+  display_name: "What Next"
+  short_description: "Check what remains and the next step"
+  default_prompt: "Use $what-next to check what remains and recommend the next step."

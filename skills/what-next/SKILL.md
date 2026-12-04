@@ -1,0 +1,12 @@
+---
+name: what-next
+description: Check what remains in an existing task or discussion and identify the next worthwhile action. Use when the user asks "what's next here?", "what's left?", "is this done?", "co dalej?", "co zostało do zamknięcia?", or what is worth changing or leaving as-is after work or decisions have already happened. Use a named backlog only when the user asks to prioritize it. Use the relevant setup or handoff workflow for initial instructions or preparing a fresh session.
+---
+
+# What Next
+
+1. Recover the agreed outcome, scope, and condition for stopping. Use the conversation and the plan, issue, or checklist already in scope. Check current evidence if it could change the answer, such as the review for the actual diff, CI for the relevant revision, or the deployed behavior. Treat any earlier next step as provisional until its status is current. Honor accepted limits on verification and name any material evidence still missing.
+2. Identify the smallest step that meets an open requirement, resolves a blocker, or settles a decision that matters. Say what result would change the decision when recommending a check. Leave optional improvements alone unless the user asks to weigh them or they address an agreed outcome. Keep unrelated work out of the answer.
+3. Act within the standing request and approval gates. Carry out work already requested and authorized, including a decisive check you can run yourself. Treat a status question by itself as a request to check and recommend. Ask for the specific decision, permission, or action only the user can supply, and give a recommendation when they have a choice. Finish independent authorized work while a dependency blocks progress.
+4. Apply the project's follow-up rules when a real obligation must wait for an agreed date or external event. For Google Tasks, use `$gog` when required by those rules. Reuse an existing reminder when available, verify the recorded follow-up, and report its date or trigger and link. If required information is missing or recording fails, name the unresolved follow-up and what it needs. Treat a decision to revisit only if a problem is reported as closure for now.
+5. Lead with the next action and who owns it, the event that will reopen the work, or a short statement that nothing else is needed for the agreed scope. Give the evidence or reason that supports the answer. Stop once the outcome is clear.
