@@ -78,6 +78,9 @@ ARG ANSIBLE_VERSION=2.20.0
   the `github-actions` manager and `action` dependency type to avoid changing
   policies for workflow images and tools. Verify that the automerge mechanism and
   repository protections enforce the intended CI checks; report if unverified.
+- When an automerged update can affect an image or its publication, trace the
+  resulting default-branch push through verification and publication eligibility.
+  For GHCR publication model decisions, use `$github-actions-maintainer` when available.
 - In Ubuntu CI, prefer the official APT package for `just` after checking recipe
   compatibility. Let Ubuntu manage updates and remove obsolete Renovate rules.
   Report incompatibilities and choose another runner or installer within scope.
