@@ -1,0 +1,7 @@
+interface:
+  display_name: "Move 37"
+  short_description: "Compare conventional and unconventional approaches"
+  default_prompt: "Use $move-37 to reframe my problem and compare a direct fix with unconventional approaches."
+
+policy:
+  allow_implicit_invocation: false
