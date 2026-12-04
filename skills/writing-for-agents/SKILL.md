@@ -54,6 +54,8 @@ For review-only requests, return findings and proposed edits without changing fi
   until evidence supports removal or the user approves a behavior change.
 - Use consistent, familiar terminology and concrete examples. Keep enough wording
   to disambiguate a requirement; avoid replacing precise conditions with a slogan.
+  In a skill description or reference, use the wording the user already uses for
+  the task when it points to a specific procedure.
 
 ## 4. Respect the package and host
 
