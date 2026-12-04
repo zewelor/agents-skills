@@ -23,6 +23,12 @@ scripts that obscure triggers, permissions, credentials, or publication state.
   local commands, and CI, and separate format-write from format-check. When a
   repository uses `mise`, invoke pinned tools via `mise exec --` in hooks or
   scripts so shell activation is unnecessary.
+- Use repository-declared versions for project tools. For CI-only setup tools
+  and helper dependencies, use the installer's documented default. If a version
+  selector is required, choose the latest stable release compatible with the job.
+  Pin an exact version for these helpers only when compatibility,
+  reproducibility, or a release requirement calls for it. Document the reason
+  next to the pin.
 - Before adding a custom CI script (such as `.github/scripts/*`), custom
   `git diff` or registry-state inspection, extra workflow files, or custom
   staleness guards (except the freshness checks for mutable channels and deploy
