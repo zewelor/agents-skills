@@ -1,4 +1,4 @@
 interface:
   display_name: "Goal Design"
-  short_description: "Design verifiable goals for multi-step agent work"
-  default_prompt: "Use $goal-design to turn my task into a verifiable goal, challenge possible shortcuts, and define scope and stopping conditions."
+  short_description: "Define goals, acceptance criteria, and evidence"
+  default_prompt: "Use $goal-design to define the outcome, the Definition of Done, and how to verify it."

@@ -1,6 +1,6 @@
 ---
 name: goal-design
-description: Draft or review evidence-based goals for multi-step agent work in any domain, including implementation, research, diagnosis, optimization, migration, and document creation. Use when asked to prepare a goal or when uncertain completion criteria need clarification; keep small, straightforward tasks as ordinary requests.
+description: Draft or review a verifiable goal, acceptance criteria, or Definition of Done for multi-step work in any domain. Use when asked to prepare one or when uncertain completion criteria need clarification. Keep small, straightforward tasks as ordinary requests.
 ---
 
 # Goal Design
@@ -17,16 +17,18 @@ scope and leave room to choose the approach as evidence develops.
   requirements as constraints on the main outcome.
 - Ask only for missing information that materially changes the goal. Label
   unresolved assumptions instead of inventing requirements or numerical targets.
-- Keep a small, straightforward task as an ordinary request. Do not turn every
-  assignment into a persistent goal or a new planning document.
+- Keep a small, straightforward task as an ordinary request.
 
-## Define completion
+## Define the goal and Definition of Done
 
 Specify only the details needed to make the outcome auditable:
 
 - **Outcome:** State what must be true when the work is complete.
-- **Evidence:** Name the artifact, observation, comparison, or reproducible check
-  that demonstrates the result. Establish a baseline when claiming improvement.
+- **Definition of Done.** State the acceptance criteria and applicable delivery
+  requirements. For each, name the evidence and what counts as a pass. Use a
+  numerical threshold when the task or available evidence justifies one.
+  Otherwise specify the observable result. Establish a baseline when claiming
+  improvement.
 - **Constraints and scope:** Define allowed inputs and changes, required
   guarantees, and the limits of existing authorization.
 - **Continuation:** Describe how new evidence should guide the next useful step;
@@ -55,19 +57,19 @@ observation. Do not require a positive finding or claim certainty from absence.
 
 ## Deliver the goal
 
-Return a ready-to-use goal in the user's language, followed only by material
-assumptions or unresolved choices. Reuse existing project documents rather than
-creating duplicate plans or status records.
+Return the requested goal, acceptance criteria, or Definition of Done in the
+user's language. Include any material assumptions or unresolved choices. Reuse
+existing project documents for plans or status records.
 
-Use this compact shape when helpful:
+Use this compact shape when helpful.
 
 > Achieve <outcome>, verified by <evidence>, while preserving <constraints>.
 > Work within <scope>. Choose subsequent steps from the observed results.
 > If verification is blocked or permitted approaches are exhausted, report
 > <evidence gathered, limitations, and the next required input>.
 
-Activate a persistent Goal only when the user explicitly requests it. Treat a
-request to draft or review a goal as preparation. If execution is already
-authorized, proceed within that scope without asking for the same approval again.
-Use the available goal mechanism and relevant domain guidance; do not implement
-a separate continuation loop or import a domain-specific audit workflow.
+Treat drafting or reviewing a goal as preparation. Create a tracked goal only
+on explicit request. Check for an active goal in the intended scope before
+creating one. Reuse it if it matches. If it conflicts with the request, ask how
+to proceed before changing it or creating another. Continue within any execution
+scope already authorized.
