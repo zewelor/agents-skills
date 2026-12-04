@@ -1,4 +1,7 @@
 interface:
   display_name: "Software Engineering"
   short_description: "Apply focused software engineering practices"
-  default_prompt: "Use $software-engineering to implement, fix, or refactor software with focused verification."
+  default_prompt: "Use $software-engineering to implement a change to a state model or recovery path, and verify what happens on failure and retry."
+
+policy:
+  allow_implicit_invocation: false

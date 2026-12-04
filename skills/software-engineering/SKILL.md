@@ -1,6 +1,6 @@
 ---
 name: software-engineering
-description: Simplify code changes and audit regression tests. Use for new abstractions or settings, or changes to state models, recovery, or shared contracts. Skip routine edits.
+description: Simplify code changes and audit regression tests. Use when explicitly invoked as $software-engineering, especially for new abstractions or settings and changes to state models, recovery paths, or shared contracts.
 ---
 
 # Software Engineering
@@ -65,14 +65,11 @@ pushes, and other delivery actions only within the user's authorization.
   valid case it should allow. Verify approved rules against both kinds of code.
 - Finish with a simplification pass over the changed area; remove unnecessary
   machinery introduced by the change while retaining required behavior and recovery.
-- On the stable diff, delegate a read-only review to `simplicity_reviewer` when
-  the change adds a substantial mechanism, such as a new abstraction, state model,
-  or configuration path. Use `test_value_auditor` when it is unclear which test
-  catches a concrete regression or when removing tests for supposed overlap.
-  Honor requests for either or both reviews even without those signals.
-- Run both reviews in parallel when both apply. Give each reviewer the same
-  diff, requirements, and relevant context without sharing your verdict or the
-  other review. Resolve supported findings within scope, verify fixes with
-  focused checks, and report any requested review that could not run.
+- On the stable diff, run `$quality-review simplicity` for a substantial new
+  mechanism such as an abstraction, state model, or configuration path.
+  Run `$quality-review tests` when a test's regression value is unclear or
+  when removing tests for suspected overlap. Honor explicit review requests.
+  When both reviews apply, request both in one `$quality-review` invocation.
+- Resolve supported findings within scope and verify fixes with focused checks.
 - Report the result, checks performed, and gaps.
   State what was actually exercised; leave wider runtime claims unverified.
