@@ -10,6 +10,24 @@ Before creating or editing agent-facing instructions, read
 [`writing-for-agents`](skills/writing-for-agents/SKILL.md) for the writing review.
 Keep the required skill-creator and pre-commit audit workflow below.
 
+## Research Before Drafting a Skill
+
+Before drafting a new skill or substantially changing an existing workflow,
+check `skills/` for overlap. Run `scripts/skill-sources search <keywords>`
+with English terms for the workflow. It searches names and descriptions in
+Garry Tan's gstack, Matt Pocock's skills, and Lauren Tan's pstack. The first
+search downloads missing collections into `.skill-sources/` as shallow Git
+checkouts containing only the matching `SKILL.md` files. Run
+`scripts/skill-sources sync` when you need current upstream revisions.
+
+From the repository root, run the `scripts/skill-sources read` command in the
+first field of the selected result. Pipe it to `rg -n` to locate the relevant sections, then
+use `sed -n` to read those line ranges. If a design decision depends on a detail
+missing from `SKILL.md`, open the specific script, reference, or template in
+the upstream repository at the commit linked by the search result.
+Extend an existing local skill if it already covers the workflow. Adapt only the patterns that fit this repository's tools and
+rules. Cite the GitHub URL printed by the search for each pattern you borrow.
+
 ## Critical Workflow: Pre-Commit Skill Audit
 
 Whenever you add a new skill or update an existing one, you **MUST** perform a full audit of the skill before committing or completing the task. 

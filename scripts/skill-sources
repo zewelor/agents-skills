@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Search upstream skill descriptions or refresh their repository-local copies."""
+
+import argparse
+import errno
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+from tempfile import TemporaryDirectory
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / ".skill-sources"
+GIT = [
+    "git", "--no-pager", "--no-replace-objects",
+    "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
+]
+# Choose the author's skill tree in repositories that also ship generated copies.
+SOURCES = (
+    ("garrytan/gstack", "*/SKILL.md"),
+    ("mattpocock/skills", "skills/**/SKILL.md"),
+    ("cursor/plugins", "pstack/skills/*/SKILL.md"),
+)
+
+
+def cache_git(directory, *, allow_lazy_fetch=False):
+    command = [*GIT, "-C", str(directory), "--git-dir=.git", "--work-tree=."]
+    if not allow_lazy_fetch:
+        command.append("--no-lazy-fetch")
+    return command
+
+
+def require_checkout(directory):
+    git_dir = directory / ".git"
+    if git_dir.is_dir() and git_dir.resolve() == git_dir:
+        result = subprocess.run(
+            [*cache_git(directory), "rev-parse", "--path-format=absolute",
+             "--git-common-dir", "--verify", "HEAD^{commit}"],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode == 0 and result.stdout.startswith(f"{git_dir}\n"):
+            return
+    raise SystemExit(f"Expected a Git checkout at {directory}")
+
+
+def commit_id(directory, revision):
+    return subprocess.check_output(
+        [*cache_git(directory), "rev-parse", "--verify", f"{revision}^{{commit}}"],
+        text=True,
+    ).strip()
+
+
+def skill_paths(directory, pattern, revision):
+    git = cache_git(directory)
+    empty_tree = subprocess.check_output(
+        [*git, "hash-object", "-t", "tree", "--stdin"], input="", text=True
+    ).strip()
+    # Comparing with the empty tree lists the matching paths without reading blobs.
+    paths = subprocess.check_output(
+        [*git, "diff-tree", "--name-only", "-r", "-z", "--no-renames",
+         empty_tree, revision, "--", f":(top,glob){pattern}"]
+    ).decode().split("\0")[:-1]
+    if not paths:
+        raise SystemExit(f"No skill files match {pattern} at {revision} in {directory}")
+    return paths
+
+
+def materialize(directory, pattern, revision):
+    revision = commit_id(directory, revision)
+    skill_paths(directory, pattern, revision)
+    git = cache_git(directory, allow_lazy_fetch=True)
+    subprocess.run(
+        [*git, "sparse-checkout", "set", "--no-cone", f"/{pattern}"],
+        check=True,
+    )
+    subprocess.run([*git, "checkout", "--detach", revision], check=True)
+
+
+def checkout(source, pattern, refresh):
+    directory = CACHE / source
+    if directory.resolve() != directory:
+        raise SystemExit(f"Expected a Git checkout at {directory}")
+    if not directory.exists():
+        directory.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=directory.parent) as temp:
+            clone = Path(temp) / "checkout"
+            subprocess.run(
+                [*GIT, "clone", "--depth=1", "--filter=blob:none", "--no-checkout",
+                 f"https://github.com/{source}.git", clone], check=True,
+            )
+            materialize(clone, pattern, "HEAD")
+            try:
+                clone.rename(directory)
+            except OSError as error:
+                if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                    raise
+                require_checkout(directory)
+    else:
+        require_checkout(directory)
+        if refresh:
+            git = cache_git(directory)
+            remotes = subprocess.check_output([*git, "remote"], text=True).splitlines()
+            if "origin" in remotes:
+                remote = "origin"
+            elif len(remotes) == 1:
+                remote = remotes[0]
+            else:
+                raise SystemExit(f"Expected origin or a single Git remote in {directory}")
+            subprocess.run([*git, "fetch", "--depth=1", "--", remote, "HEAD"], check=True)
+            materialize(directory, pattern, "FETCH_HEAD")
+    return directory
+
+
+def search(directory, pattern, terms):
+    revision = commit_id(directory, "HEAD")
+    source = directory.relative_to(CACHE).as_posix()
+    exact_name = " ".join(terms)
+    matches = []
+    for source_path in skill_paths(directory, pattern, revision):
+        contents = subprocess.check_output(
+            [*cache_git(directory), "cat-file", "blob", f"{revision}:{source_path}"],
+            encoding="utf-8",
+        )
+        parts = re.split(r"^---[ \t]*$", contents, maxsplit=2, flags=re.MULTILINE)
+        if len(parts) != 3 or parts[0].strip():
+            continue
+        metadata = yaml.safe_load(parts[1])
+        name = metadata["name"]
+        normalized_name = name.casefold()
+        description = " ".join(metadata["description"].split())
+        words = f"{normalized_name} {description.casefold()}"
+        score = sum((term in words) + 2 * (term in normalized_name) for term in terms)
+        if score:
+            exact_match = normalized_name == exact_name
+            matches.append((not exact_match, -score, name, source_path, description))
+    for _, _, name, source_path, description in sorted(matches)[:3]:
+        url = f"https://github.com/{source}/blob/{revision}/{source_path}"
+        read_command = shlex.join(
+            ["scripts/skill-sources", "read", source, f"{revision}:{source_path}"]
+        )
+        print(f"{read_command} | {name} | {description[:180]} | {url}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("sync")
+    commands.add_parser("search").add_argument("terms", nargs="+")
+    read_parser = commands.add_parser("read")
+    read_parser.add_argument("source", choices=[source for source, _ in SOURCES])
+    read_parser.add_argument("blob", metavar="COMMIT:PATH")
+    args = parser.parse_args()
+
+    local_git_vars = subprocess.check_output(
+        [*GIT, "rev-parse", "--local-env-vars"], text=True
+    ).splitlines()
+    for variable in local_git_vars:
+        os.environ.pop(variable, None)
+
+    if args.command == "read":
+        directory = CACHE / args.source
+        require_checkout(directory)
+        subprocess.run([*cache_git(directory), "cat-file", "--", "blob", args.blob], check=True)
+        return
+
+    for source, pattern in SOURCES:
+        directory = checkout(source, pattern, args.command == "sync")
+        if args.command == "search":
+            search(directory, pattern, " ".join(args.terms).casefold().split())
+
+
+if __name__ == "__main__":
+    main()
