@@ -1,0 +1,4 @@
+interface:
+  display_name: "Judge It"
+  short_description: "Triage issues and judge proposed changes"
+  default_prompt: "$judge-it triage <opis zgłoszenia>"
