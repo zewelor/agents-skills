@@ -1,9 +1,9 @@
 ---
-name: deepen-task
-description: Rewrite a task or prompt at a higher professional standard while keeping its scope. Use when the user asks for a deeper version of a task, asks to raise the bar without expanding scope, or wants a prompt grounded in primary evidence, expert methods, and independent verification.
+name: be-ambitious
+description: Rewrite a task or prompt using primary evidence, expert methods, and independent verification while keeping its scope. Use only when the user explicitly invokes $be-ambitious.
 ---
 
-# Deepen Task
+# Be Ambitious
 
 Use the task supplied with the invocation or the task clearly referred to in the
 conversation. Ask for the task if you cannot identify it. Preserve its outcome,

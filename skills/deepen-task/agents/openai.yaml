@@ -1,4 +1,0 @@
-interface:
-  display_name: "Deepen Task"
-  short_description: "Rewrite tasks with expert methods and evidence"
-  default_prompt: "Use $deepen-task to rewrite my task using primary evidence, expert methods, and an independent check while keeping its scope."
