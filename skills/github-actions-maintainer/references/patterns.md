@@ -67,12 +67,14 @@ jobs:
 
 ## 2. Current-Main App CI and GHCR Publish (`ci.yaml`)
 
-Use only for an explicit every-push publication contract.
+Choose this pattern using the [publication models](publishing.md#publication-models).
 Every push to `main` verifies and is eligible to publish,
 so a green follow-up push publishes previously unpublished app changes. The
 example smoke-tests a single-platform image inside the trusted publish job.
-For separate image-smoke permissions, stable OCI index digests, or required
-attestations, adapt image transfer or export per [Docker Builds](docker-build.md).
+For separate image-smoke permissions or required attestations, adapt image
+transfer or export per [Docker Builds](docker-build.md). When consumers track
+the digest, apply [build reproducibility](docker-build.md#conditional-build-reproducibility)
+to the published image or index.
 The example assumes public base images. If a private `FROM` needs the login,
 move login before build and keep the final HEAD check next to push per
 [Package Write Locks and Freshness](publishing.md#package-write-locks-and-freshness).
@@ -131,7 +133,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@<40-char-sha> # vX.Y.Z
 
-      - name: Generate image metadata
+      - name: Generate image tags
         id: meta
         uses: docker/metadata-action@<40-char-sha> # vX.Y.Z
         with:
@@ -147,7 +149,7 @@ jobs:
           context: .
           load: true
           tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ github.event.repository.name }}
           cache-to: type=gha,scope=${{ github.event.repository.name }},mode=max
 
@@ -218,7 +220,8 @@ dependent smoke job, and GitHub can accept the skipped check. For a single
 required status, use the [aggregate gate](events.md#required-status-checks).
 
 For recovery on the current default branch, allow manual publication regardless
-of changed paths. Fail visibly on a stale HEAD before updating the channel.
+of changed paths. The example fails visibly on stale HEAD. When adapting it,
+preserve the channel's established [freshness policy](publishing.md#package-write-locks-and-freshness).
 If recovery is the only manual use case, use a bare dispatch restricted to the
 default branch.
 Remove the diagnostic job and references to
@@ -363,7 +366,7 @@ jobs:
           context: .
           load: true
           tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ github.event.repository.name }}
           cache-to: type=gha,scope=${{ github.event.repository.name }},mode=max
 

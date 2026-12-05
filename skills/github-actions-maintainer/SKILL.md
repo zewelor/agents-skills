@@ -63,15 +63,15 @@ scripts that obscure triggers, permissions, credentials, or publication state.
 Follow these steps in order and read only the references that apply to the task:
 
 1. **Choose a baseline workflow structure.** Identify the repository's release
-   unit and whether it needs read-only PR checks, current-main GHCR publishing,
-   or filtered publishing. Select the matching [canonical pattern](references/patterns.md).
+   unit and the checks it needs. For GHCR publishing, choose the
+   [publication model](references/publishing.md#publication-models) before
+   selecting a [canonical pattern](references/patterns.md).
    Before consolidating workflows, map existing events and refs to their required
    checks. Preserve coverage for standalone branch pushes (including Renovate
    branch automerge) and tags wherever the repository requires it. Trace those
    events through job conditions as well as triggers.
-   For filtered branch publication, start from
-   [Pattern 3](references/patterns.md#3-filtered-image-publish-recovery-and-manual-diagnostic-imageyaml).
-   Trigger one workflow on every PR and default-branch push, without workflow-level
+   For [filtered branch publication](references/patterns.md#3-filtered-image-publish-recovery-and-manual-diagnostic-imageyaml),
+   trigger one workflow on every PR and default-branch push without workflow-level
    path filters. Keep the shared check unconditional on changed files. Put the
    image-input condition on the downstream job with `needs: verify` and `if:`.
    Before delivery, trace the generated YAML for a fork PR, test-only push and

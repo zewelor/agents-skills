@@ -54,24 +54,31 @@
 
 ## Publication Models
 
-Choose one explicit model per package (existing consumer contracts take
-precedence) and record the chosen policy concisely in the repository (for
-example in `.github/workflows/README.md` or workflow header comments):
+Choose one model per package and preserve existing consumer contracts. Record
+what advances the channel in `.github/workflows/README.md` or workflow header
+comments. Estimate build cost from measured runner time, repository visibility,
+and runner class.
 
-- **Current-main `latest` (explicit every-push contract)**: every push to
-  the default branch verifies and is eligible to publish the verified current
-  default branch, so a green CI-only or docs follow-up push publishes previously
-  unpublished app changes without custom diff logic. Pair with
-  [conditional build reproducibility](docker-build.md#conditional-build-reproducibility)
-  to avoid digest churn on non-runtime pushes.
-- **Filtered publication (default for branch pushes)**: build and publish on
-  changes affecting the production image. Explicitly preserve backlog recovery (Pattern 3 in
-  [Canonical Patterns](patterns.md)), multi-image shared-component fan-out
-  (changing a shared component must trigger all dependent consumer images), and
-  deliberate release/manual/refresh triggers.
-- **Latest-release**: publish immutable version tags on release and update
-  `latest` only when the released tag is still the current Latest GitHub
-  Release.
+- **Publish from releases or version tags.** Publish immutable version tags.
+  Update `latest` according to the channel's
+  [release or tag eligibility rule](#package-write-locks-and-freshness).
+- **[Publish after each verified default-branch push](patterns.md#2-current-main-app-ci-and-ghcr-publish-ciyaml).**
+  Prefer this when a green push should automatically publish pending changes
+  and build cost is acceptable. A CI-only or docs follow-up can then publish
+  an earlier application change.
+- **[Publish when production inputs change](patterns.md#3-filtered-image-publish-recovery-and-manual-diagnostic-imageyaml).**
+  Use when skipping builds is worthwhile, the filter covers effective image
+  inputs, and recovery is verified. Include shared inputs for every dependent
+  image, preserve explicit release, manual, and refresh triggers, and apply
+  the channel's [freshness policy](#package-write-locks-and-freshness).
+
+When consumers track the image digest, apply
+[conditional build reproducibility](docker-build.md#conditional-build-reproducibility)
+in either branch model. Keep image labels and annotations stable for unchanged
+production inputs. Record the revision in a SHA tag or separate attestation
+unless the consumer contract requires it inside the image. Verify that a
+docs-only change outside the image inputs preserves the full published digest
+and that a change to packaged content produces a new digest.
 
 ## Tag and Channel Contracts
 
@@ -152,8 +159,9 @@ example in `.github/workflows/README.md` or workflow header comments):
     diagnostics. Only design a custom runtime-eligible/last-published baseline
     after passing the simplicity gate in `SKILL.md`, rejecting ambiguous
     candidates and failing visibly when baseline data is unavailable.
-  - **Latest-release model**: confirm the tag still matches the current Latest
-    GitHub Release before moving `latest`.
+  - **Release or version-tag model**: before moving `latest`, confirm the tag
+    still matches the current Latest GitHub Release for a release-backed
+    channel. For a Git-tag-only channel, apply its explicit tag eligibility rule.
 - For a direct multi-platform `push: true`, finish setup and registry login,
   then check HEAD immediately before the combined build-and-push step. The
   branch can advance during the build or upload while the package lock is held.
