@@ -84,6 +84,10 @@ For a behavioral skill review, run a paired A/B benchmark with
 skill to measure its value over the unaided agent. Use the exact candidate as
 B. For purely editorial changes, use the technical audit above.
 
+When using the project-local Plugin Eval bundle, run
+`node .agents/vendor/plugin-eval/scripts/plugin-eval.js` from the repository
+root in place of `plugin-eval` in the skill's commands.
+
 1. Before running either variant, write down the decision the comparison
    should inform and the observable pass criteria. Start with a real failure
    or representative task. Add a nearby case where behavior should stay the
