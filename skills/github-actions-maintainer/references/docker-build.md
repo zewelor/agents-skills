@@ -18,6 +18,33 @@ orchestration here.
   contract, trace that output to the published tags. For a direct multi-arch
   push after native smoke, report the tested platform and the separately
   published index.
+- For multi-platform images, derive the required pre-merge build coverage from
+  the repository's policy. Trace each verification caller (such as a PR,
+  Renovate branch push, or manual branch run) through its inputs and step
+  conditions. List the platforms built, the platforms smoke-tested, and any
+  registry writes. Compare the same cases against the base revision to
+  distinguish existing gaps from regressions.
+- When verification must build each target and already shares a Buildx step
+  with direct publishing, keep the same `platforms` list. Run the
+  [freshness check](publishing.md#package-write-locks-and-freshness) only on the
+  publishing path. Use the boolean `publish` input in one place. Set
+  `push: ${{ inputs.publish }}` for the default exporter. For an explicit image
+  exporter, set its `push` attribute in `outputs` with that input.
+
+  ```yaml
+  if: ${{ !inputs.publish || steps.current.outputs.publish == 'true' }}
+  with:
+    platforms: linux/amd64,linux/arm64
+    outputs: type=image,push=${{ inputs.publish }},oci-mediatypes=true,rewrite-timestamp=true
+  ```
+
+  Follow [trust boundaries](trust.md#trust-and-event-boundaries) for caller
+  permissions and credentials. Check that verification builds every required
+  target without registry writes, fresh publication builds and pushes, and
+  stale publication skips image and attestation writes. Require a visible
+  failure before publication if the freshness lookup fails or returns an
+  invalid SHA. Gate registry cache exports and attestation uploads separately.
+  Record build success and runtime smoke results separately.
 - For single-platform publication, prefer one build with `load: true`, a smoke
   test with `docker run --pull=never`, and `docker push` of the loaded image.
   Use `--all-tags` only when the local repository holds solely the intended
@@ -94,10 +121,11 @@ output digests for unchanged runtime inputs (for example, GitOps tracking
 
 - Normalize timestamps with `build-args: SOURCE_DATE_EPOCH=0` and the BuildKit
   exporter option
-  [`rewrite-timestamp=true`](https://docs.docker.com/build/exporters/image-registry/)
-  (via `outputs: type=image,push=true,oci-mediatypes=true,rewrite-timestamp=true`),
-  and keep OCI image labels deterministic across runs (avoid per-run timestamps
-  or changing commit labels when a stable index digest is contracted).
+  [`rewrite-timestamp=true`](https://docs.docker.com/build/exporters/image-registry/).
+  For a shared build and publish step, use the
+  [conditional exporter above](#registry-pulls-smoke-tests-and-multi-platform-builds).
+  Keep OCI image labels deterministic across runs (avoid per-run timestamps or
+  changing commit labels when a stable index digest is contracted).
 - Inline attestations (such as BuildKit inline
   [SLSA provenance](https://docs.docker.com/build/metadata/attestations/slsa-provenance/))
   can change the full OCI index digest across builds. Handle provenance per the

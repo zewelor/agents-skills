@@ -172,6 +172,10 @@ jobs:
         run: |
           set -euo pipefail
           tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${DEFAULT_BRANCH}" --jq .object.sha)"
+          if [[ ! "$tip" =~ ^[0-9a-f]{40}$ ]]; then
+            echo '::error::Could not resolve a valid default-branch HEAD SHA.'
+            exit 1
+          fi
           if [[ "${GITHUB_SHA}" == "${tip}" ]]; then
             echo "publish=true" >> "${GITHUB_OUTPUT}"
           else
@@ -382,6 +386,10 @@ jobs:
         run: |
           set -euo pipefail
           tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${DEFAULT_BRANCH}" --jq .object.sha)"
+          if [[ ! "$tip" =~ ^[0-9a-f]{40}$ ]]; then
+            echo '::error::Could not resolve a valid default-branch HEAD SHA.'
+            exit 1
+          fi
           if [[ "${GITHUB_SHA}" != "${tip}" ]]; then
             echo "::error::Commit ${GITHUB_SHA} is behind default-branch tip ${tip}; run workflow_dispatch (mode=recover_latest) on ${DEFAULT_BRANCH} instead of publishing a stale revision."
             exit 1
@@ -518,6 +526,10 @@ runs:
       run: |
         set -euo pipefail
         tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${DEFAULT_BRANCH}" --jq .object.sha)"
+        if [[ ! "$tip" =~ ^[0-9a-f]{40}$ ]]; then
+          echo '::error::Could not resolve a valid default-branch HEAD SHA.'
+          exit 1
+        fi
         if [[ "${GITHUB_SHA}" == "${tip}" ]]; then
           echo "publish=true" >> "${GITHUB_OUTPUT}"
         else

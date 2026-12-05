@@ -91,8 +91,8 @@ Follow these steps in order and read only the references that apply to the task:
    images or releases are in scope):
    - Verify whether each built or tested image actually needs registry
      publication.
-   - Before changing Docker builds, native smoke tests, multi-platform targets,
-     Buildx cache, or build reproducibility, read
+   - Before reviewing or changing Docker builds, native smoke tests,
+     multi-platform targets, Buildx cache, or build reproducibility, read
      [Docker builds and Buildx cache](references/docker-build.md).
    - Before changing GHCR addressing, publish models, tags, shared write locks,
      freshness checks, retention, deploy webhooks, or releases, read

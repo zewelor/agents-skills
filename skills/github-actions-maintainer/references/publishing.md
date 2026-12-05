@@ -129,6 +129,10 @@ example in `.github/workflows/README.md` or workflow header comments):
       run: |
         set -euo pipefail
         tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${DEFAULT_BRANCH}" --jq .object.sha)"
+        if [[ ! "$tip" =~ ^[0-9a-f]{40}$ ]]; then
+          echo '::error::Could not resolve a valid default-branch HEAD SHA.'
+          exit 1
+        fi
         if [[ "${GITHUB_SHA}" == "${tip}" ]]; then
           echo "publish=true" >> "${GITHUB_OUTPUT}"
         else
