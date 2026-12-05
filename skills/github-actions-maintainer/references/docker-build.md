@@ -107,25 +107,24 @@ Apply reproducibility provisions when a consumer or policy requires stable
 output digests for unchanged runtime inputs (for example, GitOps tracking
 `latest@sha256:...` under the current-main publish model):
 
-- Pin real build inputs (base image digests, dependency lockfiles, toolchains).
-  In the **publish job only**, pin the BuildKit engine image via `driver-opts`
-  so BuildKit updates cannot silently shift OCI index digests; leave test/smoke
-  jobs on the default BuildKit image. Keep pinned workflow action SHAs (`uses:`)
-  distinct from the pinned BuildKit driver image:
-
-  ```yaml
-  - uses: docker/setup-buildx-action@<40-char-sha> # vX.Y.Z
-    with:
-      driver-opts: image=moby/buildkit:<version>@sha256:<digest>
-  ```
-
-- Normalize timestamps with `build-args: SOURCE_DATE_EPOCH=0` and the BuildKit
-  exporter option
-  [`rewrite-timestamp=true`](https://docs.docker.com/build/exporters/image-registry/).
+- Pin real build inputs as required by the repository's build policy.
+- Use the default BuildKit image for new smoke and publish jobs. Add an
+  `image=` override in `driver-opts` only for an explicit builder requirement
+  or a reproduced default-builder failure it fixes with the same inputs
+  and exporter settings. Document the reason and limit it to affected jobs.
+- Before removing a pin from a publisher with a stable-digest contract,
+  compare uncached builds on both builders with the same inputs, platforms
+  and exporter settings. Remove it only if the default builder reproduces the
+  expected published digest and the project permits an unpinned builder.
+- Use a fixed `SOURCE_DATE_EPOCH` from the Dockerfile or caller. When CI
+  supplies the epoch, pass it via `build-args`, for example
+  `SOURCE_DATE_EPOCH=0`. Set `rewrite-timestamp=true` on the image exporter.
+  Follow **Reproducible Image Digests** in the `docker` skill for Dockerfile
+  defaults and layer normalization.
   For a shared build and publish step, use the
   [conditional exporter above](#registry-pulls-smoke-tests-and-multi-platform-builds).
-  Keep OCI image labels deterministic across runs (avoid per-run timestamps or
-  changing commit labels when a stable index digest is contracted).
+  Keep OCI labels deterministic and pass the same runtime-affecting build
+  arguments to smoke and publish builds.
 - Inline attestations (such as BuildKit inline
   [SLSA provenance](https://docs.docker.com/build/metadata/attestations/slsa-provenance/))
   can change the full OCI index digest across builds. Handle provenance per the
@@ -142,6 +141,6 @@ output digests for unchanged runtime inputs (for example, GitOps tracking
   - **No attestation required and stable full index is contracted**: set
     `provenance: false` conditionally for that contract; never disable required
     attestations by default.
-- Validate reproducibility on a clean builder by comparing the full OCI index
-  digest across a test-only change (expecting identical digest when contracted)
-  and a runtime input change (expecting a new digest).
+- On a clean builder, compare the full digest of the published manifest or
+  index. Expect the same digest after a change outside the image inputs and
+  a new digest after a change to packaged content.

@@ -4,6 +4,7 @@
 - [Build context](#build-context-hygiene-dockerignore)
 - [Build cache mounts](#build-cache-mounts-buildkit)
 - [Cross-platform builds](#cross-platform-builds)
+- [Reproducible image digests](#reproducible-image-digests)
 
 When choosing a registry for the selected base, prefer a publisher-maintained
 GHCR image over its Docker Hub counterpart if it supports the required version
@@ -32,6 +33,23 @@ BusyBox tools do not necessarily accept GNU long options (for example, use
 `sha256sum -c` for a pinned checksum file rather than assuming `--check --strict`).
 When inspecting optional Compose tools, include their profile in the resolved
 configuration; absence from the default profile is not proof the service is missing.
+
+## Reproducible Image Digests
+
+- When identical runtime inputs need to produce an identical digest, define a
+  fixed epoch for local builds and CI with
+  [`ARG SOURCE_DATE_EPOCH=0` before the first `FROM`](https://github.com/moby/buildkit/blob/master/docs/build-repro.md#source_date_epoch).
+  Redeclare `ARG SOURCE_DATE_EPOCH` inside a stage before a `RUN` command
+  needs it, such as Debian's `useradd`. Pass an explicit build argument when
+  the caller owns the epoch instead.
+- Set [`rewrite-timestamp=true`](https://docs.docker.com/build/exporters/image-registry/)
+  on the BuildKit image exporter to normalize file timestamps inside layers.
+  Remove varying install logs and disposable caches in the same `RUN` that
+  creates them. Keep runtime files and labels deterministic.
+- Compare the full manifest or index digest that consumers pin. Use independent
+  builds without cache and the intended exporter. Confirm that identical
+  runtime inputs keep the digest and that changed packaged content produces a
+  new one. Use the GitHub Actions skill for CI publishing settings.
 
 ## Multi-Stage Dockerfile Architecture
 

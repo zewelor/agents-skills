@@ -57,4 +57,4 @@ Match the work to the requested scope:
   needed to prove the guarantee. Do not build images solely for verification or
   modify live services.
 - For user, bind-mount, Compose isolation or CPU/memory limit changes, follow [runtime guidance](references/runtime.md); verify required resource limits are enforced, not merely accepted in configuration.
-- For Dockerfile stages, build context or `.dockerignore`, caching, platform builds, or base-image registry migrations, follow the [image workflow](references/build.md). For base image, runtime libraries or runtime user selection, consult [image runtime choices](references/image-runtime.md).
+- For Dockerfile stages, build context or `.dockerignore`, caching, reproducible or multi-platform builds, or base-image registry migrations, follow the [image workflow](references/build.md). For base image, runtime libraries or runtime user selection, consult [image runtime choices](references/image-runtime.md).
