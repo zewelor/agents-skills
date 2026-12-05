@@ -61,6 +61,8 @@
     other image inputs to select production build and push steps. Verify a
     test-only PR or push runs the affected checks and skips production build and
     push. Trace image builds invoked by verification commands and publish jobs.
+  - When build selection depends on Docker's ignore rules, follow **Build Context
+    Hygiene** in the `docker` skill to assess the shared context exporter.
   - Never combine `paths` and `paths-ignore` on the same event (see
     [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)).
     Because `paths-ignore` cannot selectively re-include workflow or local

@@ -98,7 +98,8 @@ Check exclusions against the build inputs before applying broad patterns.
 Use the project's context preview when available. Otherwise, list the files and
 symlinks visible to `COPY .` with the skill's
 [preview script](../scripts/check-dockerignore.sh) (Bash and Python 3). It uses the
-root `.dockerignore` or `Dockerfile.dockerignore` for the default `Dockerfile`.
+root `.dockerignore` or a regular `Dockerfile.dockerignore` for the default
+`Dockerfile`. It rejects a symlink at `Dockerfile.dockerignore`.
 Use a builder trusted with the context: it receives and can cache any files
 the ignore rules miss. The script prints one path per line using JSON escaping for special characters.
 Pass the absolute path to the build context directory:
@@ -124,7 +125,9 @@ git -C "$skills_checkout" archive "$skills_commit" skills/docker/scripts/export_
 ```
 
 Call the copy with Bash, a context directory, and a Buildx output specification.
-Use `type=local,dest=...` for a directory or `type=tar,dest=-` for a tar stream.
+Keep `TMPDIR` outside the build context so the probe stays outside the export.
+Use `type=local,dest=...` with a fresh, empty directory outside the build context
+for each export, or `type=tar,dest=-` for a tar stream.
 Record the source SHA when committing the copy. Keep CI selection rules and
 assertions about required or forbidden paths in the consumer repository.
 For a differently named Dockerfile, validate with the matching Dockerfile.

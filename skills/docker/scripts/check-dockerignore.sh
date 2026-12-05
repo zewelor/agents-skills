@@ -18,6 +18,9 @@ import json
 import sys
 import tarfile
 
+if not sys.stdin.buffer.peek(1):
+    sys.exit("Docker context export produced no tar stream.")
+
 with tarfile.open(fileobj=sys.stdin.buffer, mode="r|") as archive:
     paths = sorted(entry.name for entry in archive
                    if entry.isfile() or entry.issym() or entry.islnk())
