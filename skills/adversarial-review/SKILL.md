@@ -85,6 +85,10 @@ another reviewer.
   depends on them. For a new enforcement rule, check both a violation and a
   nearby allowed case. Reject failures caused by setup or by a different
   snapshot. Merge findings that share a root cause.
+- Save each verification command, its combined output, and its exit status in
+  the temporary workspace alongside the snapshot fingerprint. Use those files
+  to recover evidence after a tool session resets. Share only relevant excerpts
+  within the approved disclosure scope.
 - Report verified findings by impact. Include the trigger, consequence, location,
   command, and relevant output. List material source-backed concerns whose checks
   could not run under verification limits, with the missing proof. Say “no
