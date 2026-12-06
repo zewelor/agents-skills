@@ -143,7 +143,7 @@ reviewed diff and established context. Identify inferred motivation.
 Load and use `$explain` when a material consequence is non-obvious or hard to
 follow (such as multi-step interactions, hidden default changes, or rollout
 dependencies). If `$explain` is unavailable, explain in plain technical language
-and follow ASD-STE100 for English. For a straightforward single-path change, give
+in the user's language. For a straightforward single-path change, give
 a one- or two-sentence before/after summary instead of loading `$explain` or
 adding tables or diagrams.
 
