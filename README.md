@@ -1,0 +1,112 @@
+# Agent Skills
+
+This repository is the source for reusable agent skills and the `reverser` plugin.
+Use the catalog to find the skill that matches the work you want done. Each
+linked `SKILL.md` defines its activation, prerequisites, and workflow.
+
+## Common choices
+
+- **A GitHub Actions workflow needs changing.** Use `github-actions-maintainer`
+  for triggers, permissions, job selection, and publishing. For a specific failed
+  check on an open PR, `gh-fix-ci` looks up the check and reads available job logs.
+  [OpenAI `gh-fix-ci`](https://github.com/openai/skills/tree/main/skills/.curated/gh-fix-ci)
+- **A Git change needs review or cleanup.** Use `guided-review` to decide whether
+  a scoped Git package is ready to commit, `adversarial-review` for an independent
+  challenge, or `quality-review` for complexity and regression coverage. Use
+  `gh-address-comments` to work through comments already posted on an open PR.
+  Once the work has landed, `cleanup-worktree` verifies integration and removes a
+  linked worktree; `work-cleanup` (in development) is its intended successor for
+  branch and worktree cleanup.
+  [OpenAI `gh-address-comments`](https://github.com/openai/skills/tree/main/skills/.curated/gh-address-comments)
+- **A task needs a clearer finish line or next step.** Use `goal-design` to define
+  the outcome and evidence required for acceptance, `own-it` to carry out the
+  authorized work through that endpoint, or `what-next` to check what remains in
+  an ongoing task.
+- **An issue or failure needs a decision.** Use `judge-it` to triage a reported
+  issue or weigh whether a proposed change deserves work. Use `tech-retro` after an
+  engineering failure or repeated manual correction to pick the smallest verifiable
+  safeguard.
+
+## Skill catalog
+
+### Define, deliver, and hand off work
+
+| Skill | Use it for | Scope and assumptions |
+| --- | --- | --- |
+| [`in-your-own-words`](skills/in-your-own-words/SKILL.md) | Confirm what the user wants and surface unresolved decisions. | A standalone invocation returns the shared understanding and waits. |
+| [`goal-design`](skills/goal-design/SKILL.md) | Draft or review a goal, acceptance criteria, or Definition of Done. | Works across domains. Criteria need observable evidence, and creating a tracked goal requires an explicit request. |
+| [`judge-it`](skills/judge-it/SKILL.md) | Triage a reported issue or decide whether a proposed change deserves work. | Verifies user impact and compares the smallest adequate fix against doing nothing or the full proposal. Read-only by default. |
+| [`be-ambitious`](skills/be-ambitious/SKILL.md) | Rewrite an existing task or prompt to demand stronger evidence and verification. | Explicitly invoked (`$be-ambitious`). Preserves the original scope. |
+| [`be-delusional`](skills/be-delusional/SKILL.md) | Set a substantially more ambitious target with objective verification. | Rewrites the prompt with an explicit stopping point and waits for approval before execution. |
+| [`move-37`](skills/move-37/SKILL.md) | Look for a high-leverage alternative to the strongest conventional approach. | Searches five dimensions once, may recommend the conventional approach, and waits for choice before execution. |
+| [`own-it`](skills/own-it/SKILL.md) | Own implementation, infrastructure work, or diagnosis through verified delivery. | Starts on explicit invocation (`$own-it`). The agreed endpoint and existing approvals determine how far it goes. |
+| [`force-delegate`](skills/force-delegate/SKILL.md) | Carry out work through configured subagents when requested by name. | The main agent owns scope, integration, and final verification. |
+| [`agy`](skills/agy/SKILL.md) | Delegate a read-only audit or authorized workspace edits to Antigravity CLI (AGY). | Runs inside a verified isolated runtime with Neon High. Requires disclosure approval and authorization before edits. |
+| [`what-next`](skills/what-next/SKILL.md) | Check what remains in an existing task and identify the next worthwhile action. | Checks current evidence against the agreed outcome and carries out remaining work already authorized. |
+| [`handoff`](skills/handoff/SKILL.md) | Produce a message to paste into a fresh session. | Explicitly invoked (`$handoff`). Carries verified state, constraints, and the next session's focus. |
+
+### Build and review software
+
+| Skill | Use it for | Scope and assumptions |
+| --- | --- | --- |
+| [`software-project-starter`](skills/software-project-starter/SKILL.md) | Define and bootstrap a small new project or MVP. | Starts from current user needs and chooses the tooling and checks they justify. |
+| [`software-engineering`](skills/software-engineering/SKILL.md) | Simplify substantive code changes and audit regression tests. | Explicitly invoked (`$software-engineering`) for new abstractions, state models, recovery paths, or shared contracts; delegates final checks to `quality-review`. |
+| [`guided-review`](skills/guided-review/SKILL.md) | Review a selected Git scope or prepare a coherent package for approval. | Full-scope review is read-only. Prepared packages require one independent review and explicit approval before commit. |
+| [`adversarial-review`](skills/adversarial-review/SKILL.md) | Challenge a change or design with an independent reviewer. | Explicitly invoked or used in `$guided-review` rounds; `prompt` mode returns a standalone brief for a separate session. |
+| [`quality-review`](skills/quality-review/SKILL.md) | Audit a code, test, or config change for needless complexity or weak regression coverage. | Read-only specialist review of a selected diff, invoked directly or at the end of `$software-engineering` and `$own-it`. |
+| [`structural-review`](skills/structural-review/SKILL.md) | Find implicit state machines, weak invariants, and unclear ownership. | Returns evidence-backed design priorities and actionable follow-ups. |
+| [`tech-retro`](skills/tech-retro/SKILL.md) | Choose the smallest verifiable safeguard for an engineering failure or repeated correction. | Explicitly invoked (`$tech-retro`). Read-only by default; measures autofix impact before proposing wider migrations. |
+| [`ruby-refactor`](skills/ruby-refactor/SKILL.md) | Simplify Ruby code and improve its design. | Preserve observable behavior. |
+| [`ruby-optimise`](skills/ruby-optimise/SKILL.md) | Investigate and improve Ruby runtime performance. | Use profiling or workload evidence and verify that behavior is preserved. |
+| [`ce-dhh-rails-style`](skills/ce-dhh-rails-style/SKILL.md) | Apply DHH and 37signals Rails conventions. | Use when the project adopts that style or the user requests it. |
+
+### Operate infrastructure and delivery
+
+| Skill | Use it for | Scope and assumptions |
+| --- | --- | --- |
+| [`github-actions-maintainer`](skills/github-actions-maintainer/SKILL.md) | Design, maintain, or diagnose GitHub Actions workflow behavior. | Focus on triggers, workflow configuration, permissions, required checks, runners, and publication. |
+| [`renovate-maintainer`](skills/renovate-maintainer/SKILL.md) | Diagnose or change dependency discovery and update policy. | Focus on Renovate managers, presets, or package rules. |
+| [`docker`](skills/docker/SKILL.md) | Build and troubleshoot images or configure container runtime behavior. | Focus on the image, container, or Compose runtime. Use workflow guidance when the question is how CI runs it. |
+| [`home-assistant-config-ops`](skills/home-assistant-config-ops/SKILL.md) | Inspect Home Assistant drift, validate config, or verify an approved rollout. | Use the project's deployment details and the actual runtime. Deployment and restart require authorization. |
+| [`cleanup-worktree`](skills/cleanup-worktree/SKILL.md) | Verify integration and safely remove one linked Git worktree. | Explicitly invoked (`$cleanup-worktree`). Handles Herdr workspaces and worktree-specific dev services while preserving branches and data. |
+
+### Explain, write, and retrieve information
+
+| Skill | Use it for | Scope and assumptions |
+| --- | --- | --- |
+| [`explain`](skills/explain/SKILL.md) | Explain a concept, code path, or system behavior with examples or visuals. | The deliverable is understanding. |
+| [`writing-for-agents`](skills/writing-for-agents/SKILL.md) | Write or review instructions another agent will follow. | Covers reusable prompts, `AGENTS.md`, `SKILL.md`, and agent-facing specs. |
+| [`deep-research`](skills/deep-research/SKILL.md) | Prepare a prompt to run in a separate Deep Research tool. | Explicitly invoked (`$deep-research`). Copies an anonymized, paste-ready prompt to the clipboard instead of running research. |
+| [`groq-media-transcript`](skills/groq-media-transcript/SKILL.md) | Transcribe local audio, video, or public media URLs. | Uses Groq after checking local prerequisites. Returns timestamps by default. |
+| [`linkding`](skills/linkding/SKILL.md) | Search or manage the user's Linkding bookmarks. | Requires an authenticated local Linkding CLI. |
+| [`miniflux`](skills/miniflux/SKILL.md) | Read feeds, entries, categories, or counts from Miniflux. | Requires configured API access and operates read-only. |
+
+### Reverse engineering plugin
+
+| Skill | Use it for | Scope and assumptions |
+| --- | --- | --- |
+| [`android-reversing`](plugins/reverser/skills/android-reversing/SKILL.md) | Inspect APKs, DEX, resources, JNI boundaries, or Flutter Dart AOT. | Uses the plugin's offline Android toolchain. Routes ordinary native implementations to `ghidra-reversing`. |
+| [`ghidra-reversing`](plugins/reverser/skills/ghidra-reversing/SKILL.md) | Inspect native binaries and verify decompiler output against disassembly. | Uses the plugin's headless Ghidra MCP service. Annotations require authorization. |
+
+### Skills in development
+
+| Skill | Use it for | Scope and assumptions |
+| --- | --- | --- |
+| `work-cleanup` | Verify completed work and clean up its branches or worktree. | Requires evidence that the exact change landed and any required delivery checks passed. Merges only when requested. |
+
+## Credits
+
+`be-delusional` and `move-37` are MIT-licensed adaptations of
+[DannyMac180/skills](https://github.com/DannyMac180/skills/tree/e66d46a476ecf4ea609a03916fc273511761273e).
+The upstream `be-delusional` credits [Lauren Tan's post about ambitious prompts](https://x.com/poteto/status/2126754224843473374).
+`move-37` takes its name from [AlphaGo's 37th move in its second game against Lee Sedol](https://deepmind.google/research/alphago/).
+`be-ambitious` applies the Depth prompt from [Felix Rieseberg's essay](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/#depth).
+`agy`'s launcher script is an MIT-licensed adaptation of
+[yuting0624/antigravity-for-claude-code](https://github.com/yuting0624/antigravity-for-claude-code).
+
+## Maintaining the catalog
+
+Check the closest entries and upstream alternatives when proposing a new skill
+or expanding an existing one. Update this catalog when a skill's purpose,
+boundary, or replacement changes. Keep workflow details and prerequisites in
+the skill itself. See [AGENTS.md](AGENTS.md) for authoring and validation.
