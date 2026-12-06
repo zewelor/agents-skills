@@ -125,10 +125,15 @@ changes outside the package.
 
 ## Summarize the review
 
-Give one summary after review and validation. Open with the practical effect
-that matters most to the user's decision. Lead with a regression if it outweighs
-the intended benefit. Say when the benefit is uncertain or no practical gain
-is evident. Follow with the rule or mechanism that explains your assessment.
+Give one summary after review and validation. Write for a project maintainer
+returning to the change with only this summary at hand. Name the workflow or
+component and lead with the practical effect that matters most to the decision.
+For an unfamiliar workflow, briefly state what it does today and what prompted
+the change, where known. Describe a local label by its behavior before naming it,
+as in “publish whenever CI passes on main (Pattern 2).”
+Lead with a regression if it outweighs the intended benefit. Say when the
+benefit is uncertain or no practical gain is evident. Follow with the rule or
+mechanism that explains your assessment.
 Give your assessment of a trade-off that affects approval. When a regression
 blocks approval, explain what problem the proposed design solves and whether
 fixing the regression preserves that benefit. Explain why changes
@@ -159,7 +164,8 @@ reference it from findings rather than repeating the same table or output across
 sections.
 
 Then give the exact scope, findings, validation results, and any gaps or
-assumptions that affect approval. Keep routine summaries brief.
+assumptions that affect approval. Keep routine summaries brief. Put internal
+identifiers, hashes, and file references after the point they support.
 For a prepared package, include the staged files or hunks, the staged fingerprint,
 and the draft commit message before asking for approval (while `HOLD` applies,
 omit the draft commit message or mark it provisional until blockers are resolved). For an automatically
@@ -464,6 +470,11 @@ changed selected scope as making both opinions stale.
 
 For `$guided-review explain` and natural follow-ups such as “why?”, use
 `$explain` or the [fallback in the summary](#summarize-the-review).
-Answer the point the user asked about. Stop after the explanation unless that
-message also contains an explicit commit or `next` request. Apply the normal
-commit gates to that request. Keep the explanation read-only.
+Answer the point the user asked about first. If the earlier explanation was
+unclear, supply the missing context and walk through one concrete case.
+When the user asks how the change works, connect that case to the actual line,
+condition, or state that changes its outcome. When asked what to change, name
+the proposed edit and the behavior it should produce in that case.
+Stop after the explanation unless that message also contains an explicit commit
+or `next` request. Apply the normal commit gates to that request. Keep the
+explanation read-only.
