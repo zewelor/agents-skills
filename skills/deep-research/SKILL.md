@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: Generate or refine a structured prompt for a Deep Research tool and copy it to clipboard. Use only when the user explicitly asks to prepare, write, or revise a Deep Research prompt to paste into another tool. Do not use for requests to conduct research, investigate a topic, or provide research findings, even when the user calls the task deep research.
+description: Generate or refine a structured prompt for a Deep Research tool and copy it to clipboard. Use only when the user explicitly invokes $deep-research to prepare, write, or revise a Deep Research prompt to paste into another tool. Do not use for requests to conduct research, investigate a topic, or provide research findings, even when the user calls the task deep research.
 ---
 
 # Deep Research Prompt Builder

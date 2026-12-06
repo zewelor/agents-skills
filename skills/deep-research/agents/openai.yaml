@@ -2,3 +2,6 @@ interface:
   display_name: "Deep Research Prompt Builder"
   short_description: "Draft prompts for Deep Research tools"
   default_prompt: "Use $deep-research to prepare a structured prompt for my Deep Research tool."
+
+policy:
+  allow_implicit_invocation: false
