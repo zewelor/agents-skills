@@ -121,7 +121,9 @@ without authorization.
 - **Hosted evidence and handoff:** When acceptance requires hosted CI,
   publication or deployment proof, inspect an available run matching
   the target revision and event (including affected steps and outcomes). Report
-  missing hosted proof explicitly instead of assuming it passed.
+  missing hosted proof explicitly instead of assuming it passed. When waiting
+  with GitHub CLI, use `gh run watch <run-id> --compact --exit-status` and
+  inspect the relevant jobs and steps after completion.
 - Finish with `git diff --check` and a focused diff review. Separate
   revision-linked evidence across local validation, hosted CI, publication, and
   deployment, and list any remaining repository or package settings required.

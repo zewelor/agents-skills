@@ -201,6 +201,11 @@ simplicity gate in `SKILL.md`):
   docs/tooling-only, test/fixture-only, runtime/build-config/workflow changes,
   mixed changes, a failed required gate, fork PRs, and qualifying push/tag/manual
   runs on the same revision.
+- For push selectors that compare Git revisions, test with the workflow's
+  checkout depth and equivalent access to `origin`. Use the pinned selector on
+  a multi-commit push where `event.before` would be outside a shallow checkout.
+  Verify that a supported push selects the changed input. Test an unavailable
+  base separately and check the documented failure or recovery behavior.
 - When concurrency, filtered publishing, or mutable channels are in scope, also
   trace the publication sequences in
   [GHCR Publishing](publishing.md#package-write-locks-and-freshness).
