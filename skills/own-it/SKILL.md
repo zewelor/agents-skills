@@ -49,7 +49,7 @@ observations to reason from. Take a supported new approach within scope.
 
 ## Review and accept the result
 
-For a material Git change, run `$guided-review auto rounds 5` on the intended
+For a material Git change, run `$guided-review rounds 5` on the intended
 package unless the user specifies another review scope or limit. Count a fix
 for a user-visible defect as material even when it takes one line. Keep the
 main agent responsible for integration and fixes. Let the independent reviewer

@@ -1,6 +1,6 @@
 ---
 name: guided-review
-description: Guide review of Git changes with optional independent review and explicit human commit approval. Use when explicitly requested or invoked as $guided-review, not for ordinary review.
+description: Guide review of Git changes with one independent reviewer per staged package and explicit human commit approval. Use when explicitly requested or invoked as $guided-review.
 ---
 
 # Guided Review
@@ -39,27 +39,25 @@ Interpret these commands and their natural-language equivalents as follows:
 
 | Command | Meaning |
 | --- | --- |
-| `$guided-review` | Detect the relevant change scope, automatically decide whether it can be split, stage the next coherent package when needed, self-review it, validate it, and explain practical consequences. Review an explicitly supplied full scope without changing Git state. |
+| `$guided-review` | Select or stage one coherent package, validate it, run [one independent review](#review-a-prepared-package), and explain practical consequences. Review an explicitly supplied full scope without changing Git state. |
 | `$guided-review next` | Approve the current package. If the [commit gate](#gate-commits-and-the-next-package) passes, commit it and prepare the next chunk in the same turn. |
-| `$guided-review auto [scope]` | Prepare one coherent package if the index is empty, run [two reviews of the staged package](#review-one-staged-package-in-auto), and report its readiness. |
-| `$guided-review auto $adversarial-review` | Use the explicitly invoked adversarial review as the independent review of the staged package. |
-| `$guided-review auto rounds [N] [scope]` | Run [up to N adversarial review rounds](#run-adversarial-rounds), fix clear blockers within the package, and recheck fixes made after the last round. |
-| `$guided-review second-opinion` | Run a manually requested independent review. |
+| `$guided-review $adversarial-review` | Use the explicitly invoked adversarial review for the package's independent review. |
+| `$guided-review rounds [N] [scope]` | Run [up to N adversarial review rounds](#run-adversarial-rounds), fix clear blockers within the package, and recheck fixes made after the last round. |
+| `$guided-review second-opinion` | Run [one additional independent review](#run-a-second-opinion) of the current target. |
 | `$guided-review explain` | Explain a selected part of the current scope or produce a concrete scenario/counterexample without changing code. |
 
 Accept clear natural-language equivalents, including “review this change”,
-“prepare the next chunk”, “run a self-review”, and “yes, commit it and start
+“prepare the next chunk” and “yes, commit it and start
 the next chunk”. Do not interpret an answer alone as commit approval.
 
 At the first prepared-package summary in a session, make the deeper review
 option discoverable if adversarial review has not already run. For example,
 “For a closer look at this chunk, say ‘review it more deeply’.”
 Offer it alongside the available next action, without pausing for a mode choice.
-Accept “review it more deeply” or “run 3 review rounds” as an explicit request for
-[adversarial rounds](#run-adversarial-rounds) on the current package. Apply
-automatic fixes when the user selects `auto rounds` or asks to fix findings.
-Honor a specific follow-up such as “take a closer look at this bug” as a
-focused request.
+Treat “review it more deeply” and “run 3 review rounds” as requests for
+[adversarial rounds](#run-adversarial-rounds). Focus on the concern the user names.
+Apply fixes only when the user invokes the `rounds` command or explicitly asks
+for fixes.
 
 ## Select a review scope
 
@@ -68,19 +66,21 @@ focused request.
 2. Before staging anything, inspect the existing index. If it already contains
    changes, use it as a prepared package only when it matches one complete package
    in the requested scope (or as the candidate scope when none was given).
-   Otherwise leave it intact and ask before rebuilding it.
+   Otherwise leave it intact, propose one package and ask before rebuilding it.
 3. If the user explicitly requests a full or read-only review, leave Git state unchanged.
 4. If no staged diff exists and the user asks to review or prepare current worktree
    changes without requesting read-only review, treat all related changes as the
    candidate scope and decide automatically whether to stage one package or the whole
-   scope.
+   scope. If there are no eligible changes, or the user requests only the staged
+   diff and the index is empty, report that and stop.
 5. Keep unrelated worktree changes outside the candidate scope and report them.
 6. If the requested scope cannot be identified safely, report the ambiguity and wait.
 
-For a full-scope review supplied as a commit range, branch/PR, or explicit file set,
-leave Git state unchanged and set the review mode to `full_scope`. For current worktree
-changes, follow the automatic package selection procedure below, make the staged package
-the review boundary, and set the review mode to `prepared_package`.
+Review a commit range, branch/PR, or explicitly read-only scope in `full_scope`.
+Review an explicit file set in `full_scope` unless the user requests package
+preparation or invokes `rounds` on current worktree changes. Use any scope supplied
+for package preparation as a staging boundary. Set `prepared_package` only after
+[preparing the selected package](#prepare-the-selected-package).
 
 ## Automatically select a package
 
@@ -121,7 +121,7 @@ changes outside the package.
    narrowly generated index patch. Recheck `git status --short`, the staged name list,
    and the staged diff. Set the review mode to `prepared_package` only after confirming
    that the index contains exactly one coherent selected package and no known unrelated
-   changes.
+   changes. If staging fails, report `HOLD` and stop before dispatching a reviewer.
 
 ## Summarize the review
 
@@ -200,9 +200,11 @@ is redundant. Remove it to avoid maintaining the extra dependency.
 ## Review an existing scope
 
 For a full-scope review, inspect the selected range, paths, or staged diff without
-staging, editing, committing, or splitting it into packages. Use the same review
-and validation guidance. Do not allow `next` to commit a full-scope review unless
-the user explicitly asks to prepare a staged package first.
+staging, editing, committing, or splitting it into packages. Use the focus and
+validation guidance below. Run an independent review when explicitly requested
+and tie it to the selected revisions or snapshot. Do not allow `next` to commit
+a full-scope review unless the user explicitly asks to prepare a staged package
+first. Finish by [summarizing the review](#summarize-the-review).
 
 ## Choose a review focus
 
@@ -230,9 +232,11 @@ the actual change warrants it.
 
 Inspect only the selected diff and the minimum surrounding context needed to understand
 it. For a staged review, use `git diff --cached` and read relevant code, including
-unchanged dependencies, from the same index tree. Give any independent reviewer
-context from that tree. For a full-scope review, respect the user-provided range or
-paths. Use evidence-backed findings with this shape:
+unchanged dependencies, from the same index tree. Give the independent reviewer
+the recorded base and full index tree and a way to read that exact tree.
+For a full-scope review, pin the selected revisions or snapshot. Ask the reviewer
+to identify the exact target they reviewed. Use evidence-backed findings with
+this shape:
 
 ```text
 **[BLOCKER|SHOULD-FIX|NIT]** path:line — short description
@@ -304,29 +308,19 @@ Close the question if the user declines to answer. If the user misunderstands
 the consequence or asks for help, explain it once without another question.
 An optional question never gates a commit.
 
-## Review one staged package in auto
+## Review a prepared package
 
-Honor an explicit request for read-only full-scope review. Treat any scope supplied to
-`auto` as a constraint on the package. Inspect the index first:
-
-- If the index is empty, use [Prepare the selected package](#prepare-the-selected-package)
-  to select and stage one coherent package from eligible worktree changes, then continue
-  the review in the same turn. If the requested scope contains no changes (including an
-  explicitly staged-only scope with an empty index), report that and stop.
-- If the index already contains one coherent package in scope, adopt it as-is.
-- If the index is mixed or outside the requested scope, propose one concrete package
-  and wait for approval before rebuilding the index.
-
-Use `prepared_package` for the selected package.
-
-Review and validate the package yourself. [Select one reviewer](#select-an-independent-reviewer).
-When the user also invokes `$adversarial-review`, use that skill with the same
-reviewer and staged fingerprint.
-If the requested skill is unavailable or the selected review cannot run,
-report `HOLD`.
+After preparing the package, review and validate it yourself, record its staged
+fingerprint, and [select one independent reviewer](#select-an-independent-reviewer). Use
+`$adversarial-review` for that review when explicitly invoked or when running
+[adversarial rounds](#run-adversarial-rounds). Report `HOLD` if a required review
+cannot run.
 
 Give the independent reviewer the staged diff, fingerprint, user scope, intended
 behavior, relevant context and check results within the approved disclosure scope.
+If the user emphasized a trade-off, turn it into a concrete question for the first
+reviewer. For a minimal change, ask which parts of the diff can be removed while
+preserving the agreed behavior and guarantees.
 Withhold your own findings on its first pass. For packages that change executable
 code, operational scripts, CI, or runtime behavior, instruct the reviewer to try to
 break the change against the real entry point and prove each locally reproducible
@@ -338,31 +332,28 @@ permission semantics or remote APIs), instruct the reviewer to rely on static an
 documented-contract evidence, record the coverage limit, and avoid synthetic
 reproductions that do not exercise the real trust or runtime boundary. For
 documentation-only or formatting packages, ask for syntax, link, and contract checks
-instead of runtime reproductions. Request coverage limits and an explicit `READY` or
-`HOLD` verdict on that fingerprint.
+instead of runtime reproductions. Ask which material acceptance criteria they
+assessed and what limited their coverage.
 
-Check each material objection against the diff, contract, or a focused run. Give the
-reviewer your evidence if you disagree. Treat any run-proven behavioral defect,
-misclassification, or output corruption introduced or worsened by the staged change
-(or violating its stated contract) as a `BLOCKER` that forces `HOLD`; do not
-downgrade a reproduced defect to a non-blocking `SHOULD-FIX` and report `READY`. Report `READY` only when required checks pass, the independent
-reviewer has assessed every material acceptance criterion, and both agents accept
-the same fingerprint.
-Otherwise report `HOLD` with the concrete objection or missing evidence, your
-assessment and what would resolve it.
+Recheck both fingerprint components before dispatch and before reporting a
+verdict. Renew
+the affected review and checks before reporting on a changed package.
+Verify material findings against the diff, contract, or a focused run.
+Resolve disagreements with evidence. Treat a reproduced defect introduced or
+worsened by the change, or a reproduced violation of its contract, as a blocker.
 
-For `auto rounds`, issue one verdict covering all findings after the
-[review rounds and any final recheck](#run-adversarial-rounds). End the invocation
-with the verdict and the [review summary](#summarize-the-review).
-Leave the package staged for the user. If the base or index changes, renew both
-reviews and affected checks and present the new verdict before asking for approval.
+Report `READY` when the required checks pass, the independent reviewer confirms
+the current fingerprint and covers the material acceptance criteria, and no
+blocker remains.
+Otherwise report `HOLD` with the objection or missing evidence and what would
+resolve it. Issue one verdict after any requested rounds and recheck. Present the
+[review summary](#summarize-the-review) and leave the package staged for approval.
 
 ## Run adversarial rounds
 
-Treat `auto rounds` as an explicit request for adversarial review and for fixing
-confirmed blockers with a clear correction inside a prepared package. Honor an
-explicit read-only or no-edits instruction. If the user has not specified a
-positive integer limit, ask once how many rounds to run.
+Treat the `rounds` command as authorization to fix confirmed blockers with a
+clear correction inside a prepared package. Honor read-only and no-edits scope.
+If the user has not specified a positive integer limit, ask once how many rounds to run.
 Offer 5 (default), 3, or 1 and accept another positive integer. Wait for a
 selection or an explicit request to use the default. Use a supplied limit directly.
 
@@ -370,13 +361,19 @@ For a follow-up on a package already shown to the user, use its recorded base
 commit (or unborn state) and full index tree as the target. Recheck both
 immediately before dispatching the first round, after any round-count selection.
 If either differs, leave Git unchanged and ask which revision to review.
-For a fresh invocation, use ordinary `auto` package selection.
+For a fresh invocation, use [the shared scope selection](#select-a-review-scope).
 
-Apply the `auto` review and verdict rules. Load `$adversarial-review` for the
-first independent review. Keep the independent reviewer read-only. Reuse the
-same reviewer and current fingerprint for follow-up rounds.
-Focus each round on an affected fix, a distinct plausible
-failure, or a specific evidence gap. Reuse evidence for unaffected checks.
+For `full_scope`, use `$adversarial-review` against the pinned revisions or
+snapshot. Recheck that target before each round and tie findings to it. Report
+findings and rounds completed without a package verdict.
+For either scope, keep the same read-only reviewer for follow-up rounds. Focus
+each round on an affected fix, a distinct plausible failure, or a specific
+evidence gap. Reuse evidence for unaffected checks. Stop adding rounds when
+no material review question remains, the limit is reached, or a blocker needs
+input.
+
+For a prepared package, apply the [package review and verdict
+rules](#review-a-prepared-package):
 
 - When edits are authorized, fix confirmed blockers with a clear correction
   inside the selected package yourself between rounds. Preserve unrelated work,
@@ -393,12 +390,10 @@ failure, or a specific evidence gap. Reuse evidence for unaffected checks.
 - If a fix from the final allowed round passes the affected checks, automatically
   run one focused independent recheck with the same reviewer on the updated
   fingerprint before reporting a verdict. Ask the reviewer to check the fixes
-  and their affected behavior and return `READY` or `HOLD` for that fingerprint.
+  and their affected behavior on that fingerprint.
   Allow this recheck in addition to the requested rounds. Honor an explicit cap
   on total reviewer calls.
-- Stop when no material review question remains, when the rounds and any final
-  recheck are complete, or when a blocker requires input or cannot be resolved
-  within scope. If the final recheck is blocked, unavailable, or finds a blocker,
+- If the required final recheck is blocked, unavailable, or finds a blocker,
   report `HOLD` with the concrete reason. Report the rounds completed, any final
   recheck, and the final verdict.
 
@@ -412,12 +407,10 @@ Allow a local commit only when all of these conditions hold:
 - the current staged diff is the one that was reviewed and validated;
 - the base (including unborn state) and full index tree match the fingerprint recorded after final
   validation in this review session (recompute both immediately before committing);
-- the current conversation contains a review for that exact staged diff;
-- for an `auto` package, the latest verdict reported to the user for that fingerprint is `READY`;
-- after receiving the review, validation, fingerprint and any required verdict,
+- the current conversation contains a review for that exact staged diff and
+  the latest verdict reported to the user for that fingerprint is `READY`;
+- after receiving the review, validation, fingerprint and verdict,
   the user explicitly approves committing that package (for example, with `next`);
-- no unresolved `BLOCKER` finding remains, or the user explicitly acknowledges and
-  rejects that finding;
 - `git diff --cached --check` passes.
 
 If approval arrives early, present the review, validation, and fingerprint and
@@ -426,19 +419,19 @@ wait for fresh approval.
 Before committing, finalize the displayed draft using the commit-message rules
 above, check it against the staged diff, and apply any user-requested wording
 changes. Commit only the index contents using that message.
-Show the resulting commit and worktree status, never push implicitly, then automatically
-select and prepare the next package in the same turn when `next` was requested.
+Show the resulting commit and worktree status. When the user requests `next`,
+prepare and review the next package in the same turn.
 
 If the user asks to change the implementation after the review, update the package
 explicitly, restage only its intended scope, and rerun the affected review and validation.
 
 ## Select an independent reviewer
 
-For `auto` or `second-opinion`, use the reviewer the user selected for this review.
-Otherwise use the configured read-only `reviewer` agent.
-
-Share only the selected diff and necessary context. Instruct a local agent
-to leave files and Git state unchanged and return its verdict only to you.
+Use the reviewer the user selected for this review, or the configured read-only
+`reviewer` agent. Start a new session with only the review brief, selected diff,
+and necessary context. For example, set `fork_turns` to `"none"` when spawning a
+reviewer in Codex. Instruct a local agent to leave files and Git state unchanged
+and return its findings only to you.
 For an external service, redact secrets and unrelated content. Show the exact
 data scope and obtain confirmation before sending it, unless the user already
 authorized that transfer, for example, “send this diff to MCP X”. Treat a
@@ -447,24 +440,29 @@ service name alone as a reviewer selection.
 If the selected reviewer has a dedicated skill, follow its dispatch and
 collection instructions within the approved scope.
 
-## Run a manual second opinion
+## Run a second opinion
 
 Use a supplied review report or honor a cancellation when requested. Otherwise
 [select one reviewer](#select-an-independent-reviewer). If the reviewer is
 unavailable, report that fact and ask before substituting another source.
 
-Keep the second opinion independent: do not reveal the primary findings to it unless the
-user explicitly asks to critique those findings. Present the returned result separately,
-then compare:
+For a prepared package, use its recorded base and full index tree. Recheck both
+before dispatch and before using a supplied or returned report to update
+readiness. If either differs, leave Git unchanged and ask which revision to
+review. Use a report as package evidence only if it identifies that fingerprint.
+Explain any mismatch or missing identifier.
+
+Keep the second opinion independent. Share previous findings only when the user
+asks to critique them. Present the returned result separately, then compare:
 
 - agreements;
 - new findings;
 - disagreements or different assumptions;
 - decisions required from the user.
 
-Do not merge a second opinion into the code automatically. If it introduces a material
-new issue, apply the optional-question rule only to the new finding. Treat a
-changed selected scope as making both opinions stale.
+Verify new findings. If they affect readiness, apply the [prepared package
+verdict rules](#review-a-prepared-package) before refreshing the verdict. Apply
+fixes only on explicit request.
 
 ## Explain without editing
 

@@ -1,6 +1,6 @@
 ---
 name: adversarial-review
-description: Challenge a change or design with an independent reviewer and verify material failure claims, or draft the review prompt on request. Use when the user explicitly invokes $adversarial-review or selects the $guided-review auto rounds mode.
+description: Challenge a change or design with an independent reviewer and verify material failure claims, or draft the review prompt on request. Use when the user explicitly invokes $adversarial-review or requests adversarial rounds with $guided-review.
 ---
 
 # Adversarial Review
@@ -43,28 +43,28 @@ their affected behavior to verify.
 
 ## Return the prompt
 
-With the explicit `prompt` argument, establish the target and return the brief
-as one standalone prompt for an independent reviewer in a fresh session. Give
-the reviewer the applicable [verification and reporting steps](#verify-and-report),
+With the explicit `prompt` argument, pin the target and return one standalone
+brief for an independent reviewer in a fresh session. Read only the context
+needed to write the brief. Include check results only from existing evidence
+for that target. Give the reviewer the applicable [verification and reporting
+steps](#verify-and-report) as instructions,
 including read-only review, isolated probes, and evidence tied to the pinned
 target. Identify any snapshot, plan text, or access the recipient needs to
 review that exact target. Apply any additional focus or limits the user gives.
 If the user names an external recipient, honor the disclosure limits below
 and identify any context that requires approval before sharing.
 
-If paired with `$guided-review auto`, use its agreed staged fingerprint,
-request an explicit accept or hold, and leave the review pending the result.
 Return the prompt and stop before dispatching a reviewer or running review checks.
 
 ## Dispatch an independent reviewer
 
 Use the configured read-only `reviewer` agent unless the user selects another
-reviewer for this review. Give the reviewer fresh context for the first pass
-and honor any specified model the host supports. Add a second reviewer only on
-explicit request for distinct coverage. When paired with
-`$guided-review auto`, use its staged target and run one independent reviewer
-in its existing review slot. Give that reviewer the same fingerprint and request
-an explicit accept or hold with any material uncertainty.
+reviewer for this review. Start the first pass in a new session with only the
+prepared brief. For example, set `fork_turns` to `"none"` when spawning a reviewer
+in Codex. Honor any specified model the host supports. Add a second reviewer
+only on explicit request for distinct coverage. For a `$guided-review` prepared
+package, use its selected reviewer for the scheduled pass. Ask which fingerprint
+they read, which material criteria they assessed, and what remains uncertain.
 
 Before using an external reviewer, confirm what may be shared unless the user
 already authorized that transfer. Ask before dispatch if a reviewer cannot
@@ -104,4 +104,4 @@ another reviewer.
 - `$adversarial-review prompt staged, focus on retries and shutdown`
 - `$adversarial-review PR #105, focus on retries and shutdown`
 - `$adversarial-review recheck the two fixes in the staged package`
-- `$guided-review auto $adversarial-review`
+- `$guided-review $adversarial-review`
