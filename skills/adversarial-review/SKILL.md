@@ -85,6 +85,9 @@ another reviewer.
   depends on them. For a new enforcement rule, check both a violation and a
   nearby allowed case. Reject failures caused by setup or by a different
   snapshot. Merge findings that share a root cause.
+- Run focused checks before broader suites. Run broader checks on the same
+  candidate when the review requires them or focused checks leave integration
+  behavior unverified.
 - Save each verification command, its combined output, and its exit status in
   the temporary workspace alongside the snapshot fingerprint. Use those files
   to recover evidence after a tool session resets. Share only relevant excerpts
