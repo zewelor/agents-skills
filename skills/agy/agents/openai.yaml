@@ -1,0 +1,7 @@
+interface:
+  display_name: "AGY"
+  short_description: "Delegate a review or scoped edit to AGY"
+  default_prompt: "Use $agy to review the selected change."
+
+policy:
+  allow_implicit_invocation: false
