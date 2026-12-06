@@ -1,6 +1,6 @@
 ---
 name: own-it
-description: Own an engineering task from intent to verified delivery. Use when explicitly asked to take end-to-end responsibility for implementation, infrastructure work, or diagnosis, including requests such as “own this” or “weź to i dowieź do końca”.
+description: Own an engineering task from intent to verified delivery. Use when the user explicitly invokes $own-it for implementation, infrastructure work, or diagnosis.
 ---
 
 # Own It
