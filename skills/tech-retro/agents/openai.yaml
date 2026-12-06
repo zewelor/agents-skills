@@ -1,0 +1,7 @@
+interface:
+  display_name: "Tech Retro"
+  short_description: "Turn engineering failures into durable safeguards"
+  default_prompt: "Use $tech-retro to review this engineering session and propose the smallest safeguard we can verify."
+
+policy:
+  allow_implicit_invocation: false
