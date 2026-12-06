@@ -98,10 +98,23 @@ root in place of `plugin-eval` in the skill's commands.
    of the same fixture. Match prompts, model, reasoning effort, tools and
    permissions. Record the skill revisions or content hashes and verify which
    skill was available or loaded.
+   If a pass criterion depends on a reviewer handoff, configure both variants
+   before the first run to retain the main session and any reviewer sessions.
+   Because the project-local Plugin Eval runner passes `--ephemeral` to
+   `codex exec`, set `PLUGIN_EVAL_CODEX_EXECUTABLE` to a benchmark-local
+   launcher that passes non-`exec` calls (such as `--version`) through
+   untouched and drops `--ephemeral` from `codex exec` without altering stdout
+   or exit status. Retain `$CODEX_HOME` session records by copying them
+   outside the temporary workspace before cleanup or by setting
+   `workspace.preserve: "always"` so `codexHomePath` is kept.
 3. Check artifacts, state and tool traces against the criteria. For a workflow
-   handoff, inspect what the recipient actually received. For qualitative
-   outputs, hide variant labels, shuffle their order and judge both against
-   the same rubric. Record critical failures separately from aggregate scores.
+   handoff, inspect what the recipient actually received. For staged review,
+   compare the base, index tree, and staged paths reported by the reviewer
+   with the expected staged state (the pre-staged fixture index, or the
+   scenario workspace's staged state when the run stages changes). For
+   qualitative outputs, hide variant labels, shuffle their order and judge
+   both against the same rubric. Record critical failures separately from
+   aggregate scores.
 4. Report per-case results with evidence, run counts, relevant costs and
    limits. Repeat close or inconsistent comparisons before claiming a reliable
    advantage. Keep a reproducible regression case for future reviews.
