@@ -54,9 +54,7 @@ package unless the user specifies another review scope or limit. Count a fix
 for a user-visible defect as material even when it takes one line. Keep the
 main agent responsible for integration and fixes. Let the independent reviewer
 assess the exact change against the same criteria, including omitted behavior
-and work outside scope. Use the specialist review triggers in
-`$software-engineering` and honor explicit requests for simplicity or
-test-value review. Give each reviewer a distinct question on the stable change.
+and work outside scope.
 
 Follow the selected review's staging, repair, early-stop, final recheck and
 approval rules. Add another check or review round only if its result could
@@ -64,6 +62,13 @@ change the acceptance decision or resolve a concrete risk. Reuse valid
 evidence. Carry the remaining round budget through a redesign. For
 read-only diagnosis, verify the conclusion against the original question
 and identify the smallest missing observation if inconclusive.
+
+Run `$quality-review` on the final implementation or test change after any
+guided-review fixes, even when staged-package review is skipped. Honor
+explicit review limits. Resolve supported findings within scope and recheck
+affected reviews and tests on the amended change. Defer the guided-review
+`READY` summary and commit approval request until required reviews and checks
+cover the final package.
 
 Make your own final assessment of the whole assignment. A package verdict
 covers that package. Continue to the agreed endpoint within the user's
