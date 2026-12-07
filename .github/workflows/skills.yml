@@ -25,3 +25,5 @@ jobs:
           cache: false
       - run: python3 -m pip install --upgrade PyYAML
       - run: mise exec -- just lint
+      - name: Validate engineering with latest AGY
+        run: mise exec -- just lint-agy
