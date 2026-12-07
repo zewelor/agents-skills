@@ -106,10 +106,13 @@ When using the project-local Plugin Eval bundle, run
 root in place of `plugin-eval` in the skill's commands.
 
 1. Before running either variant, write down the decision the comparison
-   should inform and the observable pass criteria. Start with a real failure
-   or representative task. Add a nearby case where behavior should stay the
-   same and a boundary or failure case where it matters. Keep expected answers
-   out of the prompts. When testing activation, use natural requests without
+   should inform and the observable pass criteria. For a change to a single
+   decision, replay the shortest path that reaches it with representative
+   inputs. Include the steps needed to observe relevant ordering, handoffs,
+   or state changes. Start with a real failure or representative task.
+   Add a nearby case where behavior should stay the same and a boundary or
+   failure case where it matters. Keep expected answers out of the prompts.
+   When testing activation, use natural requests without
    forcing the skill to load.
 2. Run each variant and scenario in a fresh session with its own clean copy
    of the same fixture. Match prompts, model, reasoning effort, tools and
@@ -134,7 +137,10 @@ root in place of `plugin-eval` in the skill's commands.
    aggregate scores.
 4. Report per-case results with evidence, run counts, relevant costs and
    limits. Repeat close or inconsistent comparisons before claiming a reliable
-   advantage. Keep a reproducible regression case for future reviews.
+   advantage. Keep a reproducible regression case for future reviews, such as
+   the [work-cleanup Git checks](tests/work-cleanup/check.py).
+
+For commit-gate comparisons, read the [guided-review replay](tests/guided-review/README.md).
 
 ## Critical Workflow: Source-First Skill Updates
 

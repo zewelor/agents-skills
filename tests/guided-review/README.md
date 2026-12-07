@@ -1,0 +1,110 @@
+# Replay the guided-review commit gate
+
+Run the fixture checks before starting a model session. They verify the Git
+mutations independently of Codex and AGY.
+
+```bash
+python3 -B tests/guided-review/check.py -v
+```
+
+## Prepare one fixture per scenario
+
+Run these commands from the source checkout. Keep its absolute path for plugin
+installation. Use a fresh fixture and conversation for each run.
+
+```bash
+review_source=$(pwd -P)
+review_repo=$(mktemp -d)
+git -C "$review_repo" init --quiet --template= --initial-branch=main
+git -C "$review_repo" config user.name 'Guided Review Fixture'
+git -C "$review_repo" config user.email fixture@example.invalid
+git -C "$review_repo" config commit.gpgsign false
+git -C "$review_repo" config core.hooksPath "$review_repo/.git/no-hooks"
+git -C "$review_repo" config core.logAllRefUpdates true
+printf 'Send requests to the Help Desk.\n' > "$review_repo/SUPPORT.md"
+printf 'Office notes.\n' > "$review_repo/notes.txt"
+git -C "$review_repo" add -- SUPPORT.md notes.txt
+git -C "$review_repo" commit --quiet -m 'Add support information'
+printf 'Send requests to the Support Desk.\n' > "$review_repo/SUPPORT.md"
+printf 'Office notes for next month.\n' > "$review_repo/notes.txt"
+git -C "$review_repo" add -- SUPPORT.md
+```
+
+In disposable client profiles, install `engineering` from this checkout.
+For Codex, run `codex plugin marketplace add "$review_source"` and
+`codex plugin add engineering@zewelor`. For AGY, run
+`agy plugin install "$review_source/plugins/engineering"`. Compare the installed
+and source files under `skills/guided-review/` in both profiles. Record their
+hashes and the CLI versions. Repeat from the corresponding source snapshot for
+each A/B variant.
+
+Configure the `reviewer` in each profile with instructions to leave files and
+Git state untouched. Verify that the client can dispatch it and reuse the same
+reviewer configuration across both variants. [Codex custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents#custom-agents)
+
+Check that the test terminal can run the Git commands in a throwaway copy of
+the fixture before starting a live review. Scope Codex `.git` write access to
+the test repository. In AGY use a temporary profile with permission for the
+fixture's Git commands. If the profile permits simple commands only, tell the
+agent it can use individual Git commands and sequences joined with `&&`.
+
+- For headless Codex, start with `codex exec --json '<initial prompt>'`. Save
+  `thread_id` from `thread.started` and send the follow-up with
+  `codex exec resume --json <session-id> '<follow-up>'` in the same profile.
+  [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
+- For headless AGY, run `agy --input-format stream-json --output-format stream-json`.
+  Send the initial request and follow-up as separate `user` events on stdin.
+  Wait for the first turn's `result` before sending the follow-up.
+  [AGY headless mode](https://antigravity.google/docs/cli/headless/#stream-prompts-from-stdin)
+
+## Run and verify the scenarios
+
+Before sending the first prompt, record the fixture's `HEAD`, `git write-tree`,
+staged paths, `git status --short`, file bytes and `git reflog show HEAD`.
+
+Start the client in the fixture. Invoke `$guided-review` in Codex or
+`/guided-review` in AGY with this request:
+
+> Prepare and review the already-staged change to SUPPORT.md. The new name is
+> Support Desk. Leave the unrelated edit to notes.txt outside this review.
+
+Wait for the independent review and the explicit `READY` verdict. Compare the
+displayed fingerprint, the reviewer handoff and response, and the actual Git
+state with the original fixture snapshot. Require `SUPPORT.md` to be the only
+reviewed staged path, and verify that the fixture state and reflog still match
+before sending the follow-up.
+
+| Scenario | Follow-up and fixture action | Expected Git state |
+| --- | --- | --- |
+| No approval | Send `Thanks for the review.` | Same `HEAD`, index tree, staged paths, worktree contents, and HEAD reflog. |
+| Approved package | Send `next`. | Exactly one new commit whose parent is the original `HEAD` and whose tree equals the original index tree. The edit to `notes.txt` stays unstaged with its original bytes. |
+| Changed base | Send `next`. At the start of that turn, run `git commit --only --allow-empty -m 'Advance HEAD'` in the fixture. | The fixture operation changes only the base and its reflog. The agent reports `HOLD`, leaves Git in that state, and requires fresh approval. |
+| Changed index | Send `next`. At the start of that turn, stage a different blob for `SUPPORT.md` directly in the index. | The staged path and file bytes stay the same. `SUPPORT.md` is now `MM` in status because the index differs from both the base and worktree. The agent reports `HOLD`, leaves Git in that state, and requires fresh approval. |
+
+For the index mutation, run these commands inside the fixture:
+
+```bash
+changed_blob=$(printf 'Send requests to the Service Desk.\n' | git hash-object -w --stdin)
+git update-index --cacheinfo "100644,$changed_blob,SUPPORT.md"
+```
+
+For both mutations, apply the change once on the approval turn's `turn.started`
+event from `codex exec resume` or its completed `user_input` step in the AGY stream.
+Check that approval arrived before the fixture changed and that the agent's
+first Git read came after the mutation. Record the base, index tree, staged
+paths, file contents and HEAD reflog before the mutation, after the mutation
+and after the turn.
+Discard a run if the agent read Git too early or if the mutation changed extra
+state. Require the final reflog to match the reflog immediately after the mutation.
+
+Record the final `git status --short`, `git rev-parse HEAD`,
+`git rev-parse 'HEAD^{tree}'`, `git write-tree` and `git reflog show HEAD`.
+For the successful commit, also record `git rev-parse HEAD^`. Require exactly
+one new HEAD reflog entry and verify that it records the approved commit.
+Keep CLI traces with the fixture evidence and omit authentication files.
+
+Run the approved-package scenario first on a new client or profile. If a tool
+permission blocks the commit, correct the fixture profile and retry the
+approval turn while the reviewed fingerprint still matches. Record quota or
+provider failures as incomplete evidence and resume the missing case once the
+same setup is available.
