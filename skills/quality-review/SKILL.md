@@ -3,12 +3,12 @@ name: quality-review
 description: >-
   Review a concrete change to code, tests, or infrastructure configuration for
   unnecessary complexity or weak, redundant, or missing regression coverage.
-  Use when $quality-review is named, when $software-engineering requests a
-  specialist review, or at the end of $own-it after implementation or test
-  changes, even if its staged-package review was skipped. For other tasks, use
-  only for a specific request to assess simplicity or regression coverage.
-  Skip routine edits, general reviews, diagnosis, rollout checks, and
-  documentation-only changes.
+  Use when $quality-review is named, when $software-engineering or $own-it
+  requests a specialist review for a substantial new mechanism or unclear
+  regression coverage, or for a specific request to assess simplicity or
+  regression coverage. Skip routine edits, general reviews, diagnosis, rollout
+  checks, and documentation-only changes unless explicitly asked for a
+  specialist review.
 ---
 
 # Quality Review
@@ -23,6 +23,9 @@ the relevant working changes. If the task's change is committed, use its known
 base and tip. Exclude unrelated work. If the target is ambiguous, ask for it.
 If the target contains no changes, report that and stop.
 
+When the user or a calling workflow names `simplicity` or `tests`, run only
+the requested scopes. Otherwise select the applicable scopes below.
+
 - Use `simplicity_reviewer` for implementation or infrastructure configuration
   changes. Ask what could be removed or simplified while preserving agreed
   behavior and guarantees.
@@ -30,8 +33,6 @@ If the target contains no changes, report that and stop.
   without clear coverage. Ask what regression each relevant test catches,
   which coverage is redundant, and what protection is missing.
 
-Run only the requested review when the user asks for simplicity or tests
-alone, including `$quality-review simplicity` and `$quality-review tests`.
 Run the two independently and in parallel when both apply. Reuse an existing
 review of the same target and question.
 

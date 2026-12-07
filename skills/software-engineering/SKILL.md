@@ -65,11 +65,17 @@ pushes, and other delivery actions only within the user's authorization.
   valid case it should allow. Verify approved rules against both kinds of code.
 - Finish with a simplification pass over the changed area; remove unnecessary
   machinery introduced by the change while retaining required behavior and recovery.
-- On the stable diff, run `$quality-review simplicity` for a substantial new
-  mechanism such as an abstraction, state model, or configuration path.
-  Run `$quality-review tests` when a test's regression value is unclear or
-  when removing tests for suspected overlap. Honor explicit review requests.
-  When both reviews apply, request both in one `$quality-review` invocation.
+- On the stable diff, run `$quality-review simplicity` when the change adds a
+  configuration source, changes configuration precedence, or introduces another
+  substantial mechanism such as an abstraction or state model.
+  Before requesting an automatic tests review, run an existing focused check
+  if it can settle the open coverage question.
+  Run an automatic `$quality-review tests` only for an unresolved regression
+  question named in the brief or when removing tests for suspected overlap.
+  Fix a confirmed gap with a clear remedy in the current review. Once a
+  focused check shows that the amended test rejects the regression, treat
+  that question as resolved. Honor explicit review requests. When both
+  reviews apply, request both in one `$quality-review` invocation.
 - Resolve supported findings within scope and verify fixes with focused checks.
 - Report the result, checks performed, and gaps.
   State what was actually exercised; leave wider runtime claims unverified.

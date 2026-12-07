@@ -49,26 +49,34 @@ observations to reason from. Take a supported new approach within scope.
 
 ## Review and accept the result
 
-For a material Git change, run `$guided-review rounds 5` on the intended
-package unless the user specifies another review scope or limit. Count a fix
-for a user-visible defect as material even when it takes one line. Keep the
-main agent responsible for integration and fixes. Let the independent reviewer
-assess the exact change against the same criteria, including omitted behavior
-and work outside scope.
+Apply the specialist triggers in `$software-engineering` to the stable diff,
+even when skipping package review. Honor explicit review requests and limits.
+Request only the applicable `$quality-review` scope, `simplicity` or `tests`,
+or both in one invocation when both apply. Reuse review evidence that answers
+the same question for the current diff, including focused rechecks of later
+edits. Finish any outstanding specialist review and verify its fixes before
+starting `$guided-review`.
+
+For a material Git change (behavior, logic, contracts, infrastructure rules, or
+a user-visible defect fix), run `$guided-review rounds 2` on the intended
+package unless the user specifies another review scope or limit. Skip
+independent package review only for mechanical edits whose local checks show
+that behavior and operational contracts are unchanged, unless the user requests
+review. Keep the main agent responsible for integration and fixes. Let the
+single independent reviewer assess the exact change against the same criteria,
+including omitted behavior, work outside scope, and unnecessary complexity.
 
 Follow the selected review's staging, repair, early-stop, final recheck and
 approval rules. Add another check or review round only if its result could
-change the acceptance decision or resolve a concrete risk. Reuse valid
-evidence. Carry the remaining round budget through a redesign. For
-read-only diagnosis, verify the conclusion against the original question
-and identify the smallest missing observation if inconclusive.
+change the acceptance decision or resolve a concrete risk under realistic
+inputs. Reuse valid evidence. Carry the remaining round budget through a
+redesign. For read-only diagnosis, verify the conclusion against the original
+question and identify the smallest missing observation if inconclusive.
 
-Run `$quality-review` on the final implementation or test change after any
-guided-review fixes, even when staged-package review is skipped. Honor
-explicit review limits. Resolve supported findings within scope and recheck
-affected reviews and tests on the amended change. Defer the guided-review
-`READY` summary and commit approval request until required reviews and checks
-cover the final package.
+Resolve supported guided-review findings within scope and verify the fixes
+with focused checks. Reapply the same specialist triggers only to open
+questions on the affected slice. Defer `READY` and commit approval until
+required reviews and checks cover the final package.
 
 Make your own final assessment of the whole assignment. A package verdict
 covers that package. Continue to the agreed endpoint within the user's
