@@ -59,6 +59,38 @@ Treat “review it more deeply” and “run 3 review rounds” as requests for
 Apply fixes only when the user invokes the `rounds` command or explicitly asks
 for fixes.
 
+## Gate commits and the next package
+
+Apply this gate only in `prepared_package` mode. Keep `full_scope` read-only.
+Allow a local commit only when all of these conditions hold:
+
+- the review mode is explicitly `prepared_package`;
+- the index contains exactly one coherent selected package and no known unrelated changes;
+- the current staged diff is the one that was reviewed and validated;
+- the current base (including unborn state) and full index tree match the staged
+  fingerprint recorded after final validation in this review session;
+- the current conversation contains a review for that exact staged diff and
+  the latest verdict reported to the user for that fingerprint is `READY`;
+- after receiving the review, validation, fingerprint and verdict,
+  the user explicitly approves committing that package (for example, with `next`);
+- `git diff --cached --check` passes.
+
+If approval arrives early, present the review, validation, staged fingerprint,
+and verdict. Wait for fresh approval after reporting `READY`.
+
+Before committing, finalize the displayed draft using the [commit-message
+rules](references/review-summary.md#draft-the-commit-message). Check it against
+the staged diff and apply any user-requested wording changes. Recompute the
+base and full index tree immediately before committing. If either differs
+from the approved fingerprint, report `HOLD` and leave Git state unchanged.
+Review and validate the changed package and obtain fresh approval before any
+commit. Commit only the approved index contents using the finalized message.
+Show the resulting commit and worktree status. When the user requests `next`,
+prepare and review the next package in the same turn.
+
+If the user asks to change the implementation after the review, update the package
+explicitly, restage only its intended scope, and rerun the affected review and validation.
+
 ## Select a review scope
 
 1. Prefer an explicit scope from the user: a staged diff, commit range, branch/PR,
@@ -125,77 +157,17 @@ changes outside the package.
 
 ## Summarize the review
 
-Give one summary after review and validation. Write for a project maintainer
-returning to the change with only this summary at hand. Name the workflow or
-component and lead with the practical effect that matters most to the decision.
-For an unfamiliar workflow, briefly state what it does today and what prompted
-the change, where known. Describe a local label by its behavior before naming it,
-as in “publish whenever CI passes on main (Pattern 2).”
-Lead with a regression if it outweighs the intended benefit. Say when the
-benefit is uncertain or no practical gain is evident. Follow with the rule or
-mechanism that explains your assessment.
-Give your assessment of a trade-off that affects approval. When a regression
-blocks approval, explain what problem the proposed design solves and whether
-fixing the regression preserves that benefit. Explain why changes
-belong together if the connection is unclear. Ground the account in the
-reviewed diff and established context. Identify inferred motivation.
+Read [review summary and commit message](references/review-summary.md) before
+writing the summary or drafting a commit message.
 
-Load and use `$explain` when a material consequence is non-obvious or hard to
-follow (such as multi-step interactions, hidden default changes, or rollout
-dependencies). If `$explain` is unavailable, explain in plain technical language
-in the user's language. For a straightforward single-path change, give
-a one- or two-sentence before/after summary instead of loading `$explain` or
-adding tables or diagrams.
-
-Show a material consequence before and after on the same concrete command, input,
-event, or failure. Name who encounters it, what condition or default determines
-the outcome, and what they will see or need to do. Say when the effect takes
-hold if it depends on a rollout or another step. Include an exception or failure
-case if it changes the approval decision. For a test-only package, describe
-the effect on coverage, reliability of the test result, or maintenance effort.
-If coverage is preserved, say what the reworked tests still catch when that
-matters to approval. For other internal changes, describe the practical impact
-on maintenance, including any added work.
-
-Distinguish observed results from expectations based on the diff or documentation.
-When an important effect is still unverified, name the check and the observable
-result that would confirm it. State each concrete example or reproducer once and
-reference it from findings rather than repeating the same table or output across
-sections.
-
-Then give the exact scope, findings, validation results, and any gaps or
+Give the exact scope, findings, validation results, and any gaps or
 assumptions that affect approval. Keep routine summaries brief. Put internal
 identifiers, hashes, and file references after the point they support.
 For a prepared package, include the staged files or hunks, the staged fingerprint,
 and the draft commit message before asking for approval (while `HOLD` applies,
 omit the draft commit message or mark it provisional until blockers are resolved). For an automatically
 selected package, mention remaining packages or why the scope was kept together.
-Call out important related changes left unstaged. Put any optional question last.
-
-Give substantive changes a concise commit subject and a short
-body documenting the problem or trigger, why this approach was chosen, and any established
-tradeoffs, so a future reader can reconstruct the decision. Start with the established
-reason, then explain how the package addresses it; do not substitute a diff summary
-or generic benefit for the motivation.
-
-Use a subject alone for an obvious typo or mechanical formatting correction with no
-change in behavior, meaning, or contract and no non-obvious decision to explain.
-Respect an explicit user request about the body. Judge significance by consequences,
-not line count: a one-line policy or behavior change can still require the rationale.
-
-Ground the change in the staged diff and its motivation in established user,
-repository, or review context. Reuse that rationale without asking the user to
-reconfirm it. When a required rationale remains unclear after inspecting available
-context, ask a focused question before finalizing the draft; never invent the reason.
-Follow repository commit conventions and refresh the draft when the package changes.
-For example:
-
-```text
-refactor(nvim): use built-in EditorConfig
-
-Neovim already applies EditorConfig rules by default, so the plugin
-is redundant. Remove it to avoid maintaining the extra dependency.
-```
+Call out important related changes left unstaged. Put any [optional question](references/review-summary.md#ask-an-optional-question) last. An optional question never gates a commit.
 
 ## Review an existing scope
 
@@ -303,19 +275,6 @@ start with the cheapest remaining checks that could block readiness. If a check
 fails or cannot run, resolve it locally within the authorized scope or report
 `HOLD` and stop before dispatch.
 
-## Ask an optional question
-
-Offer one optional question when a package materially changes how someone uses,
-configures, or operates the system and their answer could reveal a preference or
-misunderstanding that matters to that workflow. Reuse decisions already made in
-the conversation. For tests, formatting, documentation cleanup, and internal
-refactors with unchanged user-facing behavior, summarize the impact and omit the
-question.
-
-Close the question if the user declines to answer. If the user misunderstands
-the consequence or asks for help, explain it once without another question.
-An optional question never gates a commit.
-
 ## Review a prepared package
 
 After preparing the package, [require passing local checks](#require-passing-local-checks-before-dispatch).
@@ -324,34 +283,8 @@ Review the package yourself and [select one independent reviewer](#select-an-ind
 [adversarial rounds](#run-adversarial-rounds). Report `HOLD` if a required review
 cannot run.
 
-Give the reviewer the fingerprint, scope, intended behavior, acceptance criteria,
-relevant paths and line ranges, and concise commands and results for checks on
-that fingerprint. Provide a command to read the pinned diff once. Include the
-diff and needed excerpts only if the reviewer cannot access the snapshot and
-disclosure is approved. Ask the reviewer to batch initial reads, reuse check
-results, and read further or rerun a check only to meet a repository requirement,
-test a concrete hypothesis, or close a specific evidence gap.
-If the user emphasized a trade-off, turn it into a concrete question for the first
-reviewer. For a minimal change, ask which parts of the diff can be removed while
-preserving the agreed behavior and guarantees.
-Withhold your own findings on its first pass. For packages that change executable
-code, operational scripts, CI, or runtime behavior, ask the reviewer which
-existing assertion or other evidence would reject a plausible violation of each
-changed material outcome. Ask for the smallest relevant probe when coverage is
-unclear. Instruct the reviewer to try to break the change against the real entry
-point and prove each locally reproducible behavioral finding with a non-interactive
-run outside the repository (exact command,
-observed output, and output the intent requires), focusing on realistic inputs,
-operational states, and documented contracts rather than contrived extreme inputs
-outside the tool's domain, omitting unverified speculation
-and keeping style-only notes out of blocking findings. When a runtime, CI, or
-deployment surface cannot be executed locally (such as GitHub Actions trigger or
-permission semantics or remote APIs), instruct the reviewer to rely on static and
-documented-contract evidence, record the coverage limit, and avoid synthetic
-reproductions that do not exercise the real trust or runtime boundary. For
-documentation-only or formatting packages, ask for syntax, link, and contract checks
-instead of runtime reproductions. Ask which material acceptance criteria they
-assessed and what limited their coverage.
+Before dispatching a reviewer for this package, read [reviewer brief](references/reviewer-brief.md)
+to prepare the pinned diff command, validation evidence, and acceptance criteria.
 
 Recheck both fingerprint components before dispatch and before reporting a
 verdict. Renew the affected review and checks before reporting on a changed package.
@@ -414,34 +347,6 @@ rules](#review-a-prepared-package):
   report `HOLD` with the concrete reason. Report the rounds completed, any final
   recheck, and the final verdict.
 
-## Gate commits and the next package
-
-Apply this gate only in `prepared_package` mode. Keep `full_scope` read-only.
-Allow a local commit only when all of these conditions hold:
-
-- the review mode is explicitly `prepared_package`;
-- the index contains exactly one coherent selected package and no known unrelated changes;
-- the current staged diff is the one that was reviewed and validated;
-- the base (including unborn state) and full index tree match the fingerprint recorded after final
-  validation in this review session (recompute both immediately before committing);
-- the current conversation contains a review for that exact staged diff and
-  the latest verdict reported to the user for that fingerprint is `READY`;
-- after receiving the review, validation, fingerprint and verdict,
-  the user explicitly approves committing that package (for example, with `next`);
-- `git diff --cached --check` passes.
-
-If approval arrives early, present the review, validation, and fingerprint and
-wait for fresh approval.
-
-Before committing, finalize the displayed draft using the commit-message rules
-above, check it against the staged diff, and apply any user-requested wording
-changes. Commit only the index contents using that message.
-Show the resulting commit and worktree status. When the user requests `next`,
-prepare and review the next package in the same turn.
-
-If the user asks to change the implementation after the review, update the package
-explicitly, restage only its intended scope, and rerun the affected review and validation.
-
 ## Select an independent reviewer
 
 Use the reviewer the user selected for this review, or the configured read-only
@@ -484,7 +389,7 @@ fixes only on explicit request.
 ## Explain without editing
 
 For `$guided-review explain` and natural follow-ups such as “why?”, use
-`$explain` or the [fallback in the summary](#summarize-the-review).
+`$explain` or the [plain-language fallback](references/review-summary.md).
 Answer the point the user asked about first. If the earlier explanation was
 unclear, supply the missing context and walk through one concrete case.
 When the user asks how the change works, connect that case to the actual line,
