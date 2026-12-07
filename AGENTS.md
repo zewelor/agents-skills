@@ -96,24 +96,27 @@ Ensure each skill contains the required UI metadata file:
 
 ## Compare skill behavior during review
 
-For a behavioral skill review, run a paired A/B benchmark with
-`plugin-eval:evaluate-skill`. Use the previous revision as A, or disable the
-skill to measure its value over the unaided agent. Use the exact candidate as
-B. For purely editorial changes, use the technical audit above.
+Start with the technical audit above and compare the old and new requirements
+in context. Finish with that audit for link removals, rewording, and other edits
+that preserve the requirements.
+
+Run a paired A/B benchmark with `plugin-eval:evaluate-skill` when the diff could
+change a specific agent decision and the result could affect the review verdict.
+Use the previous revision as A, or disable the skill to measure its value over
+the unaided agent. Use the exact candidate as B.
 
 When using the project-local Plugin Eval bundle, run
 `node .agents/vendor/plugin-eval/scripts/plugin-eval.js` from the repository
 root in place of `plugin-eval` in the skill's commands.
 
 1. Before running either variant, write down the decision the comparison
-   should inform and the observable pass criteria. For a change to a single
-   decision, replay the shortest path that reaches it with representative
-   inputs. Include the steps needed to observe relevant ordering, handoffs,
-   or state changes. Start with a real failure or representative task.
-   Add a nearby case where behavior should stay the same and a boundary or
-   failure case where it matters. Keep expected answers out of the prompts.
-   When testing activation, use natural requests without
-   forcing the skill to load.
+   should inform and the observable pass criteria. Start with a real failure
+   or representative task. For a single decision, run one case per variant
+   first. Replay the shortest path that shows the relevant decision, ordering,
+   handoff, or state change. Add control or failure cases when their results
+   could affect the verdict. Keep expected answers out of the prompts.
+   When testing activation, use natural requests without forcing the skill
+   to load.
 2. Run each variant and scenario in a fresh session with its own clean copy
    of the same fixture. Match prompts, model, reasoning effort, tools and
    permissions. Record the skill revisions or content hashes and verify which
