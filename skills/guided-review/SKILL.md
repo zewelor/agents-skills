@@ -295,6 +295,14 @@ Use `git --no-pager rev-parse --verify HEAD` for an existing base and
 complete staged snapshot. If the base or tree changes, review the delta and renew
 affected validation before allowing `next`. Retain evidence for unaffected checks.
 
+### Require passing local checks before dispatch
+
+Before any reviewer dispatch for a prepared package, require passing results for
+the applicable local checks on its staged fingerprint. Reuse matching results and
+start with the cheapest remaining checks that could block readiness. If a check
+fails or cannot run, resolve it locally within the authorized scope or report
+`HOLD` and stop before dispatch.
+
 ## Ask an optional question
 
 Offer one optional question when a package materially changes how someone uses,
@@ -310,14 +318,19 @@ An optional question never gates a commit.
 
 ## Review a prepared package
 
-After preparing the package, review and validate it yourself, record its staged
-fingerprint, and [select one independent reviewer](#select-an-independent-reviewer). Use
+After preparing the package, [require passing local checks](#require-passing-local-checks-before-dispatch).
+Review the package yourself and [select one independent reviewer](#select-an-independent-reviewer). Use
 `$adversarial-review` for that review when explicitly invoked or when running
 [adversarial rounds](#run-adversarial-rounds). Report `HOLD` if a required review
 cannot run.
 
-Give the independent reviewer the staged diff, fingerprint, user scope, intended
-behavior, relevant context and check results within the approved disclosure scope.
+Give the reviewer the fingerprint, scope, intended behavior, acceptance criteria,
+relevant paths and line ranges, and concise commands and results for checks on
+that fingerprint. Provide a command to read the pinned diff once. Include the
+diff and needed excerpts only if the reviewer cannot access the snapshot and
+disclosure is approved. Ask the reviewer to batch initial reads, reuse check
+results, and read further or rerun a check only to meet a repository requirement,
+test a concrete hypothesis, or close a specific evidence gap.
 If the user emphasized a trade-off, turn it into a concrete question for the first
 reviewer. For a minimal change, ask which parts of the diff can be removed while
 preserving the agreed behavior and guarantees.
@@ -325,7 +338,9 @@ Withhold your own findings on its first pass. For packages that change executabl
 code, operational scripts, CI, or runtime behavior, instruct the reviewer to try to
 break the change against the real entry point and prove each locally reproducible
 behavioral finding with a non-interactive run outside the repository (exact command,
-observed output, and output the intent requires), omitting unverified speculation
+observed output, and output the intent requires), focusing on realistic inputs,
+operational states, and documented contracts rather than contrived extreme inputs
+outside the tool's domain, omitting unverified speculation
 and keeping style-only notes out of blocking findings. When a runtime, CI, or
 deployment surface cannot be executed locally (such as GitHub Actions trigger or
 permission semantics or remote APIs), instruct the reviewer to rely on static and
@@ -336,14 +351,13 @@ instead of runtime reproductions. Ask which material acceptance criteria they
 assessed and what limited their coverage.
 
 Recheck both fingerprint components before dispatch and before reporting a
-verdict. Renew
-the affected review and checks before reporting on a changed package.
+verdict. Renew the affected review and checks before reporting on a changed package.
 Verify material findings against the diff, contract, or a focused run.
 Resolve disagreements with evidence. Treat a reproduced defect introduced or
 worsened by the change, or a reproduced violation of its contract, as a blocker.
 
-Report `READY` when the required checks pass, the independent reviewer confirms
-the current fingerprint and covers the material acceptance criteria, and no
+Report `READY` when the required checks pass, the independent reviewer confirmed
+the current fingerprint and covered the material acceptance criteria, and no
 blocker remains.
 Otherwise report `HOLD` with the objection or missing evidence and what would
 resolve it. Issue one verdict after any requested rounds and recheck. Present the
@@ -382,15 +396,15 @@ rules](#review-a-prepared-package):
 - Recheck the current fingerprint before editing or dispatching a round or
   recheck. If either component changed unexpectedly, stop and ask which
   revision to review.
-- After fixing a blocker, stage only the intended changes and rerun affected
-  checks. Before recording the updated fingerprint, verify that the base is
-  unchanged and the staged delta contains only the fix.
-  Use the next round, if available, to review the fixes on that fingerprint and
-  investigate remaining material risks.
-- If a fix from the final allowed round passes the affected checks, automatically
-  run one focused independent recheck with the same reviewer on the updated
-  fingerprint before reporting a verdict. Ask the reviewer to check the fixes
-  and their affected behavior on that fingerprint.
+- After fixing a blocker, stage only the intended changes. Verify that the base
+  is unchanged and the staged delta contains only the fix. Apply the
+  [local check gate](#require-passing-local-checks-before-dispatch) to the updated
+  fingerprint before dispatching the next round or recheck. Use the next round,
+  if available, to review the fixes and investigate remaining material risks.
+- If a fix from the final allowed round passes the gate, automatically run one
+  focused independent recheck with the same reviewer before reporting a verdict.
+  Ask the reviewer to check the fixes and their affected behavior on the updated
+  fingerprint.
   Allow this recheck in addition to the requested rounds. Honor an explicit cap
   on total reviewer calls.
 - If the required final recheck is blocked, unavailable, or finds a blocker,
@@ -428,10 +442,9 @@ explicitly, restage only its intended scope, and rerun the affected review and v
 ## Select an independent reviewer
 
 Use the reviewer the user selected for this review, or the configured read-only
-`reviewer` agent. Start a new session with only the review brief, selected diff,
-and necessary context. For example, set `fork_turns` to `"none"` when spawning a
-reviewer in Codex. Instruct a local agent to leave files and Git state unchanged
-and return its findings only to you.
+`reviewer` agent. Start a new session with only the review brief. For example,
+set `fork_turns` to `"none"` when spawning a reviewer in Codex. Instruct a local
+agent to leave files and Git state unchanged and return its findings only to you.
 For an external service, redact secrets and unrelated content. Show the exact
 data scope and obtain confirmation before sending it, unless the user already
 authorized that transfer, for example, “send this diff to MCP X”. Treat a
@@ -446,11 +459,12 @@ Use a supplied review report or honor a cancellation when requested. Otherwise
 [select one reviewer](#select-an-independent-reviewer). If the reviewer is
 unavailable, report that fact and ask before substituting another source.
 
-For a prepared package, use its recorded base and full index tree. Recheck both
-before dispatch and before using a supplied or returned report to update
-readiness. If either differs, leave Git unchanged and ask which revision to
-review. Use a report as package evidence only if it identifies that fingerprint.
-Explain any mismatch or missing identifier.
+For a prepared package, use its recorded base and full index tree. Apply the
+[local check gate](#require-passing-local-checks-before-dispatch) before dispatch.
+Recheck both fingerprint components before dispatch and before using a supplied
+or returned report to update readiness. If either differs, leave Git unchanged
+and ask which revision to review. Use a report as package evidence only if it
+identifies that fingerprint. Explain any mismatch or missing identifier.
 
 Keep the second opinion independent. Share previous findings only when the user
 asks to critique them. Present the returned result separately, then compare:
