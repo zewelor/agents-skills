@@ -38,9 +38,8 @@ not fill out a matrix just to account for every method.
   evidence for that model, assumptions, and configuration, not automatic proof
   that the implementation is correct.
 
-Use the [property catalog](https://github.com/trailofbits/skills/tree/main/plugins/property-based-testing)
-as inspiration; select properties from the project's contracts, not from a fixed
-ranking or blanket rule that excludes all integration testing.
+Derive properties from the project's contracts and retain integration tests
+for behavior that crosses component boundaries.
 
 ## Bound the pilot and retain evidence
 
