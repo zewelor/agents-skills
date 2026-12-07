@@ -1,0 +1,7 @@
+interface:
+  display_name: "Work Cleanup"
+  short_description: "Clean up Git branches and worktrees after merge"
+  default_prompt: "Use $work-cleanup to clean up this finished Git task."
+
+policy:
+  allow_implicit_invocation: false

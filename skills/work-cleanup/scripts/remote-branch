@@ -1,0 +1,98 @@
+#!/bin/sh
+set -eu
+
+fail() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+unverified() {
+    printf '%s\n' "$*" >&2
+    exit 2
+}
+
+[ "$#" -eq 4 ] || fail "Usage: remote-branch check|delete <verified-push-url> <refs/heads/branch> <verified-oid>"
+action=$1
+endpoint=$2
+ref=$3
+expected=$4
+
+# Keep read-only queries free of index writes and lazy object fetches.
+export GIT_OPTIONAL_LOCKS=0
+export GIT_NO_LAZY_FETCH=1
+
+case "$action" in check|delete) ;; *) fail "Unknown action: $action" ;; esac
+case "$ref" in refs/heads/*) ;; *) fail "Expected a full branch ref." ;; esac
+git --no-optional-locks check-ref-format "$ref"
+
+oid_format=$(git --no-optional-locks rev-parse --show-object-format) ||
+    fail "Run remote-branch from inside a Git repository."
+case "$oid_format" in
+    sha1)
+        oid_len=40
+        zero_oid=0000000000000000000000000000000000000000
+        ;;
+    sha256)
+        oid_len=64
+        zero_oid=0000000000000000000000000000000000000000000000000000000000000000
+        ;;
+    *)
+        fail "Unsupported Git object format: $oid_format"
+        ;;
+esac
+case "$expected" in
+    ''|*[!0-9a-f]*|"$zero_oid")
+        fail "Expected a non-zero full lowercase $oid_format commit ID."
+        ;;
+esac
+[ "${#expected}" -eq "$oid_len" ] ||
+    fail "Expected a $oid_len-character lowercase $oid_format commit ID."
+if obj_type=$(git --no-optional-locks cat-file -t -- "$expected" 2>/dev/null); then
+    [ "$obj_type" = commit ] ||
+        fail "Expected a commit ID, got local $obj_type object $expected."
+fi
+
+case "$endpoint" in
+    ''|*'
+'*) fail "Expected one push URL for the source remote." ;;
+esac
+
+# Use a command-scoped remote with an explicit pushurl to avoid pushInsteadOf.
+pinned_remote=work-cleanup-$$
+pinned_git() {
+    git --no-optional-locks \
+        -c "remote.$pinned_remote.url=$endpoint" \
+        -c "remote.$pinned_remote.pushurl=$endpoint" "$@"
+}
+resolved=$(pinned_git remote -v | awk -F '\t' -v remote="$pinned_remote" '$1 == remote')
+expected_urls=$(printf '%s\t%s (fetch)\n%s\t%s (push)' \
+    "$pinned_remote" "$endpoint" "$pinned_remote" "$endpoint")
+[ "$resolved" = "$expected_urls" ] ||
+    fail "The pinned endpoint resolves to a different or multiple URLs."
+
+read_branch() {
+    if advertised=$(pinned_git ls-remote --exit-code --refs -- "$pinned_remote" "$ref"); then
+        printf '%s\n' "$advertised" | awk -F '\t' -v ref="$ref" '$2 == ref { print $1 }'
+    else
+        status=$?
+        [ "$status" -eq 2 ] || return "$status"
+    fi
+}
+
+actual=$(read_branch)
+if [ -z "$actual" ]; then
+    if [ "$action" = check ]; then
+        unverified "The remote branch $ref is not advertised; absence is unverified (it may be absent or hidden)."
+    fi
+    unverified "The remote branch $ref is not advertised; cannot verify tip $expected before deletion (it may be absent or hidden)."
+fi
+[ "$actual" = "$expected" ] || fail "The remote branch $ref is at $actual, expected $expected."
+if [ "$action" = check ]; then
+    printf 'The remote branch %s is advertised at %s.\n' "$ref" "$actual"
+    exit 0
+fi
+
+pinned_git push --no-follow-tags --force-with-lease="$ref:$expected" -- "$pinned_remote" ":$ref"
+actual=$(read_branch)
+[ -z "$actual" ] || fail "The remote branch $ref is still advertised at $actual."
+printf 'Deleted remote branch %s at %s; it is no longer advertised.\n' "$ref" "$expected"
