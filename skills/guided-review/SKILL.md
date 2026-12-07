@@ -335,9 +335,12 @@ If the user emphasized a trade-off, turn it into a concrete question for the fir
 reviewer. For a minimal change, ask which parts of the diff can be removed while
 preserving the agreed behavior and guarantees.
 Withhold your own findings on its first pass. For packages that change executable
-code, operational scripts, CI, or runtime behavior, instruct the reviewer to try to
-break the change against the real entry point and prove each locally reproducible
-behavioral finding with a non-interactive run outside the repository (exact command,
+code, operational scripts, CI, or runtime behavior, ask the reviewer which
+existing assertion or other evidence would reject a plausible violation of each
+changed material outcome. Ask for the smallest relevant probe when coverage is
+unclear. Instruct the reviewer to try to break the change against the real entry
+point and prove each locally reproducible behavioral finding with a non-interactive
+run outside the repository (exact command,
 observed output, and output the intent requires), focusing on realistic inputs,
 operational states, and documented contracts rather than contrived extreme inputs
 outside the tool's domain, omitting unverified speculation
