@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "reverser",
+      "name": "engineering",
       "source": {
         "source": "local",
-        "path": "./plugins/reverser"
+        "path": "./plugins/engineering"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -17,10 +17,46 @@
       "category": "Developer Tools"
     },
     {
-      "name": "agent-skills",
+      "name": "infra",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./plugins/infra"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ruby-rails",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ruby-rails"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "planning-and-writing",
+      "source": {
+        "source": "local",
+        "path": "./plugins/planning-and-writing"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "reverser",
+      "source": {
+        "source": "local",
+        "path": "./plugins/reverser"
       },
       "policy": {
         "installation": "AVAILABLE",

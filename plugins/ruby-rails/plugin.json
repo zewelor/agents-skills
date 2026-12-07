@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ruby-rails",
+  "version": "0.1.0",
+  "description": "Review and refactor Ruby, investigate performance, and apply Rails conventions.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Ruby and Rails"
+      }
+    }
+  }
+}

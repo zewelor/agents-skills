@@ -1,6 +1,0 @@
-{
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "agent-skills",
-  "version": "0.1.0",
-  "description": "Reusable agent workflows for software development, review, and research."
-}

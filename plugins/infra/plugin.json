@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "infra",
+  "version": "0.1.0",
+  "description": "Maintain Docker builds, GitHub Actions workflows, and Renovate policies.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Infrastructure"
+      }
+    }
+  }
+}

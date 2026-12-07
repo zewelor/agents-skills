@@ -4,10 +4,13 @@ You are an agent assisting with managing, creating, and optimizing skills in the
 
 ## Repository Purpose
 
-This repository houses custom skills that extend AI agents' capabilities. Every skill is a self-contained directory under the `skills/` folder following the spec defined in `.agents/skills/skill-creator`.
+Keep each skill in one self-contained source directory. Use
+`plugins/<plugin>/skills/<skill-name>/` for marketplace skills and
+`skills/<skill-name>/` for standalone skills. Follow the spec in
+`.agents/skills/skill-creator`.
 
 Before creating, editing, or reviewing agent-facing instructions, read
-[`writing-for-agents`](skills/writing-for-agents/SKILL.md) for the writing review.
+[`writing-for-agents`](plugins/planning-and-writing/skills/writing-for-agents/SKILL.md) for the writing review.
 Keep the required skill-creator and pre-commit audit workflow below.
 
 Consult OpenAI's [Prompting GPT-6.2 in Codex](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra)
@@ -20,10 +23,22 @@ Apply the relevant guidance to check the goal, scope, evidence of completion, an
 whether each prescribed step serves a concrete need. Explain the basis for any
 model-specific recommendation.
 
+## Choose a home for a new skill
+
+- Add a skill to an existing plugin when users would install it for the same
+  workflow or need it alongside that plugin's other skills. Find the current
+  plugin boundaries in the [skill catalog](README.md#skill-catalog).
+- Use `skills/<skill-name>/` for a standalone skill that has no natural home in
+  a plugin. Create a plugin when the workflow warrants its own install choice.
+- For a new plugin, follow the [Agent Plugins manifest example](plugins/engineering/plugin.json)
+  and register its directory in [the marketplace](.agents/plugins/marketplace.json).
+  Keep bundled skills and resources inside the plugin directory. Verify the
+  plugin's skill list in a temporary Codex profile after changing its packaging.
+
 ## Research Before Drafting a Skill
 
 Before drafting a new skill or substantially changing an existing workflow,
-check `skills/` for overlap. Run `scripts/skill-sources search <keywords>`
+check `skills/` and `plugins/*/skills/` for overlap. Run `scripts/skill-sources search <keywords>`
 with English terms for the workflow. It searches names and descriptions in
 Garry Tan's gstack, Matt Pocock's skills, and Lauren Tan's pstack. The first
 search downloads missing collections into `.skill-sources/` as shallow Git
@@ -56,9 +71,11 @@ If the shell has not activated mise, run `mise exec -- just lint`.
 
 ### 2. Generate/Validate UI Metadata (`agents/openai.yaml`)
 Ensure each skill contains the required UI metadata file:
-- Run `generate_openai_yaml.py` to create or update `agents/openai.yaml`:
+- Set `skill_dir` to the source directory and substitute the skill name in
+  the prompt. Run `generate_openai_yaml.py` to create or update `agents/openai.yaml`:
   ```bash
-  python3 .agents/skills/skill-creator/scripts/generate_openai_yaml.py skills/<skill-name> --interface default_prompt="Use \$<skill-name> to ..."
+  python3 .agents/skills/skill-creator/scripts/generate_openai_yaml.py "$skill_dir" \
+    --interface default_prompt="Use \$<skill-name> to ..."
   ```
 - Verify the following constraints:
   - `display_name` is correctly formatted.
@@ -125,7 +142,8 @@ Treat this repository as the only authoring source for its skills. Never make a
 durable skill change by editing an installed copy under a consumer repository's
 `.agents/skills/` directory.
 
-1. Edit `skills/<skill-name>/` in this repository.
+1. Edit the skill's source directory in this repository. Use its physical path
+   for lockfiles and Git commands.
 2. Run the complete pre-commit audit above, inspect the diff, then commit and
    push the source revision after receiving the required approvals.
 3. In each consumer, verify that the installed skill has no independent local
@@ -143,7 +161,9 @@ durable skill change by editing an installed copy under a consumer repository's
 
 When starting from a consumer repository, determine the authoring source from
 that consumer's `skills-lock.json`. Match the skill entry's `source`,
-`sourceType`, `skillPath`, and optional `ref`; do not infer the source from the
+`sourceType`, `skillPath`, and optional `ref`. If the source path moved, resolve
+the skill by its unique frontmatter name in the matching source checkout
+and verify the new `skillPath` after updating. Do not infer the source from the
 current working directory or the installed `.agents/skills/` copy.
 
 Update only consumer repositories explicitly placed in scope for the task. Do

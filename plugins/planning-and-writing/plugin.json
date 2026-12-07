@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "planning-and-writing",
+  "version": "0.1.0",
+  "description": "Refine prompts and agent instructions, explain decisions, and prepare handoffs.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Planning and Writing"
+      }
+    }
+  }
+}

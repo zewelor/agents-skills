@@ -120,9 +120,13 @@ commit SHA to copy. Run from the consumer repository in Bash.
 ```bash
 set -o pipefail
 mkdir -p .github/scripts
-git -C "$skills_checkout" archive "$skills_commit" skills/docker/scripts/export_docker_context.sh |
-  tar -x --strip-components=3 -C .github/scripts
+git -C "$skills_checkout" archive "$skills_commit" \
+  plugins/infra/skills/docker/scripts/export_docker_context.sh |
+  tar -x --strip-components=5 -C .github/scripts
 ```
+
+For source revisions that still store the exporter under `skills/docker`,
+use `skills/docker/scripts/export_docker_context.sh` and `--strip-components=3`.
 
 Call the copy with Bash, a context directory, and a Buildx output specification.
 Keep `TMPDIR` outside the build context so the probe stays outside the export.
