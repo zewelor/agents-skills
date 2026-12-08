@@ -40,6 +40,8 @@ result, or the specific check still needed. For plans, ask for a small prototype
 or a probe of current behavior where feasible. Accept an empty findings list
 with coverage limits. For a recheck, give the reviewer the specific fixes and
 their affected behavior to verify.
+For staged work, specify the comparison from the pinned base to the recorded
+index tree and how to inspect surrounding code from that tree.
 
 ## Return the prompt
 
@@ -69,9 +71,14 @@ they read, which material criteria they assessed, and what remains uncertain.
 Before using an external reviewer, confirm what may be shared unless the user
 already authorized that transfer. Ask before dispatch if a reviewer cannot
 honor the approved limits. If the selected reviewer has a dedicated skill,
-follow its dispatch and collection instructions within the approved scope.
+follow its dispatch and collection instructions within the approved scope. If
+the user selects AGY, use `$agy` for this handoff.
 
-Give each reviewer the prepared brief.
+Give each reviewer the prepared brief. For a code change, ask the reviewer to
+load and follow `$review-agent` if available in their session and within the
+approved scope. Give the brief's pinned target and scope precedence over the
+skill's default comparison. If the skill cannot be used, have the same reviewer
+proceed from the brief. Ask the reviewer to report whether they used the skill.
 
 Report a missing review or unavailable model and ask before substituting
 another reviewer.
@@ -104,6 +111,7 @@ another reviewer.
 ## Example invocations
 
 - `$adversarial-review staged`
+- `$adversarial-review staged, use AGY`
 - `$adversarial-review prompt staged, focus on retries and shutdown`
 - `$adversarial-review PR #105, focus on retries and shutdown`
 - `$adversarial-review recheck the two fixes in the staged package`
