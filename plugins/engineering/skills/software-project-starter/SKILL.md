@@ -36,6 +36,7 @@ Before implementation, select project-local skills using the stack guidance and
 - [Docker](references/docker.md): after Docker is selected; apply image-build
   guidance when building project-owned images.
 - [Go](references/go.md) or [Ruby](references/ruby.md): for the selected stack.
+- [Android](references/android.md): read before selecting tools for an Android app.
 
 For other stacks, reuse project conventions. Consult official documentation for
 version-sensitive choices; add new references only when real use warrants them.
@@ -61,6 +62,10 @@ version-sensitive choices; add new references only when real use warrants them.
 - Establish important failure scenarios before coding. Work one slice at a time
   and continue through the authorized scope; pause only at an agreed gate, a
   material unresolved decision, or a blocker.
+- When the project uses `.env` and `.env.example`, keep `.env` Git-ignored and
+  track `.env.example` with placeholder values. Add `/.env` to the root
+  `.worktreeinclude` for [local Codex-managed worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees#copy-ignored-local-files-into-managed-worktrees).
+  List any other required ignored environment files by exact path.
 - Run checks appropriate to the project and complete required validation. Broaden
   testing when failures or unresolved risks justify it; review and correct issues.
 - Keep the agreed quality bar intact. Surface skipped checks, weakened assertions,
