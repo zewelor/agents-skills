@@ -12,8 +12,9 @@ these defaults; reuse decisions and authorization already established.
 ## Frame the project
 
 - Read relevant instructions and files present in the target directory. An empty
-  directory is valid: work from the user's brief. Check Git status if applicable,
-  preserve unrelated changes, and initialize Git only if requested.
+  directory is valid: work from the user's brief. Check Git status if applicable
+  and preserve unrelated changes. Initialize Git only if requested or as part of
+  the [Dockerized Ruby CLI bootstrap](references/ruby.md#cli-and-library).
 - Inspect a user-named starter or previous product; reuse its conventions where
   they fit this project's needs.
 - Define the first observable outcome, project shape, and realistic user scenario.
