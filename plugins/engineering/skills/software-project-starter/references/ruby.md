@@ -6,10 +6,8 @@ task commands, Docker wrappers, autoloading, linting, tests, and deployment.
 
 ## CLI and library
 
-Use [`clone_and_rename`](https://github.com/zewelor/ruby_base/blob/91235054bda60c5b8cc4bbfc356bf757df3265c9/clone_and_rename)
-for new Dockerized Ruby CLIs. It uses `ruby_base`'s `ruby-cli` template and
-initializes local Git on `main`. Keep only the selected CI, publishing, and
-Renovate features.
+Use [`clone_and_rename` from `ruby_base/main`](https://github.com/zewelor/ruby_base/blob/main/clone_and_rename)
+for new Dockerized Ruby CLIs. Keep only the selected automation.
 
 - Keep argument parsing and process behavior in a thin `bin/<name>` entrypoint;
   keep reusable domain behavior in `lib/<namespace>/`. Use OptionParser when it
