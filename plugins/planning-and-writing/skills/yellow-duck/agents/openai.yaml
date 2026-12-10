@@ -1,7 +1,7 @@
 interface:
   display_name: "Yellow Duck"
   short_description: "Talk through one open decision"
-  default_prompt: "Use $yellow-duck to help me think through one open decision."
+  default_prompt: "Use $planning-and-writing:yellow-duck to help me think through one open technical decision."
 
 policy:
   allow_implicit_invocation: false

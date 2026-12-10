@@ -1,3 +1,4 @@
+import json
 import re
 import runpy
 import sys
@@ -70,9 +71,18 @@ def lint_skill(directory):
         yield f'{metadata}: interface.short_description must have 25–64 characters'
 
     prompt = interface.get('default_prompt')
-    mention = rf'\${re.escape(directory.name)}(?![\w-])'
+    references = [f'${directory.name}']
+    if directory.parts[0] == 'plugins':
+        plugin = directory.parent.parent
+        manifest = plugin / 'plugin.json'
+        if not manifest.is_file():
+            manifest = plugin / '.codex-plugin/plugin.json'
+        plugin_name = json.loads(manifest.read_text())['name']
+        references.append(f'${plugin_name}:{directory.name}')
+    names = '|'.join(map(re.escape, references))
+    mention = rf'(?:{names})(?![\w-])'
     if not isinstance(prompt, str) or not re.search(mention, prompt):
-        yield f'{metadata}: interface.default_prompt must mention ${directory.name}'
+        yield f'{metadata}: interface.default_prompt must mention {" or ".join(references)}'
 
 
 directories = sorted([*Path('skills').glob('*'), *Path('plugins').glob('*/skills/*')])
