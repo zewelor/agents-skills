@@ -65,6 +65,8 @@ pushes, and other delivery actions only within the user's authorization.
   valid case it should allow. Verify approved rules against both kinds of code.
 - Finish with a simplification pass over the changed area; remove unnecessary
   machinery introduced by the change while retaining required behavior and recovery.
+- When working under `$own-it`, use its review routing for the automatic
+  specialist reviews below.
 - On the stable diff, run `$quality-review simplicity` when the change adds a
   configuration source, changes configuration precedence, or introduces another
   substantial mechanism such as an abstraction or state model.

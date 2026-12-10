@@ -49,13 +49,18 @@ observations to reason from. Take a supported new approach within scope.
 
 ## Review and accept the result
 
-Apply the specialist triggers in `$software-engineering` to the stable diff,
-even when skipping package review. Honor explicit review requests and limits.
-Request only the applicable `$quality-review` scope, `simplicity` or `tests`,
-or both in one invocation when both apply. Reuse review evidence that answers
-the same question for the current diff, including focused rechecks of later
-edits. Finish any outstanding specialist review and verify its fixes before
-starting `$guided-review`.
+Apply the specialist triggers in `$software-engineering` to the stable diff.
+When an automatic specialist question can be answered by the planned
+`$guided-review` reviewer on the validated staged package, include the concrete
+simplicity or regression-coverage question in the existing reviewer brief
+alongside the package acceptance criteria. Require an answer on that snapshot
+before reporting `READY`.
+
+Run a separate specialist review for explicit requests, distinct consequential
+questions, and applicable triggers without a package review. Request only the
+applicable `$quality-review` scope, or both scopes in one invocation when both
+apply. Reuse evidence for the same question and diff. Finish any required
+separate review and verify its fixes before starting or resuming `$guided-review`.
 
 For a material Git change (behavior, logic, contracts, infrastructure rules, or
 a user-visible defect fix), run `$guided-review rounds 2` on the intended
@@ -74,9 +79,14 @@ redesign. For read-only diagnosis, verify the conclusion against the original
 question and identify the smallest missing observation if inconclusive.
 
 Resolve supported guided-review findings within scope and verify the fixes
-with focused checks. Reapply the same specialist triggers only to open
-questions on the affected slice. Defer `READY` and commit approval until
-required reviews and checks cover the final package.
+with focused checks. After each round, carry forward unanswered specialist
+questions and apply the triggers to affected changes. Include each open or
+invalidated question the package reviewer can answer in the next round or
+focused recheck with that same reviewer on the validated staged package.
+Apply the separate-review rules above for other required questions. Report
+`HOLD` if a required answer is missing and a permitted review cannot run.
+Defer `READY` and commit approval until required reviews and checks cover the
+final package.
 
 Make your own final assessment of the whole assignment. A package verdict
 covers that package. Continue to the agreed endpoint within the user's
