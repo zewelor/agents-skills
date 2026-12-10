@@ -27,5 +27,7 @@ jobs:
       - run: mise exec -- just lint
       - name: Check work-cleanup Git behavior
         run: python3 -B tests/work-cleanup/check.py -v
+      - name: Check guided-review Git behavior
+        run: python3 -B tests/guided-review/check.py -v
       - name: Validate engineering with latest AGY
         run: mise exec -- just lint-agy
