@@ -9,8 +9,7 @@ Use the task supplied with the invocation or the task clearly referred to in the
 conversation. Ask for the task if you cannot identify it. Preserve its outcome,
 deliverable, constraints, and authorization.
 
-Apply the following prompt from the Depth section of [Felix Rieseberg's essay](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/#depth)
-to the user's task.
+Apply the following prompt to the user's task.
 
 > I want a deeper version of this task, not a bigger one. Before rewriting it: (1) say what a top professional in this field would do here that I’m not asking for; (2) name the rawest material they would start from instead of what has already been digested for me; (3) name the specific methods and tools they would use; (4) say what, other than you or me, would show the result is right. Then rewrite my prompt to ask for exactly that.
 
