@@ -6,6 +6,13 @@ task commands, Docker wrappers, autoloading, linting, tests, and deployment.
 
 ## CLI and library
 
+For a new Dockerized Ruby CLI in this workspace, start from the
+[`ruby_base` `ruby-cli` template](https://github.com/zewelor/ruby_base/tree/ruby-cli)
+using its documented [`clone_and_rename` generator](https://github.com/zewelor/ruby_base#usage).
+Keep the generated Dockerfile, runner, Renovate preset, and CI unless the project
+needs a documented exception. Do not apply this template to Rails or an existing
+project by default.
+
 - Keep argument parsing and process behavior in a thin `bin/<name>` entrypoint;
   keep reusable domain behavior in `lib/<namespace>/`. Use OptionParser when it
   covers the commands; justify a larger CLI framework through actual needs.
@@ -18,6 +25,11 @@ task commands, Docker wrappers, autoloading, linting, tests, and deployment.
 - Choose host Ruby/mise or the existing Dockerized Bundler workflow according
   to supported execution. Keep Ruby/Bundler declarations aligned across the
   files actually used; do not create a second competing version knob.
+  For Dockerized projects, derive host CI Ruby from the Dockerfile only if a job
+  actually runs Ruby on the runner. Use
+  `zewelor/docker-images/.github/actions/setup-project-ruby` pinned to a verified
+  commit for supported Dockerfiles; do not hardcode a second `ruby-version`.
+  If all Ruby commands run inside containers, do not set up Ruby on the runner.
 - Preserve the chosen lockfile policy. Prefer tracking application locks for
   reproducible deployment; decide library/development lock handling from
   distribution and CI requirements rather than copying an unlocked template as
