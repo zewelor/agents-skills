@@ -91,6 +91,7 @@ and standalone skills.
 | Skill | Use it for | Scope and assumptions |
 | --- | --- | --- |
 | [`in-your-own-words`](plugins/planning-and-writing/skills/in-your-own-words/SKILL.md) | Confirm what the user wants and surface unresolved decisions. | A standalone invocation returns the shared understanding and waits. |
+| [`yellow-duck`](plugins/planning-and-writing/skills/yellow-duck/SKILL.md) | Talk through one open technical decision. | Invoke `$yellow-duck` for one question at a time until you have a criterion or next step. |
 | [`be-ambitious`](plugins/planning-and-writing/skills/be-ambitious/SKILL.md) | Rewrite an existing task or prompt to demand stronger evidence and verification. | Explicitly invoked (`$be-ambitious`). Preserves the original scope. |
 | [`be-delusional`](plugins/planning-and-writing/skills/be-delusional/SKILL.md) | Set a substantially more ambitious target with objective verification. | Rewrites the prompt with an explicit stopping point and waits for approval before execution. |
 | [`move-37`](plugins/planning-and-writing/skills/move-37/SKILL.md) | Look for a high-leverage alternative to the strongest conventional approach. | Searches five dimensions once, may recommend the conventional approach, and waits for choice before execution. |
