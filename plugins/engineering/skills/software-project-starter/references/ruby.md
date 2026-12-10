@@ -6,12 +6,12 @@ task commands, Docker wrappers, autoloading, linting, tests, and deployment.
 
 ## CLI and library
 
-For a new Dockerized Ruby CLI in this workspace, start from the
-[`ruby_base` `ruby-cli` template](https://github.com/zewelor/ruby_base/tree/ruby-cli)
-using its documented [`clone_and_rename` generator](https://github.com/zewelor/ruby_base#usage).
-Keep the generated Dockerfile, runner, Renovate preset, and CI unless the project
-needs a documented exception. Do not apply this template to Rails or an existing
-project by default.
+For a new Dockerized Ruby CLI adopting zewelor's scaffold, use the
+[`ruby-cli` template](https://github.com/zewelor/ruby_base/tree/ruby-cli).
+Run [`clone_and_rename`](https://github.com/zewelor/ruby_base/blob/91235054bda60c5b8cc4bbfc356bf757df3265c9/clone_and_rename)
+only when Git initialization is requested. Keep the template's Dockerfile and
+runner. Retain only the CI, publishing, and Renovate features selected for the
+project.
 
 - Keep argument parsing and process behavior in a thin `bin/<name>` entrypoint;
   keep reusable domain behavior in `lib/<namespace>/`. Use OptionParser when it
@@ -25,11 +25,10 @@ project by default.
 - Choose host Ruby/mise or the existing Dockerized Bundler workflow according
   to supported execution. Keep Ruby/Bundler declarations aligned across the
   files actually used; do not create a second competing version knob.
-  For Dockerized projects, derive host CI Ruby from the Dockerfile only if a job
-  actually runs Ruby on the runner. Use
-  `zewelor/docker-images/.github/actions/setup-project-ruby` pinned to a verified
-  commit for supported Dockerfiles; do not hardcode a second `ruby-version`.
-  If all Ruby commands run inside containers, do not set up Ruby on the runner.
+  Set up Ruby on the runner only for CI jobs that run it directly there. When
+  the Dockerfile defines the project's Ruby version, derive the host version from
+  it. Use the shared [`setup-project-ruby` action](https://github.com/zewelor/docker-images/tree/fc173cf3564e77a903814d48d7b683d06433a77d/.github/actions/setup-project-ruby)
+  at a verified commit for Dockerfiles its reader supports.
 - Preserve the chosen lockfile policy. Prefer tracking application locks for
   reproducible deployment; decide library/development lock handling from
   distribution and CI requirements rather than copying an unlocked template as
