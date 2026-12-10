@@ -39,9 +39,9 @@ Interpret these commands and their natural-language equivalents as follows:
 
 | Command | Meaning |
 | --- | --- |
-| `$guided-review` | Select or stage one coherent package, validate it, run [one independent review](#review-a-prepared-package), and explain practical consequences. Review an explicitly supplied full scope without changing Git state. |
+| `$guided-review` | Select or stage one coherent package, validate it, run [one independent adversarial review](#review-a-prepared-package), and explain practical consequences. Review an explicitly supplied full scope without changing Git state. |
 | `$guided-review next` | Approve the current package. If the [commit gate](#gate-commits-and-the-next-package) passes, commit it and prepare the next chunk in the same turn. |
-| `$guided-review $adversarial-review` | Use the explicitly invoked adversarial review for the package's independent review. |
+| `$guided-review $adversarial-review` | Request the same independent adversarial review explicitly; do not add another pass. |
 | `$guided-review rounds [N] [scope]` | Run [up to N adversarial review rounds](#run-adversarial-rounds), fix clear blockers within the package, and recheck fixes made after the last round. |
 | `$guided-review second-opinion` | Run [one additional independent review](#run-a-second-opinion) of the current target. |
 | `$guided-review explain` | Explain a selected part of the current scope or produce a concrete scenario/counterexample without changing code. |
@@ -50,10 +50,6 @@ Accept clear natural-language equivalents, including “review this change”,
 “prepare the next chunk” and “yes, commit it and start
 the next chunk”. Do not interpret an answer alone as commit approval.
 
-At the first prepared-package summary in a session, make the deeper review
-option discoverable if adversarial review has not already run. For example,
-“For a closer look at this chunk, say ‘review it more deeply’.”
-Offer it alongside the available next action, without pausing for a mode choice.
 Treat “review it more deeply” and “run 3 review rounds” as requests for
 [adversarial rounds](#run-adversarial-rounds). Focus on the concern the user names.
 Apply fixes only when the user invokes the `rounds` command or explicitly asks
@@ -278,10 +274,20 @@ fails or cannot run, resolve it locally within the authorized scope or report
 ## Review a prepared package
 
 After preparing the package, [require passing local checks](#require-passing-local-checks-before-dispatch).
-Review the package yourself and [select one independent reviewer](#select-an-independent-reviewer). Use
-`$adversarial-review` for that review when explicitly invoked or when running
-[adversarial rounds](#run-adversarial-rounds). Report `HOLD` if a required review
-cannot run.
+Check that the staged scope matches the intended change and that the validation
+evidence covers this fingerprint. Do not run a separate self-review or write a
+second findings report.
+
+If initial package preparation surfaces a suspected violation of an explicit
+acceptance criterion, confirm it from the pinned diff or with one focused
+local check. Resolve a confirmed blocker within the authorized scope or
+report HOLD before the first reviewer dispatch. Leave further investigation
+to the independent reviewer.
+
+[Select one independent reviewer](#select-an-independent-reviewer)
+and use `$adversarial-review` for the first pass, including the default command.
+Under [adversarial rounds](#run-adversarial-rounds), this is round one, not an
+extra pass. Report `HOLD` if a required review cannot run.
 
 Before dispatching a reviewer for this package, read [reviewer brief](references/reviewer-brief.md)
 to prepare the pinned diff command, validation evidence, and acceptance criteria.
