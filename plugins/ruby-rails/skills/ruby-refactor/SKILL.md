@@ -48,8 +48,8 @@ data.fetch("archived_at")    # Required key; nil means not archived.
 data.fetch("next_page", nil) # Optional key; absent means no next page.
 ```
 
-See the [Ruby Style Guide](https://rubystyle.guide/#hash-fetch) and
-[Hash#fetch documentation](https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-fetch).
+If `Hash#fetch` behavior is uncertain, check the documentation for the project's
+supported Ruby version.
 
 ## Reference categories
 
