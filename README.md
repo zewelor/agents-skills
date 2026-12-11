@@ -133,6 +133,12 @@ The upstream `be-delusional` credits [Lauren Tan's post about ambitious prompts]
 `agy`'s launcher script is an MIT-licensed adaptation of
 [yuting0624/antigravity-for-claude-code](https://github.com/yuting0624/antigravity-for-claude-code).
 
+`ce-dhh-rails-style` draws inspiration from [Marc Köhlbrugge's unofficial 37signals/DHH Rails style guide](https://github.com/marckohlbrugge/skills#reference-guide).
+The upstream guide is LLM-generated, may contain inaccuracies, and has no
+37signals endorsement. It identifies Fizzy examples as O'Saasy-licensed.
+The skill's instructions on user priorities, task follow-through, and
+proportionate verification draw on the [GPT-6 Astra prompting guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra).
+
 ## Maintaining the catalog
 
 Check the closest entries and upstream alternatives when proposing a new skill

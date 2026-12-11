@@ -36,9 +36,3 @@ Treat these patterns as preferences inspired by 37signals, not universal Rails c
 Use the project's installed versions and documentation for version-sensitive APIs. Keep authentication, authorization, tenancy, and other security mechanisms governed by the project's design and current framework guidance; this skill provides no replacement implementations.
 
 Follow the project's testing workflow and existing test stack. Match verification to the changed behavior and risk; broaden it only for failures, unresolved concerns, or required project checks. Do not introduce tests that only mirror a cosmetic edit.
-
-## Sources
-
-Treat the [Unofficial 37signals/DHH Rails Style Guide](https://github.com/marckohlbrugge/unofficial-37signals-coding-style-guide) by Marc Köhlbrugge as inspiration, not an authoritative specification. Preserve its provenance: the original guide is LLM-generated, may contain inaccuracies, identifies Fizzy examples as O'Saasy-licensed, and is not endorsed by 37signals.
-
-Refer to the [official GPT-6 Astra prompting guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra) for the instruction-design basis of this guide: explicit user priority, task follow-through, and proportionate verification.
