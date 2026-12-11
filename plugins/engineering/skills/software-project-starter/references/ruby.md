@@ -22,7 +22,7 @@ for new Dockerized Ruby CLIs. Keep only the selected automation.
   to supported execution. Keep Ruby/Bundler declarations aligned across the
   files actually used; do not create a second competing version knob.
   For CI jobs that run Ruby directly on the runner, set
-  `uses: zewelor/docker-images/.github/actions/setup-project-ruby@<commit-sha>`
+  `uses: zewelor/docker-images/.github/actions/setup-project-ruby@<release-commit-sha> # <release-tag>`
   when the Dockerfile is the Ruby version source and the action supports it.
 - Preserve the chosen lockfile policy. Prefer tracking application locks for
   reproducible deployment; decide library/development lock handling from
