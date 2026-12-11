@@ -48,11 +48,6 @@ Frame it around the user's decision, expert conversation, or comparison of optio
    - If clipboard access is blocked by sandboxing, rerun the copy command with escalation and a short approval question.
    - If all clipboard methods fail, print the prompt in a clearly marked block and tell the user to copy it manually.
 
-6. After copying, confirm:
-   - That the prompt is in the clipboard.
-   - What it asks the research tool to produce.
-   - Where the user should paste the eventual answer if there is a local research/dossier file.
-
 ## Domain guidance
 
 For legal, property, tax, medical, financial, or other high-stakes topics:
