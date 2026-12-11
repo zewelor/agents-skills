@@ -34,5 +34,3 @@ bash "$runner" edit < "$brief"
 ```
 
 Inspect the diff and new files, then run the relevant checks.
-
-Launcher adapted from [yuting0624/antigravity-for-claude-code](https://github.com/yuting0624/antigravity-for-claude-code).
