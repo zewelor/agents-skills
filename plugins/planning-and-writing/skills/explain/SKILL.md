@@ -18,8 +18,7 @@ preferred explanation style.
 - Lead with the core idea, then give one concrete worked example. Show the starting
   situation, what changes, and the result. Use supplied code or data as the example
   when it already makes the mechanism clear; otherwise label invented data as an example.
-- Keep the first response to a few short paragraphs and a small example or diagram.
-  Include a necessary qualification, but leave secondary mechanisms for follow-up.
+- Include necessary qualifications and leave secondary mechanisms for follow-up.
   Honor explicit requests for a comprehensive explanation.
 - When dividing a longer explanation into sections, make each answer one reader
   question. Keep short answers in ordinary paragraphs when headings add no value.
