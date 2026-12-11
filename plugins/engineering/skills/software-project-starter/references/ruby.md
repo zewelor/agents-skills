@@ -6,8 +6,11 @@ task commands, Docker wrappers, autoloading, linting, tests, and deployment.
 
 ## CLI and library
 
-Use [`clone_and_rename` from `ruby_base/main`](https://github.com/zewelor/ruby_base/blob/main/clone_and_rename)
-for new Dockerized Ruby CLIs. Keep only the selected automation.
+For a new Dockerized Ruby CLI, run
+[`clone_and_rename` from `ruby_base/main`](https://github.com/zewelor/ruby_base/blob/main/clone_and_rename)
+from the parent directory with a basename matching `[a-z][a-z0-9_-]*` and a new
+or empty destination. Adapt the template in place for other destinations.
+Keep only the selected automation.
 
 - Keep argument parsing and process behavior in a thin `bin/<name>` entrypoint;
   keep reusable domain behavior in `lib/<namespace>/`. Use OptionParser when it
@@ -23,7 +26,9 @@ for new Dockerized Ruby CLIs. Keep only the selected automation.
   files actually used; do not create a second competing version knob.
   For CI jobs that run Ruby directly on the runner, set
   `uses: zewelor/docker-images/.github/actions/setup-project-ruby@<release-commit-sha> # <release-tag>`
-  when the Dockerfile is the Ruby version source and the action supports it.
+  after checkout if the workspace-root `Dockerfile` defines the project's Ruby
+  version and the action supports it. Use a release whose nested actions meet
+  the project's pinning policy.
 - Preserve the chosen lockfile policy. Prefer tracking application locks for
   reproducible deployment; decide library/development lock handling from
   distribution and CI requirements rather than copying an unlocked template as
