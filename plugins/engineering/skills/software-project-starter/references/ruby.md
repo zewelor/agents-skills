@@ -8,8 +8,9 @@ task commands, Docker wrappers, autoloading, linting, tests, and deployment.
 
 For a new Dockerized Ruby CLI, run
 [`clone_and_rename` from `ruby_base/main`](https://github.com/zewelor/ruby_base/blob/main/clone_and_rename)
-from the parent directory with a basename matching `[a-z][a-z0-9_-]*` and a new
-or empty destination. Adapt the template in place for other destinations.
+from the parent directory for a new or empty destination. Pass a basename
+matching `[a-z][a-z0-9_-]*`, excluding `base-projects` and names containing
+`base_projects`. For other targets, adapt the template in place.
 Keep only the selected automation.
 
 - Keep argument parsing and process behavior in a thin `bin/<name>` entrypoint;
