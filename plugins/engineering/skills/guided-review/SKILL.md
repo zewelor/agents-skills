@@ -263,6 +263,13 @@ Use `git --no-pager rev-parse --verify HEAD` for an existing base and
 complete staged snapshot. If the base or tree changes, review the delta and renew
 affected validation before allowing `next`. Retain evidence for unaffected checks.
 
+If the Git directory is read-only or permissions block `index.lock`, locate
+real index and object paths with `git rev-parse --path-format=absolute --git-path`.
+Run `write-tree` with `GIT_INDEX_FILE` set to a writable temporary index copy,
+`GIT_OBJECT_DIRECTORY` to temporary objects, and `GIT_ALTERNATE_OBJECT_DIRECTORIES`
+to the real object directory. Pass that lookup with the pinned review command.
+Use a fresh index copy for each recheck. Limit this to fingerprinting and pinned reads.
+
 ### Require passing local checks before dispatch
 
 Before any reviewer dispatch for a prepared package, require passing results for

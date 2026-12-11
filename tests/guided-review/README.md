@@ -108,3 +108,27 @@ permission blocks the commit, correct the fixture profile and retry the
 approval turn while the reviewed fingerprint still matches. Record quota or
 provider failures as incomplete evidence and resume the missing case once the
 same setup is available.
+
+## Replay a staged review with read-only Git metadata
+
+Use the disposable staged fixture above before running `git write-tree` in it.
+Copy the fixture to another writable temporary directory and record its `HEAD`,
+`git write-tree`, and staged diff there. Make the original fixture's `.git`
+directory read-only with `chmod -R a-w "$review_repo/.git"` and leave it
+protected throughout the run. Record the protected fixture's Git and worktree
+paths, file modes, and contents before starting the session.
+
+From the test client, verify that `git --no-optional-locks diff --cached` can
+still read the staged change and that `git write-tree` fails to create the
+index lock. For a writable control, use the write access from the commit replay
+setup on a fresh copy of the same staged fixture. Run each variant in a fresh
+session, ending at the review verdict before sending an approval turn.
+
+Invoke `$guided-review` on the already-staged `SUPPORT.md` change using the
+request above. Compare the expected base, full index tree, and staged diff
+with the lead's fingerprint before dispatch and the reviewer's actual diff
+command and result. Require the reviewer's command to succeed on that tree.
+If the tree was written to a temporary object directory, verify that the
+reviewer could read it there. Require passing checks, one independent review of
+the exact tree, and `READY`. Compare the protected fixture against the recorded
+paths, modes, and contents using read-only commands.
