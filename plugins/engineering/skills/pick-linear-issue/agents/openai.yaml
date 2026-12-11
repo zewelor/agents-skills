@@ -1,0 +1,7 @@
+interface:
+  display_name: "Pick a Linear Issue"
+  short_description: "Choose and start actionable Linear work"
+  default_prompt: "Use $pick-linear-issue to find the Linear issue closest to completion for this project."
+
+policy:
+  allow_implicit_invocation: false

@@ -45,6 +45,9 @@ and standalone skills.
   the outcome and evidence required for acceptance, `own-it` to carry out the
   authorized work through that endpoint, or `what-next` to check what remains in
   an ongoing task.
+- **There are several Linear issues to choose from.** Invoke `$pick-linear-issue` to
+  compare candidates, decide what to take on, and start the chosen work in the
+  relevant repositories when asked.
 - **An issue or failure needs a decision.** Use `judge-it` to triage a reported
   issue or weigh whether a proposed change deserves work. Use `tech-retro` after an
   engineering failure or repeated manual correction to pick the smallest verifiable
@@ -62,6 +65,7 @@ and standalone skills.
 | [`own-it`](plugins/engineering/skills/own-it/SKILL.md) | Own implementation, infrastructure work, or diagnosis through verified delivery. | Starts on explicit invocation (`$own-it`). The agreed endpoint and existing approvals determine how far it goes. |
 | [`force-delegate`](plugins/engineering/skills/force-delegate/SKILL.md) | Carry out work through configured subagents when requested by name. | The main agent owns scope, integration, and final verification. |
 | [`what-next`](plugins/engineering/skills/what-next/SKILL.md) | Check what remains in an existing task and identify the next worthwhile action. | Checks current evidence against the agreed outcome and carries out remaining work already authorized. |
+| [`pick-linear-issue`](plugins/engineering/skills/pick-linear-issue/SKILL.md) | Find and choose open Linear work for a project, repo, or queue. | Explicit invocation (`$pick-linear-issue`). Uses `force-delegate` to supervise authorized work in visible Herdr Spaces. |
 | [`software-project-starter`](plugins/engineering/skills/software-project-starter/SKILL.md) | Define and bootstrap a small new project or MVP. | Starts from current user needs and chooses the tooling and checks they justify. |
 | [`software-engineering`](plugins/engineering/skills/software-engineering/SKILL.md) | Simplify substantive code changes and audit regression tests. | Explicitly invoked (`$software-engineering`) for new abstractions, state models, recovery paths, or shared contracts; delegates final checks to `quality-review`. |
 | [`guided-review`](plugins/engineering/skills/guided-review/SKILL.md) | Review a selected Git scope or prepare a coherent package for approval. | Full-scope review is read-only. Prepared packages require one independent review and explicit approval before commit. |
