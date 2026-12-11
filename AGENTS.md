@@ -69,6 +69,11 @@ just lint
 ```
 If the shell has not activated mise, run `mise exec -- just lint`.
 
+The repository lint does not scan `.agents/skills/`. For a checkout-local
+skill, run the existing skill validator on its exact directory and check
+`agents/openai.yaml` against the requirements below. Record the path, command
+and result in the audit.
+
 ### 2. Generate/Validate UI Metadata (`agents/openai.yaml`)
 Ensure each skill contains the required UI metadata file:
 - Set `skill_dir` to the source directory and substitute the skill name in

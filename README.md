@@ -123,6 +123,13 @@ and standalone skills.
 | --- | --- | --- |
 | `work-cleanup` | Verify completed work and clean up its branches or worktree. | Requires evidence that the exact change landed and any required delivery checks passed. Merges only when requested. |
 
+### Skills for this checkout
+
+Use [`cm-retro`](.agents/skills/cm-retro/SKILL.md) with an installed `cm` CLI and
+an authorized model provider to review lessons from one session. For example,
+`$cm-retro Oceń lekcje z sesji /ścieżka/do/sesji.jsonl i zaproponuj, gdzie je zapisać.`
+The review proposes changes. Applying one requires explicit approval.
+
 ## Credits
 
 `be-delusional` and `move-37` are MIT-licensed adaptations of

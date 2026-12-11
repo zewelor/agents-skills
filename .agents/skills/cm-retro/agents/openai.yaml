@@ -1,0 +1,7 @@
+interface:
+  display_name: "CM Retro"
+  short_description: "Review and route lessons from a coding session"
+  default_prompt: "Use $cm-retro to review one session and recommend which lessons to save and where."
+
+policy:
+  allow_implicit_invocation: false
