@@ -12,6 +12,11 @@ description: Triage software issues and judge proposed changes. Use to assess re
   claims independently when their evidence, impact, or next action differs.
 - Distinguish requirements from preferences. Keep project-specific trade-offs
   local and mark assumptions that affect the decision.
+- Ground the verdict in the project's documented goals, constraints, and prior
+  decisions. Apply its North Star when it resolves the trade-off. If a missing
+  project-wide principle would change the verdict and guide future decisions,
+  suggest using `$north-star` to clarify it. For a one-off uncertainty, ask one
+  focused question. Give a conditional recommendation when possible.
 
 ## Verify the report and its impact
 
