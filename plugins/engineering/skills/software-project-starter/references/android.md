@@ -1,7 +1,7 @@
 # Android project setup
 
 Select Google's official [`android-cli` skill](https://developer.android.com/agents/skills/devtools/android-cli/skill)
-from `android/skills` through the [project-local skills workflow](automation.md#select-repository-local-skills).
+from `android/skills` through the [project-local skills workflow](project-skills.md).
 
 For local development, add this entry to the project's `mise.toml`. Reuse an
 existing version selection when present.

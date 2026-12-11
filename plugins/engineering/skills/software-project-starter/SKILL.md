@@ -24,7 +24,7 @@ these defaults; reuse decisions and authorization already established.
 ## Select supporting guidance
 
 Before implementation, select project-local skills using the stack guidance and
-[installation workflow](references/automation.md#select-repository-local-skills).
+[installation workflow](references/project-skills.md).
 
 - [Automation](references/automation.md): read for every new-project bootstrap
   or new GitHub repository setup.

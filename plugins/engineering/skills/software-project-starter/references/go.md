@@ -62,5 +62,5 @@ as an exhaustive list.
 
 Read shortlisted descriptions and relevant instructions; keep the smallest set
 that fits the contract without overlapping guidance or conflicting requirements.
-Follow the [shared workflow](automation.md#select-repository-local-skills) for
+Follow the [shared workflow](project-skills.md) for
 installation, verification, and recording the selection and its reasons.
