@@ -121,6 +121,7 @@ and standalone skills.
 | [`groq-media-transcript`](skills/groq-media-transcript/SKILL.md) | Transcribe local audio, video, or public media URLs. | Uses Groq after checking local prerequisites. Returns timestamps by default. |
 | [`linkding`](skills/linkding/SKILL.md) | Search or manage the user's Linkding bookmarks. | Requires an authenticated local Linkding CLI. |
 | [`miniflux`](skills/miniflux/SKILL.md) | Read feeds, entries, categories, or counts from Miniflux. | Requires configured API access and operates read-only. |
+| [`retro`](skills/retro/SKILL.md) | Review a coding session for evidence-backed improvements to the agent's working environment. | In Codex, invoke explicitly with `$retro`. Read-only. |
 
 ### Skills in development
 
@@ -128,14 +129,9 @@ and standalone skills.
 | --- | --- | --- |
 | `work-cleanup` | Verify completed work and clean up its branches or worktree. | Requires evidence that the exact change landed and any required delivery checks passed. Merges only when requested. |
 
-### Skills for this checkout
-
-Use [`cm-retro`](.agents/skills/cm-retro/SKILL.md) with an installed `cm` CLI and
-an authorized model provider to review lessons from one session. For example,
-`$cm-retro Oceń lekcje z sesji /ścieżka/do/sesji.jsonl i zaproponuj, gdzie je zapisać.`
-The review proposes changes. Applying one requires explicit approval.
-
 ## Credits
+
+`retro` is an MIT-licensed adaptation of [Matt Pocock's session retrospective](https://github.com/mattpocock/skills/blob/58af1d77d729302e277e034758973e42561a63f8/skills/engineering/retro/SKILL.md).
 
 `be-delusional` and `move-37` are MIT-licensed adaptations of
 [DannyMac180/skills](https://github.com/DannyMac180/skills/tree/e66d46a476ecf4ea609a03916fc273511761273e).

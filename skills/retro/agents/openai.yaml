@@ -1,0 +1,7 @@
+interface:
+  display_name: "Retro"
+  short_description: "Conduct a retrospective on a coding session."
+  default_prompt: "Use $retro to review this coding session and recommend improvements supported by the evidence."
+
+policy:
+  allow_implicit_invocation: false
