@@ -316,13 +316,12 @@ resolve it. Issue one verdict after any requested rounds and recheck. Present th
 
 Treat the `rounds` command as authorization to fix confirmed blockers with a
 clear correction inside a prepared package. Honor read-only and no-edits scope.
-If the user has not specified a positive integer limit, ask once how many rounds to run.
-Offer 5 (default), 3, or 1 and accept another positive integer. Wait for a
-selection or an explicit request to use the default. Use a supplied limit directly.
+Use the supplied positive integer limit. Default to 5 rounds when omitted.
+Ask for a positive integer if the supplied limit is invalid.
 
 For a follow-up on a package already shown to the user, use its recorded base
 commit (or unborn state) and full index tree as the target. Recheck both
-immediately before dispatching the first round, after any round-count selection.
+immediately before dispatching the first round.
 If either differs, leave Git unchanged and ask which revision to review.
 For a fresh invocation, use [the shared scope selection](#select-a-review-scope).
 
