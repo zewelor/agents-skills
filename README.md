@@ -72,6 +72,7 @@ and standalone skills.
 | [`adversarial-review`](plugins/engineering/skills/adversarial-review/SKILL.md) | Challenge a change or design with an independent reviewer. | Explicitly invoked or used in `$guided-review` rounds; `prompt` mode returns a standalone brief for a separate session. |
 | [`quality-review`](plugins/engineering/skills/quality-review/SKILL.md) | Audit a code, test, or config change for needless complexity or weak regression coverage. | Read-only specialist review of a selected diff, invoked directly or at the end of `$software-engineering` and `$own-it`. |
 | [`structural-review`](plugins/engineering/skills/structural-review/SKILL.md) | Find implicit state machines, weak invariants, and unclear ownership. | Returns evidence-backed design priorities and actionable follow-ups. |
+| [`retro`](plugins/engineering/skills/retro/SKILL.md) | Review a coding session for evidence-backed improvements to the agent's working environment. | In Codex, invoke explicitly with `$engineering:retro`. Read-only. |
 | [`tech-retro`](plugins/engineering/skills/tech-retro/SKILL.md) | Choose the smallest verifiable safeguard for an engineering failure or repeated correction. | Explicitly invoked (`$tech-retro`). Read-only by default; measures autofix impact before proposing wider migrations. |
 | [`cleanup-worktree`](plugins/engineering/skills/cleanup-worktree/SKILL.md) | Verify integration and safely remove one linked Git worktree. | Explicitly invoked (`$cleanup-worktree`). Handles Herdr workspaces and worktree-specific dev services while preserving branches and data. |
 
@@ -121,7 +122,6 @@ and standalone skills.
 | [`groq-media-transcript`](skills/groq-media-transcript/SKILL.md) | Transcribe local audio, video, or public media URLs. | Uses Groq after checking local prerequisites. Returns timestamps by default. |
 | [`linkding`](skills/linkding/SKILL.md) | Search or manage the user's Linkding bookmarks. | Requires an authenticated local Linkding CLI. |
 | [`miniflux`](skills/miniflux/SKILL.md) | Read feeds, entries, categories, or counts from Miniflux. | Requires configured API access and operates read-only. |
-| [`retro`](skills/retro/SKILL.md) | Review a coding session for evidence-backed improvements to the agent's working environment. | In Codex, invoke explicitly with `$retro`. Read-only. |
 
 ### Skills in development
 
