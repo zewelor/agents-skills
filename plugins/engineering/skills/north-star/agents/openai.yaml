@@ -1,0 +1,4 @@
+interface:
+  display_name: "North Star"
+  short_description: "Set and use a project decision principle"
+  default_prompt: "Use $north-star to find the principle that should guide decisions in this repository."

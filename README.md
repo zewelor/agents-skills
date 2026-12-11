@@ -58,6 +58,7 @@ and standalone skills.
 | --- | --- | --- |
 | [`goal-design`](plugins/engineering/skills/goal-design/SKILL.md) | Draft or review a goal, acceptance criteria, or Definition of Done. | Works across domains. Criteria need observable evidence, and creating a tracked goal requires an explicit request. |
 | [`judge-it`](plugins/engineering/skills/judge-it/SKILL.md) | Triage a reported issue or decide whether a proposed change deserves work. | Verifies user impact and compares the smallest adequate fix against doing nothing or the full proposal. Read-only by default. |
+| [`north-star`](plugins/engineering/skills/north-star/SKILL.md) | Establish, apply, or revisit a project decision principle. | Grounds the principle in concrete trade-offs and uses conversation history on request. |
 | [`own-it`](plugins/engineering/skills/own-it/SKILL.md) | Own implementation, infrastructure work, or diagnosis through verified delivery. | Starts on explicit invocation (`$own-it`). The agreed endpoint and existing approvals determine how far it goes. |
 | [`force-delegate`](plugins/engineering/skills/force-delegate/SKILL.md) | Carry out work through configured subagents when requested by name. | The main agent owns scope, integration, and final verification. |
 | [`what-next`](plugins/engineering/skills/what-next/SKILL.md) | Check what remains in an existing task and identify the next worthwhile action. | Checks current evidence against the agreed outcome and carries out remaining work already authorized. |
