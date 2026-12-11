@@ -13,12 +13,12 @@ Before creating, editing, or reviewing agent-facing instructions, read
 [`writing-for-agents`](plugins/planning-and-writing/skills/writing-for-agents/SKILL.md) for the writing review.
 Keep the required skill-creator and pre-commit audit workflow below.
 
-Consult OpenAI's [Prompting GPT-6.2 in Codex](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra)
-when drafting or assessing substantive Codex instructions, prompt ideas, or
-existing prompts. Apply it in review-only tasks too, including reviews of
+When drafting or assessing substantive instructions, prompt ideas, or existing
+prompts, use OpenAI's guidance for the target model. If no model is specified,
+use the [latest prompting best practices](https://developers.openai.com/api/docs/guides/latest-model#prompting-best-practices).
+For Codex, also consult [Prompting Codex](https://learn.chatgpt.com/docs/prompting#prompting-codex).
+Apply this guidance in review-only tasks too, including reviews of
 `SKILL.md` and `AGENTS.md`.
-For GPT-6.2 prompts used through the API, consult the
-[GPT-6.2 prompting best practices](https://developers.openai.com/api/docs/guides/latest-model#prompting-best-practices).
 Apply the relevant guidance to check the goal, scope, evidence of completion, and
 whether each prescribed step serves a concrete need. Explain the basis for any
 model-specific recommendation.
