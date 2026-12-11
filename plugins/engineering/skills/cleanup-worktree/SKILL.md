@@ -8,8 +8,8 @@ description: Verify and clean up one Git worktree, including Herdr workspaces an
 If the user invokes the skill without specifying an action, use the user-input
 tool to offer **Check whether it can be removed** and **Remove it if safe**. Ask
 which worktree to use in the same interaction if the target is unclear. If the
-tool is unavailable, ask in chat. Wait for the answer before checking the
-worktree.
+tool is unavailable, ask in chat. If the target is unambiguous, start read-only
+checks while waiting. Require explicit removal authorization before any changes.
 
 Treat a question about removability as read-only. Treat an explicit request to
 remove a specific worktree as authorization for ordinary cleanup once the checks
