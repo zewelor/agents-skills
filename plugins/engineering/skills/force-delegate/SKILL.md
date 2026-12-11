@@ -1,6 +1,6 @@
 ---
 name: force-delegate
-description: Coordinate an explicitly requested task through existing subagents while the main agent supervises, integrates, and validates the result. Use when invoked as $force-delegate or explicitly requested by name.
+description: Coordinate an explicitly requested task through native subagents or named Herdr spaces while the main agent supervises, integrates, and validates the result. Use when invoked as $force-delegate or explicitly requested by name.
 ---
 
 # Force Delegate
@@ -13,11 +13,30 @@ reuse criteria already agreed. Keep this mode active through follow-ups for
 the same task until those criteria are met or the user changes the mode.
 Do not extend it to unrelated tasks in the session.
 
+## Choose where agents run
+
+Honor the user's choice of native subagents or named Herdr spaces. If both are
+available and the choice matters for this task, ask once before dispatching.
+Use Codex's structured question tool (`request_user_input` or
+`request_user_input_async`) when available, or ask in chat. Offer native
+subagents and named Herdr spaces in the user's language. Recommend named
+spaces first when the current session is inside Herdr (for example,
+`HERDR_PANE_ID` or `HC_TERMINAL_ID` is set), and native subagents first
+elsewhere. Wait for the answer and reuse the choice for follow-ups. For routine
+delegation where the choice does not matter, use native subagents if
+available. If only one mode is available and the user gave no preference, use
+that mode. Ask before switching away from a requested mode that is unavailable.
+
+For named spaces, follow the installed Herdr skills. Give each agent its brief
+in the named space. Verify the PR revision and base for read-only review, and
+use an isolated checkout on the intended base for implementation. If the user
+only requests a diff view in a named space, open that view without dispatching
+an agent.
+
 ## Delegate execution
 
-Delegation is required in this mode. Send substantive execution to at least one
-actual subagent, including the assignment's focused verification; do not merely
-propose delegation or treat it as optional.
+Send substantive execution to at least one actual delegate in the chosen mode,
+including the assignment's focused verification. Treat delegation as required.
 Use one delegate for tightly coupled or sequential work. Do not fall back to
 doing the assignment yourself because parallelism is unavailable or handoff is
 less convenient. The main agent owns framing, scope, decisions, communication,
