@@ -46,7 +46,7 @@ description: Find and compare open Linear issues and start selected work when au
   active ownership. Reuse suitable worktrees or workers. Respect serial order
   and cross-repo dependencies.
 - Read and apply [Force Delegate](../force-delegate/SKILL.md) with visible Herdr
-  Spaces as the execution venue. Keep the current conversation as the coordinator.
+  Spaces as the execution venue. Follow its batch choices and handoff rules.
   Give each independent issue its own Space and checkout, or honor the user's
   grouping by repository. Keep one writer per checkout. If Herdr is unavailable,
   state the blocker and ask before using another venue.
@@ -54,6 +54,8 @@ description: Find and compare open Linear issues and start selected work when au
   delivery limits in each worker's brief. Use `$own-it` for workers when requested.
   Verify that the worker received the brief in the intended Space and working
   directory. Report its handle so the user can follow the work.
-- Supervise and integrate from the coordinating conversation. Follow each issue
-  through to a verified result or a specific blocker and next action. Apply the
+- Stop supervising only the Spaces the user takes over. Follow each remaining
+  issue to a verified result or a specific blocker and next action. Apply the
   repository's rules for Linear reconciliation and delivery approvals.
+  Report the verified Linear status separately from the work outcome.
+  Say when the status could not be verified.

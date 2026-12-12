@@ -1,7 +1,7 @@
 interface:
   display_name: "Force Delegate"
-  short_description: "Delegate execution; supervise and validate results"
-  default_prompt: "Use $force-delegate to delegate this task to the configured agents while supervising, integrating, and validating their results."
+  short_description: "Delegate work to subagents or Herdr Spaces"
+  default_prompt: "Use $force-delegate to delegate this task to native subagents or Herdr Spaces."
 
 policy:
   allow_implicit_invocation: false

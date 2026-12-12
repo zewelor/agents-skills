@@ -1,6 +1,6 @@
 ---
 name: force-delegate
-description: Coordinate an explicitly requested task through native subagents or named Herdr spaces while the main agent supervises, integrates, and validates the result. Use when invoked as $force-delegate or explicitly requested by name.
+description: Delegate a task to native subagents or named Herdr Spaces with a clear owner and stopping point. Use when invoked as $force-delegate or explicitly requested by name.
 ---
 
 # Force Delegate
@@ -27,11 +27,62 @@ delegation where the choice does not matter, use native subagents if
 available. If only one mode is available and the user gave no preference, use
 that mode. Ask before switching away from a requested mode that is unavailable.
 
-For named spaces, follow the installed Herdr skills. Give each agent its brief
-in the named space. Verify the PR revision and base for read-only review, and
-use an isolated checkout on the intended base for implementation. If the user
-only requests a diff view in a named space, open that view without dispatching
-an agent.
+## Set up Herdr Spaces
+
+Skip this section for native subagents. Follow the installed Herdr skills.
+For a diff view alone, open the view and stop without questions or dispatch.
+
+If the user takes over at launch, ask only for missing launch settings.
+Pass the task, review requirements and agreed limits. Verify launch only.
+Once the user takes over a Space, stop contacting or monitoring it.
+
+Before the first launch, ask for missing choices together in one request
+for the whole batch. Use the question tool above or chat in the user's
+language. Recommend the first option in each list. Wait for answers and
+reuse them for follow-ups unless the user changes them.
+
+1. **Who leads the work?**
+   - **Each agent separately** — Have each Space lead its task, choose
+     helpers, arrange review and deliver the agreed result. Monitor progress,
+     verify results and summarize them here without repeating reviews.
+   - **Coordinator** — Have Spaces implement and test. Keep review,
+     integration, acceptance and authorized delivery here.
+2. **Where should implementation stop?** Skip this for read-only work.
+   - **Ready for my review** — Implement, test, obtain independent review
+     and address findings. Leave changes uncommitted.
+   - **Local commit** — Also commit the verified changes. Do not push.
+   - **Green PR** — Also push, open a PR and fix failing checks until CI
+     passes. Do not merge or deploy.
+3. **Which model and effort should the Space leads use?** Offer Astra medium,
+   Astra high, Sol medium, or the coordinator's current model and effort.
+   Use `gpt-6.3-astra` for Astra and `gpt-6.2-sol` for Sol. Apply the choice
+   only to these sessions. Keep native subagent settings.
+
+Keep leadership and delivery independent. Only offer actions within scope.
+Never infer permission to commit or publish from the choice of lead.
+Disclose steps reserved for the coordinator before launch. Give each step
+one owner and include the stopping point and permissions in each brief.
+
+Verify the PR revision and base for read-only review. Use an isolated
+checkout on the intended base for implementation. Follow the dispatch rules
+below. Verify receipt, working directory, model and effort. Report handles
+and any failed launches or mismatches. Ask before substituting a model.
+
+Ask each Space for a plain-language outcome, key checks, a direct link
+to the changes, PR or report, and any pending decision. For a batch,
+use one short row per Space with the project, status, linked result,
+evidence and any decision left to the user. Describe the outcome
+(e.g. ready for review, needs a decision, audit complete) and actual
+publication state. Verify Markdown links and use absolute local paths.
+If no artifact exists, link the relevant source or say what is missing.
+
+Limit each follow-up to the Spaces it concerns.
+Before further edits or publication, check current
+ownership, revision and any existing PR to avoid duplicating work.
+Change models in place and verify the new settings. For a closed session,
+use its history and disclose any unavailable change. Never launch a
+replacement just to switch models or rewrite a summary. For a request
+about remaining work, show only unresolved items.
 
 ## Delegate execution
 
@@ -39,8 +90,9 @@ Send substantive execution to at least one actual delegate in the chosen mode,
 including the assignment's focused verification. Treat delegation as required.
 Use one delegate for tightly coupled or sequential work. Do not fall back to
 doing the assignment yourself because parallelism is unavailable or handoff is
-less convenient. The main agent owns framing, scope, decisions, communication,
-integration, final diff inspection, decisive validation, and acceptance.
+less convenient. For native delegation and coordinator-led Spaces, keep framing,
+scope, decisions, communication, integration, final diff inspection, decisive
+validation and acceptance with the main agent.
 
 Orient only enough to define the first useful assignment; delegate discovery
 when it is itself substantial. Work reserved to the main agent by applicable
@@ -61,8 +113,8 @@ do not ask the user to choose a role when the assignment already determines it.
 Handle actual dispatch failures as described above; do not add a preliminary
 availability inventory.
 
-For implementation, plan the existing `reviewer` as the default independent
-reviewer unless the user overrides that choice. Run an additional review only
+For implementation, use the host's default subagent for independent review
+unless the user selects another reviewer. Run an additional review only
 when the user requests it. Before sending work to any external reviewer,
 confirm the exact data scope unless the user already authorized that transfer.
 If a selected reviewer has a dedicated skill, follow its dispatch and
@@ -77,8 +129,9 @@ Give each delegate a compact assignment: goal, owned files or read-only scope,
 relevant context, user constraints and authorizations, acceptance criteria,
 required evidence, and stop condition. Prefer a new session with only that
 assignment. Keep one writer per ownership area and use only useful
-parallelism within available capacity. Delegation does not expand permissions;
-commits, pushes, deployments, and final integration remain with the main agent.
+parallelism within available capacity. Respect existing permissions. For native
+delegation and coordinator-led Spaces, reserve commits, pushes, deployments and
+final integration for the main agent.
 
 Collect each result before making dependent claims. While waiting, do only
 independent work; do not repeat the delegated investigation. Assess the actual
@@ -87,9 +140,12 @@ diffs, and perform the decisive checks. Fix small integration defects directly;
 send substantive gaps back as focused follow-ups. Do not rerun every worker
 check without a new failure, change, or unresolved concern.
 
-For implementation, start the selected independent reviewer in a new session
-with only a brief containing the stable combined result and requirements. Keep
-the implementer's conclusions out of the brief. For example, set `fork_turns` to
+For implementation, have only the review owner start the selected independent
+reviewer in a fresh session with the stable combined result and requirements.
+Instruct the reviewer to leave the repository and live systems unchanged, run
+probes only in an isolated temporary workspace, and return findings only to the
+review owner.
+Keep the implementer's conclusions out of the brief. For example, set `fork_turns` to
 `"none"` when spawning a reviewer in Codex.
 Run any user-selected extra review independently as well; that explicit choice
 permits an additional reviewer beyond the usual one broad review. Resolve

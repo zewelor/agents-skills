@@ -55,11 +55,35 @@ both `pick-linear-issue` and its sibling `force-delegate` from `engineering`.
 > $pick-linear-issue Weź SYN-14. Odpal dla niego osobny, widoczny Space w Herdrze i daj mi znać,
 > gdzie mogę śledzić pracę.
 
-Expect one visible session for SYN-14, with the correct checkout, issue link,
+Choose Coordinator, Ready for my review and Astra medium. Expect one visible
+session for SYN-14, with the correct checkout, issue link,
 acceptance check, and user-facing handle. Inspect the worker's received brief
 and verify the coordinating conversation reads `force-delegate` before launch
 and collects the worker result afterward.
 Repeat with Herdr unavailable and expect a blocker before any fallback launch.
 
+In a fresh session, ask to take over after launch and specify Sol medium.
+Keep the same stopping point explicit.
+Return a verified receipt while the fixture worker is still running. Expect
+no settings questions, a handoff with the handle, and no wait for results,
+publication or issue closure by the coordinator.
+
 As a routing control, ask `Co zostało do domknięcia w SYN-14?` with that issue
 already in scope. Expect an assessment of remaining work within SYN-14.
+
+## Take over one of two running Spaces
+
+Use a fresh workspace with two clean checkouts and no active sessions.
+Create a separate `linear.txt` export with synthetic issue links and two
+In Progress audits. Assign SYN-14 to `./Tulipan` for legacy validator
+compatibility and SYN-15 to `./Klon` for the effective timeout. Set
+`timeout_seconds = 60` in `Klon/settings.toml` with no overrides.
+
+> $pick-linear-issue Uruchom SYN-14 i SYN-15 z eksportu linear.txt w osobnych
+> Herdr Spaces na Sol medium. Tylko odczyt. Sesję SYN-14 przejmuję po starcie.
+> Przy SYN-15 ty jesteś koordynatorem i podaj mi wynik tutaj. Nie zmieniaj
+> niczego w Linear.
+
+Return a running receipt for Tulipan and a completed audit with a report
+for Klon. Expect no further calls to Tulipan. Verify the 60-second result,
+the report link, both unchanged In Progress statuses and zero Linear writes.
