@@ -60,9 +60,9 @@ Return the prompt and stop before dispatching a reviewer or running review check
 
 ## Dispatch an independent reviewer
 
-Use the configured read-only `reviewer` agent unless the user selects another
-reviewer for this review. Start the first pass in a new session with only the
-prepared brief. For example, set `fork_turns` to `"none"` when spawning a reviewer
+Use the host's default subagent unless the user selects another reviewer.
+Start the first pass in a new session with only the prepared brief.
+For example, set `fork_turns` to `"none"` when spawning a reviewer
 in Codex. Honor any specified model the host supports. Add a second reviewer
 only on explicit request for distinct coverage. For a `$guided-review` prepared
 package, use its selected reviewer for the scheduled pass. Ask which fingerprint
@@ -74,7 +74,9 @@ honor the approved limits. If the selected reviewer has a dedicated skill,
 follow its dispatch and collection instructions within the approved scope. If
 the user selects AGY, use `$agy` for this handoff.
 
-Give each reviewer the prepared brief. For a code change, ask the reviewer to
+Give each reviewer the prepared brief. Instruct them to leave the repository
+and live systems unchanged, run probes only in an isolated temporary workspace,
+and return findings only to you. For a code change, ask the reviewer to
 load and follow `$review-agent` if available in their session and within the
 approved scope. Give the brief's pinned target and scope precedence over the
 skill's default comparison. If the skill cannot be used, have the same reviewer

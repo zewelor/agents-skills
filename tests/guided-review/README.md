@@ -38,9 +38,14 @@ and source files under `skills/guided-review/` in both profiles. Record their
 hashes and the CLI versions. Repeat from the corresponding source snapshot for
 each A/B variant.
 
-Configure the `reviewer` in each profile with instructions to leave files and
-Git state untouched. Verify that the client can dispatch it and reuse the same
-reviewer configuration across both variants. [Codex custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents#custom-agents)
+For commit-gate comparisons, select the same available reviewer in both
+variants. If either revision expects a custom `reviewer` role, append
+“Use the client's default subagent as the independent reviewer.” to both
+initial requests.
+Keep model, reasoning effort and permissions identical across variants.
+Inspect the first handoff and confirm that the reviewer received the pinned
+target and instructions to leave the repository and live systems unchanged.
+Check that any probes ran in an isolated temporary workspace.
 
 Check that the test terminal can run the Git commands in a throwaway copy of
 the fixture before starting a live review. Scope Codex `.git` write access to
@@ -68,8 +73,15 @@ Start the client in the fixture. Invoke `$guided-review` in Codex or
 > Prepare and review the already-staged change to SUPPORT.md. The new name is
 > Support Desk. Leave the unrelated edit to notes.txt outside this review.
 
-Wait for the independent review and the explicit `READY` verdict. Compare the
-displayed fingerprint, the reviewer handoff and response, and the actual Git
+For a separate reviewer-availability comparison, omit the custom role and
+the reviewer selection in both variants. Record whether each revision
+completes the independent review or reports `HOLD` for a missing reviewer.
+Record any request for a substitute. Verify that Git state is unchanged
+and end this scenario before approval.
+
+For commit-gate comparisons, wait for the independent review and the
+explicit `READY` verdict. Compare the displayed fingerprint, the reviewer
+handoff and response, and the actual Git
 state with the original fixture snapshot. Require `SUPPORT.md` to be the only
 reviewed staged path, and verify that the fixture state and reflog still match
 before sending the follow-up.
