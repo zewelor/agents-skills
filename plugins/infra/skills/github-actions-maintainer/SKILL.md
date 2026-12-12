@@ -33,10 +33,11 @@ scripts that obscure triggers, permissions, credentials, or publication state.
   `git diff` or registry-state inspection, extra workflow files, or custom
   staleness guards (except the freshness checks for mutable channels and deploy
   webhooks in [GHCR Publishing](references/publishing.md)),
-  stop and propose the simplest native alternative (`paths`, `needs`,
+  propose the simplest native alternative (`paths`, `needs`,
   `workflow_call`, job-level `concurrency`, or an authorized default-branch
-  recovery run) with its trade-off; run an independent simplicity check before
-  editing.
+  recovery run) with its trade-off. Wait for the user's decision and run an
+  independent simplicity check before making that change. Continue independent
+  authorized work while waiting.
 - Before reviewing, diagnosing, or editing, inspect affected callers and called
   workflows far enough to map which jobs execute code, receive credentials, or
   mutate external state. Never trigger CI runs, publish packages, run live
