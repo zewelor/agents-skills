@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web Research"
+  short_description: "Compare real implementations using public evidence"
+  default_prompt: "Use $web-research to compare public implementations and recommend an approach for my project."

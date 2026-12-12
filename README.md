@@ -57,9 +57,13 @@ and standalone skills.
 
 ### Engineering (`engineering`)
 
+The plugin includes [GitHub Grep and DeepWiki MCP servers](plugins/engineering/mcp.json).
+They are available across the plugin. Use only public information in queries.
+
 | Skill | Use it for | Scope and assumptions |
 | --- | --- | --- |
 | [`goal-design`](plugins/engineering/skills/goal-design/SKILL.md) | Draft or review a goal, acceptance criteria, or Definition of Done. | Works across domains. Criteria need observable evidence, and creating a tracked goal requires an explicit request. |
+| [`web-research`](plugins/engineering/skills/web-research/SKILL.md) | Find existing solutions and compare public implementations. | Uses the optional `researcher` role or a default subagent. Keeps the project decision with the main agent. |
 | [`judge-it`](plugins/engineering/skills/judge-it/SKILL.md) | Triage a reported issue or decide whether a proposed change deserves work. | Verifies user impact and compares the smallest adequate fix against doing nothing or the full proposal. Read-only by default. |
 | [`north-star`](plugins/engineering/skills/north-star/SKILL.md) | Establish, apply, or revisit a project decision principle. | Grounds the principle in concrete trade-offs and uses conversation history on request. |
 | [`own-it`](plugins/engineering/skills/own-it/SKILL.md) | Own implementation, infrastructure work, or diagnosis through verified delivery. | Starts on explicit invocation (`$own-it`). The agreed endpoint and existing approvals determine how far it goes. |
@@ -130,6 +134,8 @@ and standalone skills.
 | `work-cleanup` | Verify completed work and clean up its branches or worktree. | Requires evidence that the exact change landed and any required delivery checks passed. Merges only when requested. |
 
 ## Credits
+
+`web-research` draws on [Matt Pocock's research skill](https://github.com/mattpocock/skills/blob/58af1d77d729302e277e034758973e42561a63f8/skills/engineering/research/SKILL.md) for fresh-context delegation and primary-source checks.
 
 `retro` is an MIT-licensed adaptation of [Matt Pocock's session retrospective](https://github.com/mattpocock/skills/blob/58af1d77d729302e277e034758973e42561a63f8/skills/engineering/retro/SKILL.md).
 
