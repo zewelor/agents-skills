@@ -1,15 +1,18 @@
 ---
 name: cleanup-worktree
-description: Verify and clean up one Git worktree, including Herdr workspaces and worktree-specific dev services. Use when the user explicitly invokes $cleanup-worktree.
+description: Verify and clean up one Git worktree, including Herdr workspaces and worktree-specific dev services. Use when explicitly invoked as $cleanup-worktree or directed by $force-delegate for a temporary task worktree.
 ---
 
 # Clean Up Worktree
 
-If the user invokes the skill without specifying an action, use the user-input
+For a direct invocation without an action, use the user-input
 tool to offer **Check whether it can be removed** and **Remove it if safe**. Ask
 which worktree to use in the same interaction if the target is unclear. If the
 tool is unavailable, ask in chat. If the target is unambiguous, start read-only
-checks while waiting. Require explicit removal authorization before any changes.
+checks while waiting. Require explicit removal authorization before changes. For `$force-delegate`,
+initiate only the verified temporary Herdr 2 worktree’s deletion dialog
+after checks pass. Respect any user restrictions and require separate
+authorization for service teardown.
 
 Treat a question about removability as read-only. Treat an explicit request to
 remove a specific worktree as authorization for ordinary cleanup once the checks
@@ -21,8 +24,10 @@ below pass. Report the first unresolved blocker and preserve the checkout.
    absolute path, branch or detached state, and HEAD. Rule out the primary,
    locked, or prunable worktree, a target containing another checkout, and
    ambiguous targets.
-   Identify any managing tool. For Herdr, use its live CLI to match the
-   workspace ID to the same checkout path and inspect its panes and agents.
+   Identify the manager and backend. For Herdr, match the live host, workspace
+   ID and exact checkout path and inspect its panes and agents. For Herdr 2,
+   verify `linked: true` in `sheprd worktree list --json`. Preserve standalone
+   clones even when they have their own Space.
 2. Verify integration into the project's actual destination branch. For a
    remote branch, resolve its current tip from the correct upstream. For
    cleanup, fetch the branch if needed to inspect that tip. For a read-only
@@ -60,13 +65,17 @@ below pass. Report the first unresolved blocker and preserve the checkout.
 - Use the repository's scoped teardown before removing the checkout. Confirm
   services are stopped and preserve volumes and other persistent data. Stop
   if teardown fails.
-- Run removal from outside the target checkout and its workspace. Repeat
-  the target and safety checks immediately before removal. For a
-  Herdr-managed checkout, use `herdr worktree remove --workspace <id>` from a
-  different workspace. For an unmanaged Git checkout, use
-  `git worktree remove -- <absolute-path>`.
-  For another manager, use its supported removal path. Preserve the branch,
-  and stop on rejection without forcing removal or switching to raw deletion.
+- Coordinate from outside the checkout and repeat the safety checks immediately
+  before removal. Preserve the branch. Stop on refusal without forcing removal
+  or bypassing the manager.
+  - For Herdr 2, keep the Space open. Run `sheprd worktree delete` from a
+    terminal in the verified target Space. Wait for the user to confirm the
+    exact worktree in Sheprd with branches preserved. If ownership or checkout
+    state changes while waiting, ask the user to cancel and repeat the checks
+    before reopening. Report removal as pending until verified.
+  - For Herdr 1, run `herdr worktree remove --workspace <id>` from a different
+    workspace. For plain Git, run `git worktree remove -- <absolute-path>` from
+    outside the checkout. Use the supported removal path for other managers.
 - Verify that the path and Git worktree entry are gone and that the manager's
   workspace has closed when applicable. Report the integration evidence, the
   cleanup that ran, and any remaining state or partial failure.

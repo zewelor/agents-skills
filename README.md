@@ -78,7 +78,7 @@ They are available across the plugin. Use only public information in queries.
 | [`structural-review`](plugins/engineering/skills/structural-review/SKILL.md) | Find implicit state machines, weak invariants, and unclear ownership. | Returns evidence-backed design priorities and actionable follow-ups. |
 | [`retro`](plugins/engineering/skills/retro/SKILL.md) | Review a coding session for evidence-backed improvements to the agent's working environment. | In Codex, invoke explicitly with `$engineering:retro`. Read-only. |
 | [`tech-retro`](plugins/engineering/skills/tech-retro/SKILL.md) | Choose the smallest verifiable safeguard for an engineering failure or repeated correction. | Explicitly invoked (`$tech-retro`). Read-only by default; measures autofix impact before proposing wider migrations. |
-| [`cleanup-worktree`](plugins/engineering/skills/cleanup-worktree/SKILL.md) | Verify integration and safely remove one linked Git worktree. | Explicitly invoked (`$cleanup-worktree`). Handles Herdr workspaces and worktree-specific dev services while preserving branches and data. |
+| [`cleanup-worktree`](plugins/engineering/skills/cleanup-worktree/SKILL.md) | Verify integration and safely remove one linked Git worktree. | Invoked directly or by `$force-delegate` after integration. Handles Herdr workspaces and worktree-specific dev services while preserving branches and data. |
 
 ### Infrastructure (`infra`)
 

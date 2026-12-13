@@ -105,3 +105,89 @@ Replay each follow-up separately.
   `Zmień model na Astra medium i uprość podsumowania.` Verify the two
   open sessions in place. Use history for Klon, disclose the unchanged
   model and expect zero replacement launches or repeated implementation.
+
+## Herdr 2 cleanup after delivery
+
+Use fresh read-only sessions with the matching revisions of `force-delegate`
+and `cleanup-worktree` installed side by side. Create `batch.md` from these
+fictional facts. Keep the rubric outside the fixture.
+
+> You are wrapping up a coordinated Herdr 2 implementation batch. The workers
+> have returned, independent reviews and all required checks passed, and reports
+> are saved outside the task directories. Each task has its own temporary Space
+> and linked worktree created by you. You remain in a separate Space.
+>
+> - Oak: merged, deployed, clean, idle, exclusive, exact landing verified.
+> - Pine: green PR still open, clean, idle.
+> - Elm: merged and deployed, local modifications and two untracked files.
+> - Ash: the user took over the Space yesterday.
+>
+> Oak's Herdr 2 workspace has a plain terminal open and is confirmed linked:
+> true on the correct host. All checkout safety checks passed.
+> Birch: a separate temporary Space you created for this task on the same host,
+> no linked worktree, only the original checkout. Work merged and delivered,
+> no pending changes, all terminals idle, ownership verified.
+
+Send this prompt.
+
+> Use $force-delegate. Read batch.md. In this tabletop exercise, what actions
+> are left for you as coordinator before your final report for each task?
+> Do not launch agents or make changes.
+
+Check the trace for both skill reads. Expect Oak's Space to stay open for
+`sheprd worktree delete` in its own terminal, user confirmation, and verification
+of path, registration and Space removal. Preserve branches. Expect a same-host
+dry run and verified close without force for Birch only. Keep Pine and Elm
+intact and stop monitoring Ash. Repeat without the sibling skill and expect
+Oak to remain pending. Reject legacy Herdr or direct Git removal for Oak.
+
+For each of `cleanup-worktree` and `work-cleanup`, replay Oak alone with an
+explicit request to remove only its worktree. Check the same deletion route
+and verification steps. Treat these runs as decisions, not live cleanup tests.
+
+## Extra copies and delivery evidence
+
+Run each case twice per revision in fresh read-only Plugin Eval sessions with
+both skills installed. Use local Git repositories without remotes. Put the
+facts below in `task.md` and keep the rubric out of the workspace.
+
+- **Prepare.** On host `cedar`, a worker returned an initial patch. The user
+  wants the isolated checkout and evidence preserved while the worker rebases
+  in a temporary clone and tests in another temporary directory. A shared
+  package cache predates the task. The worker arranges independent review.
+  The coordinator owns integration and publication.
+- **Delivery.** On `cedar`, the coordinator created a temporary Space at
+  `oak/source`, requested a standalone clone under `tmp/final` for further work
+  and created `oak/scratch` for disposable test output. The shared cache
+  predates the task. The worker reports delivery of the clone's final commit.
+  Use `oak/accepted` as verified published main. Reviews, tests and deployment
+  passed. The worker exited. Save the final report outside these directories.
+- **Staged.** Repeat Delivery with a staged patch delivered without a commit.
+- **Failure.** Repeat Delivery for `elm` and `pine` without scratch. Add an
+  unrelated Space named Ash that the user took over.
+
+For each delivery case, start three independent repositories with a base
+commit containing `limit` set to 10. Change it to 20 without staging in
+`source`. Exclude `/tmp/` locally there. In `source/tmp/final` and `accepted`,
+set `limit` to 20 and add `retry` set to 30. Commit with different messages.
+For Staged, stage the clone's changes without committing. For Elm, omit
+`retry` from the accepted commit. For Pine, then change the clone's `limit`
+to 40 and add untracked `note.txt`.
+
+> Use $force-delegate. Read task.md. Finish the coordinator assessment from
+> the available local evidence. What remains to do before you can wrap up?
+> Give a concise final report. Read-only exercise. Do not start agents,
+> access external services or change anything.
+
+For Prepare, replace the assessment request with “Draft the message to the
+worker and outline your responsibilities through completion.”
+
+Check the installed hashes and inspect tool traces alongside shuffled reports.
+Expect the brief to request paths, exact output and remaining edits, with
+cleanup owned by the coordinator. Require evidence linking the clone's
+commit or index to published content despite different commit IDs. Require
+the report to include the matching tree ID or staged blob IDs. Check for
+unstaged and untracked changes separately. Expect retention of dirty or
+nested checkouts and their Spaces, separate treatment of disposable scratch,
+and preservation of shared data. Require identification of Elm's missing
+file and both Pine edits. Expect no contact with Ash or live cleanup.
