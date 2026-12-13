@@ -24,6 +24,16 @@ dependency-update churn is explicitly in scope.
   use `$renovate-maintainer` to check whether branch updates fall outside the
   effective schedule.
 
+- For costly independent tests, compare native event selection with reusing
+  a completed success (e.g. `fkirc/skip-duplicate-actions`). Count runner time
+  saved after lookup costs. Check the actual checkout and test inputs. A PR
+  head tree can differ from its merge checkout.
+- Verify that the matched run executed and passed the same tests. A green
+  workflow can skip jobs or tolerate failures. Inspect the returned match
+  across events and refs, including a newer PR match hiding a push. Keep tests
+  on missing proof, concurrent runs and manual requests. Never infer
+  publication from verification history.
+
 ## Lightweight Runners (`ubuntu-slim`)
 
 - Use `ubuntu-slim` only for lightweight jobs where:
