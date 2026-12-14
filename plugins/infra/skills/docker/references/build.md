@@ -95,13 +95,17 @@ through secret or SSH mounts. Exclude unrelated host artifacts, caches and logs
 to limit context transfers and avoid invalidating layers that copy directories.
 Check exclusions against the build inputs before applying broad patterns.
 
+Before previewing the context, check the effective Docker endpoint and builder,
+including environment overrides. Unless both are trusted with the context,
+inspect files and ignore rules locally, report Docker filtering as unverified,
+and do not send the context.
+
 Use the project's context preview when available. Otherwise, list the files and
 symlinks visible to `COPY .` with the skill's
 [preview script](../scripts/check-dockerignore.sh) (Bash and Python 3). It uses the
 root `.dockerignore` or a regular `Dockerfile.dockerignore` for the default
 `Dockerfile`. It rejects a symlink at `Dockerfile.dockerignore`.
-Use a builder trusted with the context: it receives and can cache any files
-the ignore rules miss. The script prints one path per line using JSON escaping for special characters.
+The script prints one path per line using JSON escaping for special characters.
 Pass the absolute path to the build context directory:
 
 ```sh

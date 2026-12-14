@@ -14,6 +14,11 @@ ignore rules for that context. Use Docker's actual filtering, including negated
 patterns. Add inspection to the existing task runner; use a justfile when no
 runner exists and a shared command is useful.
 
+Before previewing the context, check the effective Docker endpoint and builder,
+including environment overrides. Unless both are trusted with the context,
+inspect files and ignore rules locally, report Docker filtering as unverified,
+and do not send the context.
+
 The example below covers a local `.` context with the root `.dockerignore` and
 no Dockerfile-specific ignore file. For other builds, adapt inspection to their
 context and effective ignore rules: Dockerfile-specific ignore files take
