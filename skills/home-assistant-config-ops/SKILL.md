@@ -50,10 +50,12 @@ syntax and API claims. Do not infer external API health from `check_config`.
 
 ## Validate repository changes
 
-Run repository-specific checks first. For Pyscript syntax, run:
+Run repository-specific checks first. For Pyscript syntax, set `skill_dir`
+to the absolute directory containing this `SKILL.md`. Run the bundled
+validator from the Home Assistant configuration repository root:
 
 ```bash
-python3 .agents/skills/home-assistant-config-ops/scripts/validate_pyscript_syntax.py --repo-root .
+python3 "$skill_dir/scripts/validate_pyscript_syntax.py" --repo-root .
 ```
 
 The validator parses Python without importing or executing it. Home Assistant's
