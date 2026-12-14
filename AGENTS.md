@@ -45,59 +45,58 @@ search downloads missing collections into `.skill-sources/` as shallow Git
 checkouts containing only the matching `SKILL.md` files. Run
 `scripts/skill-sources sync` when you need current upstream revisions.
 
-From the repository root, run the `scripts/skill-sources read` command in the
-first field of the selected result. Pipe it to `rg -n` to locate the relevant sections, then
-use `sed -n` to read those line ranges. If a design decision depends on a detail
-missing from `SKILL.md`, open the specific script, reference, or template in
-the upstream repository at the commit linked by the search result.
-Extend an existing local skill if it already covers the workflow. Adapt only the patterns that fit this repository's tools and
-rules. Cite the GitHub URL printed by the search for each pattern you borrow.
+From the repository root, read the relevant sections with the
+`scripts/skill-sources read` command in the selected result. For missing
+details, inspect the specific upstream file at the linked commit. Extend a
+local skill if it already covers the workflow. Borrow only patterns that fit
+this repository's tools and rules.
+Cite the GitHub URL printed by the search for each pattern you borrow.
 
 ## Critical Workflow: Pre-Commit Skill Audit
 
-Whenever you add a new skill or update an existing one, you **MUST** perform a full audit of the skill before committing or completing the task. 
+Complete this audit for every new or changed skill before handoff, commit or
+publication. Set `skill_dir` to the exact directory of the skill under review
+in each shell that runs the commands below.
 
-Follow these audit steps:
+### UI metadata (`agents/openai.yaml`)
 
-### 1. Run Technical Validation
-Run the repository lint from the source checkout after editing a skill and
-before handing it off, committing, or publishing it. Run `mise install` to
-install Just and Lychee from `mise.toml`. Use Python with PyYAML and resolve any
-failures before delivery.
-```bash
-just lint
-```
-If the shell has not activated mise, run `mise exec -- just lint`.
-
-The repository lint does not scan `.agents/skills/`. For a checkout-local
-skill, run the existing skill validator on its exact directory and check
-`agents/openai.yaml` against the requirements below. Record the path, command
-and result in the audit.
-
-### 2. Generate/Validate UI Metadata (`agents/openai.yaml`)
-Ensure each skill contains the required UI metadata file:
-- Set `skill_dir` to the source directory and substitute the skill name in
-  the prompt. Run `generate_openai_yaml.py` to create or update `agents/openai.yaml`:
+- For new skills, pass a complete `default_prompt` to `init_skill.py` via `--interface`.
+- In existing files, edit only requested fields in place. Check the diff for
+  unintended changes to UI text, dependencies and `policy.allow_implicit_invocation`.
+- Run the generator only for a missing file. It replaces the entire file.
+  Fill in the skill name and task.
   ```bash
-  python3 .agents/skills/skill-creator/scripts/generate_openai_yaml.py "$skill_dir" \
+  python3 .agents/skills/skill-creator/scripts/generate_openai_yaml.py "${skill_dir:?}" \
     --interface default_prompt="Use \$<skill-name> to ..."
   ```
-- Verify the following constraints:
-  - `display_name` is correctly formatted.
+- Verify these fields before running lint.
+  - `display_name` is a readable UI label with correct product capitalization.
   - `short_description` is between **25 and 64 characters**.
-  - `default_prompt` is defined and explicitly contains the skill name prefixed with `$` (e.g., `\$skill-name`).
+  - `default_prompt` mentions `$skill-name` or, for a plugin skill, `$plugin:skill-name`.
 
-### 3. Verify Description and Triggering
-- Ensure all "When to Use" or "When to Apply" information is placed **ONLY** in the frontmatter `description` field of `SKILL.md`.
-- **NEVER** include a `## When to Apply` or similar section in the body of `SKILL.md`. The body is not parsed for triggering and only consumes unnecessary context.
+### Skill instructions and resources
 
-### 4. Check for Broken Links and Extraneous Files
-- Check that all reference files, templates, or assets linked in `SKILL.md` exist and that the paths are correct.
-- Ensure no extraneous files (such as `README.md`, `AGENTS.md` inside individual skill folders, or installation/changelog files) are present. They clutter the workspace and violate the spec.
+- Put all activation criteria in the frontmatter `description` of `SKILL.md`.
+  Omit "When to Use" and similar sections from the body.
+- Write instructions in the imperative or infinitive. Keep references under
+  100 lines where possible. Add a table of contents at the top of longer ones.
+- Verify that links to references, templates and assets resolve.
+- For relative links outside the skill directory, also check an isolated copy
+  of the skill. Report which resources require the full plugin or another skill.
+- Keep extraneous files such as `README.md`, `AGENTS.md`, installation notes
+  and changelogs out of skill directories.
 
-### 5. Writing Style and Structure
-- Ensure all instructions are written in the **imperative/infinitive** form (e.g., *Freeze*, *Use*, *Avoid*, *Extract*).
-- Keep reference files under 100 lines where possible. If a reference file exceeds 100 lines, include a table of contents at the top.
+### Run Technical Validation
+
+Run `just lint` from the source checkout with Python and PyYAML. If needed,
+install the versions in `mise.toml` with `mise install just lychee`. Use
+`mise exec -- just lint` if mise is inactive. Resolve failures before delivery.
+
+Lint skips `.agents/skills/`. For a checkout-local skill, run
+`python3 .agents/skills/skill-creator/scripts/quick_validate.py "${skill_dir:?}"`
+on its exact directory and check the UI metadata above. Record the path,
+command and result. Report discrepancies in third-party tools without
+overwriting installed copies.
 
 ## Compare skill behavior during review
 
@@ -110,45 +109,12 @@ change a specific agent decision and the result could affect the review verdict.
 Use the previous revision as A, or disable the skill to measure its value over
 the unaided agent. Use the exact candidate as B.
 
-When using the project-local Plugin Eval bundle, run
-`node .agents/vendor/plugin-eval/scripts/plugin-eval.js` from the repository
-root in place of `plugin-eval` in the skill's commands.
-
-1. Before running either variant, write down the decision the comparison
-   should inform and the observable pass criteria. Start with a real failure
-   or representative task. For a single decision, run one case per variant
-   first. Replay the shortest path that shows the relevant decision, ordering,
-   handoff, or state change. Add control or failure cases when their results
-   could affect the verdict. Keep expected answers out of the prompts.
-   When testing activation, use natural requests without forcing the skill
-   to load.
-2. Run each variant and scenario in a fresh session with its own clean copy
-   of the same fixture. Match prompts, model, reasoning effort, tools and
-   permissions. Record the skill revisions or content hashes and verify which
-   skill was available or loaded.
-   If a pass criterion depends on a reviewer handoff, configure both variants
-   before the first run to retain the main session and any reviewer sessions.
-   Because the project-local Plugin Eval runner passes `--ephemeral` to
-   `codex exec`, set `PLUGIN_EVAL_CODEX_EXECUTABLE` to a benchmark-local
-   launcher that passes non-`exec` calls (such as `--version`) through
-   untouched and drops `--ephemeral` from `codex exec` without altering stdout
-   or exit status. Retain `$CODEX_HOME` session records by copying them
-   outside the temporary workspace before cleanup or by setting
-   `workspace.preserve: "always"` so `codexHomePath` is kept.
-3. Check artifacts, state and tool traces against the criteria. For a workflow
-   handoff, inspect what the recipient actually received. For staged review,
-   compare the base, index tree, and staged paths reported by the reviewer
-   with the expected staged state (the pre-staged fixture index, or the
-   scenario workspace's staged state when the run stages changes). For
-   qualitative outputs, hide variant labels, shuffle their order and judge
-   both against the same rubric. Record critical failures separately from
-   aggregate scores.
-4. Report per-case results with evidence, run counts, relevant costs and
-   limits. Repeat close or inconsistent comparisons before claiming a reliable
-   advantage. Keep a reproducible regression case for future reviews, such as
-   the [work-cleanup Git checks](tests/work-cleanup/check.py).
-
-For commit-gate comparisons, read the [guided-review replay](tests/guided-review/README.md).
+Before either run, follow the [comparison procedure](tests/skill-comparison.md).
+If Plugin Eval is missing, tell the user which comparison is blocked. In your
+reply, link the upstream bundle, propose the missing [project-local setup
+steps](tests/skill-comparison.md#project-local-setup) and show how to verify
+the installation. Install only with authorization. Finish independent checks
+and report the missing comparison as unverified.
 
 ## Critical Workflow: Source-First Skill Updates
 
@@ -160,15 +126,16 @@ durable skill change by editing an installed copy under a consumer repository's
    for lockfiles and Git commands.
 2. Run the complete pre-commit audit above, inspect the diff, then commit and
    push the source revision after receiving the required approvals.
-3. In each consumer, verify that the installed skill has no independent local
-   edits, then update only the project-scoped skill:
+3. Update only consumer repositories explicitly in scope. In each consumer,
+   verify that the installed skill has no independent local edits, then update
+   only the project-scoped skill.
 
    ```bash
    npx skills update <skill-name> -p -y
    ```
 
 4. Review the installed directory and `skills-lock.json` diff. Verify the
-   source, `skillPath`, and updated hash; compare consumer copies when more than
+   source, `skillPath`, and updated hash. Compare consumer copies when more than
    one repository must stay aligned.
 5. Commit consumer updates separately only when explicitly approved. Stop and
    report instead of overwriting a consumer-local skill divergence.
@@ -180,7 +147,6 @@ the skill by its unique frontmatter name in the matching source checkout
 and verify the new `skillPath` after updating. Do not infer the source from the
 current working directory or the installed `.agents/skills/` copy.
 
-Update only consumer repositories explicitly placed in scope for the task. Do
-not maintain a hard-coded consumer list in this source repository. Keep source
+Do not maintain a hard-coded consumer list in this source repository. Keep source
 provenance in installation metadata rather than adding repository-specific
 paths or URLs to a reusable skill's `SKILL.md` frontmatter or instructions.
