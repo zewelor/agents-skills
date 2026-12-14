@@ -1,27 +1,13 @@
-# Instructions
-
-You are an agent assisting with managing, creating, and optimizing skills in the `agents-skills` repository.
-
-## Repository Purpose
+# Working on agent skills
 
 Keep each skill in one self-contained source directory. Use
 `plugins/<plugin>/skills/<skill-name>/` for marketplace skills and
 `skills/<skill-name>/` for standalone skills. Follow the spec in
 `.agents/skills/skill-creator`.
 
-Before creating, editing, or reviewing agent-facing instructions, read
-[`writing-for-agents`](plugins/planning-and-writing/skills/writing-for-agents/SKILL.md) for the writing review.
-Keep the required skill-creator and pre-commit audit workflow below.
-
-When drafting or assessing substantive instructions, prompt ideas, or existing
-prompts, use OpenAI's guidance for the target model. If no model is specified,
-use the [latest prompting best practices](https://developers.openai.com/api/docs/guides/latest-model#prompting-best-practices).
-For Codex, also consult [Prompting Codex](https://learn.chatgpt.com/docs/prompting#prompting-codex).
-Apply this guidance in review-only tasks too, including reviews of
-`SKILL.md` and `AGENTS.md`.
-Apply the relevant guidance to check the goal, scope, evidence of completion, and
-whether each prescribed step serves a concrete need. Explain the basis for any
-model-specific recommendation.
+Before drafting, editing or reviewing agent instructions, prompts or prompt
+ideas, use the [source copy of `writing-for-agents`](plugins/planning-and-writing/skills/writing-for-agents/SKILL.md).
+For skill changes, also follow the skill-creator and audit procedures below.
 
 ## Choose a home for a new skill
 
