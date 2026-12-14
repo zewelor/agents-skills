@@ -5,7 +5,7 @@ tags: idiom, enumerable, functional, map, select
 
 ## Use map/select/reject Over each with Accumulator
 
-The `each`-with-accumulator pattern introduces unnecessary mutability and obscures intent. Ruby's Enumerable methods (`map`, `select`, `reject`) declare *what* you want in a single expression, eliminating temporary variables and off-by-one mutation bugs.
+Use `map`, `select`, or `reject` when they express the operation more clearly and preserve its behavior.
 
 **Before (mutable accumulator with each):**
 
@@ -36,6 +36,13 @@ class OrderReport
   end
 end
 ```
+
+These alternatives assume one item or user per yield. With `each_with_index`,
+`select` and `reject` can pass `[user, index]` to the predicate instead of the user.
+
+For `deactivated_emails`, use `reject` followed by `map` only if checking
+every user before reading any email is equivalent. Keep the original loop
+when side effects or exception order matter.
 
 **Alternative (declarative Enumerable methods):**
 

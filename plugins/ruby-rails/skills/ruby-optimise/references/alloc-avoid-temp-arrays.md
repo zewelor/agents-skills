@@ -37,9 +37,9 @@ class NotificationService
 end
 ```
 
-**Another common pattern -- unnecessary array construction via splat:**
+**Check whether the splat copy is temporary:**
 
-**Before (splat collects into throwaway array):**
+**Before (returns a fresh Array):**
 
 ```ruby
 def process_line_items(order)
@@ -49,6 +49,13 @@ def process_line_items(order)
   end
 end
 ```
+
+Keep the copy if callers rely on an independent result. `Array#each` returns its
+receiver, so clearing the result of the direct version would also clear
+`order.line_items`. Keep the copy for snapshot iteration too.
+
+Iterate directly only if the array stays stable, `each` behaves like
+`Array#each`, and the return value is unused. An override can change the order.
 
 **Alternative (iterate directly):**
 
@@ -60,6 +67,5 @@ def process_line_items(order)
 end
 ```
 
-Assume an Array for the direct line_items iteration. Splat normalization can
-accept nil or a single non-enumerable object; calling each on those inputs is
-not equivalent. Check aliasing if the loop mutates its input.
+Preserve splat normalization when `line_items` can be `nil` or a single
+non-enumerable object.

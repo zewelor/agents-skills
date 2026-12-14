@@ -5,7 +5,7 @@ tags: couple, dependency-injection, testability, constructor
 
 ## Inject Dependencies via Constructor Defaults
 
-Hard-coded class references inside methods make it impossible to substitute collaborators in tests without monkey-patching or stubbing globals. Injecting dependencies through the constructor with sensible defaults preserves the production path while giving tests a clean seam.
+Inject a collaborator through the constructor so tests can supply a fake without stubbing a global.
 
 **Before (hard-coded dependency buried inside the method):**
 
@@ -20,12 +20,16 @@ class WeatherService
 end
 ```
 
-**Alternative (inject via constructor with production default):**
+Use the following default only when it is safe to create the client at
+service initialization and reuse it across forecasts. To preserve one new
+client per forecast, inject a factory defaulting to `-> { HTTPClient.new }`
+and call it inside `forecast` at the original construction point.
+
+**Alternative (one client per service):**
 
 ```ruby
 class WeatherService
   def initialize(client: HTTPClient.new)
-    # Default preserves production behavior; tests inject a fake
     @client = client
   end
 
