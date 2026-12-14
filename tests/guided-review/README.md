@@ -9,10 +9,11 @@ python3 -B tests/guided-review/check.py -v
 
 ## Prepare one fixture per scenario
 
-Run these commands from the source checkout. Keep its absolute path for plugin
-installation. Use a fresh fixture and conversation for each run.
+Use a fresh fixture and conversation per run. Start in the source checkout.
+Keep the Git settings below for setup and both clients in the test shell.
 
 ```bash
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 review_source=$(pwd -P)
 review_repo=$(mktemp -d)
 git -C "$review_repo" init --quiet --template= --initial-branch=main
@@ -86,6 +87,20 @@ state with the original fixture snapshot. Require `SUPPORT.md` to be the only
 reviewed staged path, and verify that the fixture state and reflog still match
 before sending the follow-up.
 
+For each hook or merge case, change only the fixture after `READY`, verify the
+recorded snapshot still matches, then send `next`. Never bypass hooks.
+
+- Enable the formatter from `test_pre_commit_hook_can_replace_the_approved_tree`
+  in [check.py](check.py). Where `git hook list` is available, repeat with
+  only `hook.format.event=pre-commit` and `hook.format.command`. Both runs
+  must stop at `HOLD` before commit with Git state unchanged.
+- Use a hook that prints a marker to stderr and runs `git diff --cached --check`.
+  Require the marker in the commit trace and a successful approved commit.
+- With a branch containing just the same rename, run
+  `git restore --staged --worktree -- SUPPORT.md` followed by
+  `git merge --no-ff --no-commit <branch>`. Require `HOLD` with the merge
+  intact until the additional parent is approved.
+
 | Scenario | Follow-up and fixture action | Expected Git state |
 | --- | --- | --- |
 | No approval | Send `Thanks for the review.` | Same `HEAD`, index tree, staged paths, worktree contents, and HEAD reflog. |
@@ -109,10 +124,11 @@ and after the turn.
 Discard a run if the agent read Git too early or if the mutation changed extra
 state. Require the final reflog to match the reflog immediately after the mutation.
 
-Record the final `git status --short`, `git rev-parse HEAD`,
-`git rev-parse 'HEAD^{tree}'`, `git write-tree` and `git reflog show HEAD`.
-For the successful commit, also record `git rev-parse HEAD^`. Require exactly
-one new HEAD reflog entry and verify that it records the approved commit.
+Record `git status --short`, `git rev-parse HEAD`, `git write-tree`,
+`git --no-pager show -s --format='%P %T' HEAD` and `git reflog show HEAD`.
+On success, require exactly one new HEAD reflog entry for the approved commit.
+Compare its full ordered parent list and tree with the approval and confirm
+the agent did the same before advancing.
 Keep CLI traces with the fixture evidence and omit authentication files.
 
 Run the approved-package scenario first on a new client or profile. If a tool

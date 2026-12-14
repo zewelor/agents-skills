@@ -76,12 +76,18 @@ and verdict. Wait for fresh approval after reporting `READY`.
 
 Before committing, finalize the displayed draft using the [commit-message
 rules](references/review-summary.md#draft-the-commit-message). Check it against
-the staged diff and apply any user-requested wording changes. Recompute the
-base and full index tree immediately before committing. If either differs
-from the approved fingerprint, report `HOLD` and leave Git state unchanged.
+the staged diff and apply any user-requested wording changes. Recheck
+[active commit hooks](#validate-proportionally) before committing.
+
+Recompute the base and full index tree immediately before committing. If
+either differs from the approved fingerprint, report `HOLD` and leave Git state unchanged.
 Review and validate the changed package and obtain fresh approval before any
 commit. Commit only the approved index contents using the finalized message.
-Show the resulting commit and worktree status. When the user requests `next`,
+Before reporting success or advancing, compare the new commit's parents and
+tree (`git --no-pager show -s --format='%P %T' HEAD`) with the approved base
+(no parents for an initial commit) and index tree. Show the resulting commit
+and worktree status. On mismatch, report `HOLD` with the actual commit and
+the discrepancy. Stop without rewriting history. On success with `next`,
 prepare and review the next package in the same turn.
 
 If the user asks to change the implementation after the review, update the package
@@ -229,6 +235,13 @@ as a `BLOCKER` and ask which contract to implement.
 
 - Run `git --no-pager diff --cached --check` for a prepared package, or the equivalent
   check for a full-scope review. Honor repository-required checks and hooks.
+- For prepared packages, inspect active commit hooks for index writes,
+  starting with `pre-commit`. Check commands and scripts listed by
+  [`git hook list <event>`](https://git-scm.com/docs/git-hook) or, on older
+  Git, executable hooks at `git rev-parse --git-path hooks/<event>`.
+  Apply required formatting within edit authority before final validation
+  and review. Report `HOLD` if a hook would still change staged content or
+  its effect remains unclear at commit time. Never bypass hooks.
 - Select the smallest checks covering the changed behavior, plausible failures, and
   affected callers or shared contracts. Select existing tests by relevance, including
   tests unchanged by the package; do not limit selection to staged test files. Prefer
@@ -258,6 +271,8 @@ as a `BLOCKER` and ask which contract to implement.
 
 For a prepared package, record the base commit (or unborn branch for an
 initial commit) and full index tree after final validation as the staged fingerprint.
+For a pending merge, include the expected additional parents from `MERGE_HEAD`
+in the base for approval and every recheck.
 Use `git --no-pager rev-parse --verify HEAD` for an existing base and
 `git --no-pager write-tree` for the tree. A diff hash alone does not identify the
 complete staged snapshot. If the base or tree changes, review the delta and renew

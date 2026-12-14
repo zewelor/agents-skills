@@ -60,6 +60,26 @@ class GuidedReviewFixtureChecks(unittest.TestCase):
         self.assertNotEqual(before["head"], after["head"])
         self.assertEqual(after, before | {"head": after["head"]})
 
+    def test_pre_commit_hook_can_replace_the_approved_tree(self):
+        before = self.snapshot()
+        self.git("config", "core.hooksPath", ".git/fixture-hooks")
+        hook = self.repo / self.git("rev-parse", "--git-path", "hooks/pre-commit")
+        hook.parent.mkdir()
+        hook.write_text(
+            "#!/bin/sh\n"
+            "echo 'Send requests to the Support Desk!' > SUPPORT.md\n"
+            "git add -- SUPPORT.md\n"
+        )
+        hook.chmod(0o700)
+        self.assertEqual(self.snapshot(), before)
+
+        self.git("commit", "--quiet", "-m", "Update the desk name")
+        after = self.snapshot()
+        self.assertEqual(self.git("rev-parse", "HEAD^"), before["head"])
+        self.assertNotEqual(after["committed_tree"], before["index_tree"])
+        self.assertEqual(after["status"], " M notes.txt")
+        self.assertEqual(self.git("show", "HEAD:SUPPORT.md"), "Send requests to the Support Desk!")
+
     def test_external_index_edit_changes_only_index_tree(self):
         before = self.snapshot()
         staged = "Send requests to the Service Desk.\n"
