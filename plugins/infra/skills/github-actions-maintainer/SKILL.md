@@ -47,7 +47,10 @@ scripts that obscure triggers, permissions, credentials, or publication state.
   changing them is in scope. Default new jobs to `ubuntu-latest` (x64); use a
   native ARM runner when needed, verify labels in current GitHub documentation,
   and document any fixed Ubuntu version in an adjacent YAML comment.
-- Bound every job with `timeout-minutes`. Keep shell commands fail-fast
+- Set `timeout-minutes` on jobs that run steps. For a reusable workflow,
+  set the limit inside the called workflow. A [caller job using `uses:`](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#supported-keywords-for-jobs-that-call-a-reusable-workflow)
+  cannot set it. Report any required limit you cannot verify or change.
+- Keep shell commands fail-fast
   (`set -euo pipefail`), quote variables, and never expose secrets in command
   lines or logs.
 - Retry only idempotent operations with bounded attempts and elapsed time,
