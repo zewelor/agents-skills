@@ -1,18 +1,22 @@
 ---
-name: groq-media-transcript
-description: Transcribe audio or video from a local file path or public media URL with Groq, with a read-only dependency preflight that suggests manual installations without installing them. Use when the user wants a timestamped transcript from a local audio/video file or a web URL.
+name: transcribe
+description: Transcribe audio or video from a local file path or public media URL into a timestamped transcript, with a read-only dependency preflight that suggests manual installations without installing them (currently backed by Groq). Use when the user wants a timestamped transcript from a local audio/video file or a public media or webpage URL.
 ---
 
-# Groq Media Transcript
+# Transcribe Media
 
 Each invocation accepts exactly one input source.
 
 Default output is a timestamped transcript. Do not generate a summary unless the user explicitly asks for one.
 
+Groq is the current default transcription backend.
+
 ## Workflow
 
+Set `skill_dir` to the absolute directory containing this `SKILL.md` so the bundled scripts run from any working directory without depending on a repository checkout.
+
 1. Identify the input type (local file path or public media/page URL).
-2. Run `scripts/transcribe.sh` with the input path or URL. The script runs the
+2. Run `"${skill_dir:?}/scripts/transcribe.sh"` with the input path or URL. The script runs the
    read-only dependency preflight immediately after it determines `file` vs
    `url`, before `ffprobe`, `ffmpeg`, URL resolution, or Groq requests.
 3. If the script exits with status `2`, show its suggestions and stop. Never
@@ -43,28 +47,30 @@ the bound is reached.
 
 ## Commands
 
+Set `skill_dir` to the absolute directory containing this `SKILL.md` first.
+
 Transcribe dynamically (auto-detects local file vs URL):
 
 ```bash
-scripts/transcribe.sh '<FILE_PATH_OR_URL>'
+"${skill_dir:?}/scripts/transcribe.sh" '<FILE_PATH_OR_URL>'
 ```
 
 Explicit URL or local file:
 
 ```bash
-scripts/transcribe.sh --url '<URL>'
-scripts/transcribe.sh --file '/path/to/audio.mp3'
+"${skill_dir:?}/scripts/transcribe.sh" --url '<URL>'
+"${skill_dir:?}/scripts/transcribe.sh" --file '/path/to/audio.mp3'
 ```
 
 Keep intermediate JSON for debugging:
 
 ```bash
-scripts/transcribe.sh '<FILE_OR_URL>' --keep-artifacts
+"${skill_dir:?}/scripts/transcribe.sh" '<FILE_OR_URL>' --keep-artifacts
 ```
 
 ## References
 
-Read `references/groq-audio-workflow.md` when you need:
+Read [Groq audio workflow](references/groq-audio-workflow.md) when you need:
 
 - the recovered RTP/Groq command sequence
 - the rationale for `yt-dlp`, `ffprobe`, `ffmpeg`, and the Groq flow
@@ -76,8 +82,8 @@ Read `references/groq-audio-workflow.md` when you need:
 When the workflow fails, do not guess blindly.
 
 1. Read the error body from the script output.
-2. Run `scripts/check_groq_models.sh` to see current model availability.
-3. Check the official Groq docs linked in `references/groq-audio-workflow.md`.
+2. Run `"${skill_dir:?}/scripts/check_groq_models.sh"` to see current model availability.
+3. Check the official Groq docs linked in [Groq audio workflow](references/groq-audio-workflow.md).
 4. Compare the failure against the current references:
    - model missing or renamed
    - endpoint shape changed

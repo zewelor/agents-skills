@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "media",
+  "version": "0.1.0",
+  "description": "Transcribe local audio, video, and public media URLs.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Media"
+      }
+    }
+  }
+}

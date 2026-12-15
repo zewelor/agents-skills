@@ -74,7 +74,7 @@ Why:
 
 When the script fails because Groq-side assumptions appear stale:
 
-1. Run `scripts/check_groq_models.sh`.
+1. Run `"${skill_dir:?}/scripts/check_groq_models.sh"` from the installed skill directory.
 2. Compare the available models with the defaults in the script.
 3. Re-open the official docs and check whether:
    - the endpoint still exists

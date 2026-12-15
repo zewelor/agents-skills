@@ -117,13 +117,18 @@ They are available across the plugin. Use only public information in queries.
 | [`android-reversing`](plugins/reverser/skills/android-reversing/SKILL.md) | Inspect APKs, DEX, resources, JNI boundaries, or Flutter Dart AOT. | Uses the plugin's offline Android toolchain. Routes ordinary native implementations to `ghidra-reversing`. |
 | [`ghidra-reversing`](plugins/reverser/skills/ghidra-reversing/SKILL.md) | Inspect native binaries and verify decompiler output against disassembly. | Uses the plugin's headless Ghidra MCP service. Annotations require authorization. |
 
+### Media (`media`)
+
+| Skill | Use it for | Scope and assumptions |
+| --- | --- | --- |
+| [`transcribe`](plugins/media/skills/transcribe/SKILL.md) | Transcribe local audio, video, or public media URLs. | Runs a read-only dependency preflight before using Groq as the current backend. Returns timestamped lines by default. |
+
 ### Standalone skills
 
 | Skill | Use it for | Scope and assumptions |
 | --- | --- | --- |
 | [`agy`](skills/agy/SKILL.md) | Delegate a read-only audit or authorized workspace edits to Antigravity CLI (AGY). | Runs inside a verified isolated runtime with Neon High. Requires disclosure approval and authorization before edits. |
 | [`home-assistant-config-ops`](skills/home-assistant-config-ops/SKILL.md) | Inspect Home Assistant drift, validate config, or verify an approved rollout. | Use the project's deployment details and the actual runtime. Deployment and restart require authorization. |
-| [`groq-media-transcript`](skills/groq-media-transcript/SKILL.md) | Transcribe local audio, video, or public media URLs. | Uses Groq after checking local prerequisites. Returns timestamps by default. |
 | [`linkding`](skills/linkding/SKILL.md) | Search or manage the user's Linkding bookmarks. | Requires an authenticated local Linkding CLI. |
 | [`miniflux`](skills/miniflux/SKILL.md) | Read feeds, entries, categories, or counts from Miniflux. | Requires configured API access and operates read-only. |
 

@@ -44,7 +44,7 @@ run_preflight() {
   local preflight_script=""
   local preflight_status=0
 
-  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  script_dir="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   preflight_script="$script_dir/check_dependencies.sh"
   if [[ ! -f "$preflight_script" ]]; then
     die "Dependency preflight is missing: $preflight_script"
@@ -209,7 +209,7 @@ resolve_media_url() {
 
 query_groq_models_hint() {
   local checker_dir
-  checker_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  checker_dir="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
   if [[ -x "$checker_dir/check_groq_models.sh" ]]; then
     echo "Current model list can be inspected with: $checker_dir/check_groq_models.sh" >&2

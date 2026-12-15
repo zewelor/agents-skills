@@ -1,0 +1,4 @@
+interface:
+  display_name: "Transcribe Media"
+  short_description: "Check tools and transcribe local media or URLs"
+  default_prompt: "Use $media:transcribe to check dependencies first, then transcribe a local audio/video file or public media URL."
