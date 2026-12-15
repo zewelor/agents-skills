@@ -36,13 +36,18 @@ if [[ "${1:-}" == '-h' || "${1:-}" == '--help' || "${1:-}" == 'help' ]]; then
   exit 0
 fi
 
-[[ -n "${MINIFLUX_URL:-}" ]] || fail "MINIFLUX_URL is not set"
-[[ -n "${MINIFLUX_API_KEY:-}" ]] || fail "MINIFLUX_API_KEY is not set"
+[[ -n "${MINIFLUX_URL:-}" ]] || fail "set MINIFLUX_URL to the instance root without /v1"
+[[ -n "${MINIFLUX_API_KEY:-}" ]] || fail "set MINIFLUX_API_KEY using Miniflux Settings → API Keys"
 command -v curl >/dev/null || fail "curl is required"
-command -v jq >/dev/null || fail "jq is required"
 
 readonly base_url="${MINIFLUX_URL%/}"
 readonly command="${1:-}"
+
+case "$command" in
+  feeds|unread|category|starred|search|entry)
+    jq -n 'walk(.)' >/dev/null 2>&1 || fail "jq 1.6 or newer is required"
+    ;;
+esac
 
 request() {
   printf '%s\n' "X-Auth-Token: ${MINIFLUX_API_KEY}" | curl --silent --show-error --fail \
@@ -52,40 +57,27 @@ request() {
     "${base_url}$1"
 }
 
-compact_entries() {
-  jq '{
-    total,
-    entries: [
-      .entries[]? | {
-        id, title, url, comments_url, author, published_at, created_at,
-        changed_at, status, starred, reading_time, tags,
-        feed: ((.feed // {}) | {
-          id, title, site_url, feed_url,
-          category: ((.category // {}) | {id, title})
-        })
-      }
-    ]
-  }'
-}
+compact() {
+  jq --arg operation "$command" '
+    # Miniflux can reuse a subscription URL as a missing site, title or link.
+    def redact($url):
+      if ($url // "") == "" then .
+      else walk(if . == $url then null else . end) end;
 
-compact_entry() {
-  jq '{
-    id, title, url, comments_url, author, content, published_at, created_at,
-    changed_at, status, starred, reading_time, tags,
-    feed: ((.feed // {}) | {
-      id, title, site_url, feed_url,
-      category: ((.category // {}) | {id, title})
-    })
-  }'
-}
+    def feed: {id, title, site_url, category: (.category | {id, title})};
+    def entry:
+      .feed.feed_url as $url
+      | {
+          id, title, url, comments_url, author, published_at, created_at,
+          changed_at, status, starred, reading_time, tags, feed: (.feed | feed)
+        }
+        + (if $operation == "entry" then {content} else {} end)
+      | redact($url);
 
-compact_feeds() {
-  jq '[
-    .[]? | {
-      id, title, site_url, feed_url, checked_at, next_check_at, disabled,
-      category: ((.category // {}) | {id, title})
-    }
-  ]'
+    if $operation == "feeds" then
+      [.[]? | .feed_url as $url | feed + {checked_at, next_check_at, disabled} | redact($url)]
+    elif $operation == "entry" then entry
+    else {total, entries: [.entries[]? | entry]} end'
 }
 
 case "$command" in
@@ -98,9 +90,9 @@ case "$command" in
     if [[ $# -eq 2 ]]; then
       category_id="$2"
       validate_id "$category_id"
-      request "/v1/categories/${category_id}/feeds" | compact_feeds
+      request "/v1/categories/${category_id}/feeds" | compact
     else
-      request '/v1/feeds' | compact_feeds
+      request '/v1/feeds' | compact
     fi
     ;;
   counters)
@@ -111,7 +103,7 @@ case "$command" in
     limit="${2:-20}"
     [[ $# -le 2 ]] || { usage >&2; exit 2; }
     validate_limit "$limit"
-    request "/v1/entries?status=unread&order=published_at&direction=desc&limit=${limit}" | compact_entries
+    request "/v1/entries?status=unread&order=published_at&direction=desc&limit=${limit}" | compact
     ;;
   category)
     [[ $# -ge 2 && $# -le 3 ]] || { usage >&2; exit 2; }
@@ -119,13 +111,13 @@ case "$command" in
     limit="${3:-20}"
     validate_id "$category_id"
     validate_limit "$limit"
-    request "/v1/categories/${category_id}/entries?status=unread&order=published_at&direction=desc&limit=${limit}" | compact_entries
+    request "/v1/categories/${category_id}/entries?status=unread&order=published_at&direction=desc&limit=${limit}" | compact
     ;;
   starred)
     limit="${2:-20}"
     [[ $# -le 2 ]] || { usage >&2; exit 2; }
     validate_limit "$limit"
-    request "/v1/entries?starred=true&order=published_at&direction=desc&limit=${limit}" | compact_entries
+    request "/v1/entries?starred=true&order=published_at&direction=desc&limit=${limit}" | compact
     ;;
   search)
     [[ $# -ge 2 && $# -le 3 ]] || { usage >&2; exit 2; }
@@ -134,13 +126,13 @@ case "$command" in
     [[ -n "$query" ]] || fail "search text must not be empty"
     validate_limit "$limit"
     encoded_query="$(jq -rn --arg value "$query" '$value | @uri')"
-    request "/v1/entries?search=${encoded_query}&order=published_at&direction=desc&limit=${limit}" | compact_entries
+    request "/v1/entries?search=${encoded_query}&order=published_at&direction=desc&limit=${limit}" | compact
     ;;
   entry)
     [[ $# -eq 2 ]] || { usage >&2; exit 2; }
     entry_id="$2"
     validate_id "$entry_id"
-    request "/v1/entries/${entry_id}" | compact_entry
+    request "/v1/entries/${entry_id}" | compact
     ;;
   -h|--help|help|'')
     usage
