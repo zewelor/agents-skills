@@ -17,10 +17,16 @@ case "$#:${1:-}" in
   *) printf 'Usage: %s review|edit < brief\n' "$0" >&2; exit 2 ;;
 esac
 
-if ! command -v jq >/dev/null 2>&1; then
-  printf 'Error: jq is required to validate AGY results. Install jq and add it to PATH.\n' >&2
+missing_tool() {
+  printf 'AGY requires %s. Install it in the runtime and add it to PATH.\n' "$1" >&2
   exit 127
-fi
+}
+
+hash jq 2>/dev/null || missing_tool jq
+hash agy 2>/dev/null || missing_tool agy
+# BusyBox timeout lacks the options used to bound startup and shutdown.
+limit=(timeout --verbose --kill-after=10s "$((minutes + 2))m")
+"${limit[@]}" true </dev/null >/dev/null 2>&1 || missing_tool 'GNU-compatible timeout'
 
 settings="{${review_settings}
   \"allowNonWorkspaceAccess\":false,
@@ -33,7 +39,7 @@ trap 'rm -rf -- "$result_dir"' EXIT
 
 # Keep a wall-clock limit if AGY hangs during startup or shutdown.
 agy_status=0
-timeout --verbose --kill-after=10s "$((minutes + 2))m" agy \
+"${limit[@]}" agy \
   --model gemini-4-neon-high --effort high --print-timeout "${minutes}m" \
   --disable-slash-commands --output-format json --settings "$settings" "${mode[@]}" \
   > "$result_dir/stdout" 2> "$result_dir/stderr" || agy_status=$?
