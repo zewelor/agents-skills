@@ -38,6 +38,15 @@ result that would confirm it. State each concrete example or reproducer once and
 reference it from findings rather than repeating the same table or output across
 sections.
 
+Give the exact scope, findings, validation results, and any gaps or
+assumptions that affect approval. Keep routine summaries brief. Put internal
+identifiers, hashes, and file references after the point they support.
+For a prepared package, include the staged files or hunks, the staged fingerprint,
+and the draft commit message before asking for approval (while `HOLD` applies,
+omit the draft commit message or mark it provisional until blockers are resolved). For an automatically
+selected package, mention remaining packages or why the scope was kept together.
+Call out important related changes left unstaged. Put any [optional question](#ask-an-optional-question) last. An optional question never gates a commit.
+
 ## Draft the commit message
 
 Give substantive changes a concise commit subject and a short
