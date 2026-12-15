@@ -30,21 +30,33 @@ class IsolatedReview(unittest.TestCase):
         self.agy.write_text(r"""#!/bin/bash
 set -eu
 token=$HOME/.gemini/antigravity-cli/antigravity-oauth-token
-test "$(cat "$token")" = synthetic
-test ! -w "$token"
-test ! -e "$HOME/.gemini/GEMINI.md"
-test ! -e "${token%/*}/settings.json"
-test ! -e "$HOME/previous"
-touch "$HOME/previous"
-test -z "${HOST_ONLY+x}"
-excluded=$(cat)
-test -n "$excluded"
-test ! -e "$excluded"
-test ! -w .
-test "$(cat marker)" = approved
+if [[ ${USER:-} == review ]]; then
+  test "$(cat "$token")" = synthetic
+  test ! -w "$token"
+  test ! -e "$HOME/.gemini/GEMINI.md"
+  test ! -e "${token%/*}/settings.json"
+  test ! -e "$HOME/previous"
+  touch "$HOME/previous"
+  test -z "${HOST_ONLY+x}"
+  excluded=$(cat)
+  test -n "$excluded"
+  test ! -e "$excluded"
+  test ! -w .
+  test "$(cat marker)" = approved
+else
+  cat >/dev/null
+fi
 while [[ $# -gt 0 && $1 != --settings ]]; do shift; done
-jq -e '.permissions.deny | index("write_file(*)") != null' <<< "$2" >/dev/null
+settings=$2
+if [[ ${AGY_MODE:-review} == edit ]]; then
+  jq -e '.permissions.deny | index("write_file(*)") == null and index("command(*)") != null' <<< "$settings" >/dev/null
+else
+  jq -e '.permissions.deny | index("write_file(*)") != null' <<< "$settings" >/dev/null
+fi
 if [[ -f expired ]]; then echo "authentication expired" >&2; exit 9; fi
+if [[ -f print_timeout_rc3 ]]; then echo '{"status":"ERROR","finished_reason":"print_timeout","response":"partial"}'; exit 3; fi
+if [[ -f denied_rc1 ]]; then echo '{"status":"ERROR","denied_actions":["command(pytest)"]}'; exit 1; fi
+if [[ -f killed_124 ]]; then exit 124; fi
 echo '{"status":"SUCCESS","response":"reviewed"}'
 """)
         self.agy.chmod(0o700)
@@ -112,6 +124,38 @@ echo '{"status":"SUCCESS","response":"reviewed"}'
         result = self.invoke(self.workspace)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("symlink", result.stderr)
+
+    def test_nonzero_timeout_and_denied_actions(self):
+        (self.root / "print_timeout_rc3").touch()
+        result = self.invoke("review", runner=DELEGATE)
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("AGY timed out", result.stderr)
+        (self.root / "print_timeout_rc3").unlink()
+
+        (self.root / "denied_rc1").touch()
+        result = self.invoke("review", runner=DELEGATE)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("AGY tool denied", result.stderr)
+        self.assertIn("command(pytest)", result.stderr)
+        (self.root / "denied_rc1").unlink()
+
+        (self.root / "killed_124").touch()
+        result = self.invoke("review", runner=DELEGATE)
+        self.assertEqual(result.returncode, 124)
+        self.assertIn("AGY timed out", result.stderr)
+
+    def test_edit_mode_permissions(self):
+        self.env["AGY_MODE"] = "edit"
+        self.agy.write_text(
+            self.agy.read_text().replace(
+                "while [[ $# -gt 0 && $1 != --settings ]]; do shift; done\n",
+                'args="$*"\ntest "$args" != "${args/--mode accept-edits --sandbox/}"\n'
+                "while [[ $# -gt 0 && $1 != --settings ]]; do shift; done\n",
+            )
+        )
+        result = self.invoke("edit", runner=DELEGATE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "reviewed")
 
 
 if __name__ == "__main__":

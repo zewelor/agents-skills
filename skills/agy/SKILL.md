@@ -41,7 +41,7 @@ Require a substantive response. Verify the findings against the selected revisio
 
 ## Edit
 
-Use `edit` only with explicit authorization. Specify the allowed files, expected behavior and stopping condition. Bring back only the authorized diff from the disposable copy.
+Use `edit` only with explicit authorization. Specify the allowed files, expected behavior and stopping condition, and instruct AGY to edit workspace files only without running commands, tools, or tests (the launcher denies shell, MCP, and URL access). Keep the workspace disposable (`--sandbox` is not filesystem containment) and bring back only the authorized diff.
 
 ## Separately authenticated runtime
 

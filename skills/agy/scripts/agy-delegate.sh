@@ -46,9 +46,20 @@ agy_status=0
 
 cat -- "$result_dir/stderr" >&2
 if (( agy_status != 0 )); then
-  jq -r 'objects | .error | strings | select(test("\\S"))' \
-    "$result_dir/stdout" >&2 2>/dev/null || true
-  printf 'AGY exited with status %d\n' "$agy_status" >&2
+  jq -r '
+    objects
+    | if .finished_reason == "print_timeout" then "AGY timed out"
+      elif (.denied_actions | type) == "array" and (.denied_actions | length) > 0
+      then "AGY tool denied: \(.denied_actions)"
+      elif (.error | type) == "string" and (.error | test("\\S")) then .error
+      else empty
+      end
+  ' "$result_dir/stdout" >&2 2>/dev/null || true
+  if (( agy_status == 124 || agy_status == 137 )); then
+    printf 'AGY timed out (status %d)\n' "$agy_status" >&2
+  else
+    printf 'AGY exited with status %d\n' "$agy_status" >&2
+  fi
   exit "$agy_status"
 fi
 if [[ -s "$result_dir/stderr" ]]; then
