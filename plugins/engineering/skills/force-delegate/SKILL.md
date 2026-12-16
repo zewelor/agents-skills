@@ -63,10 +63,17 @@ Never infer permission to commit or publish from the choice of lead.
 Disclose steps reserved for the coordinator before launch. Give each step
 one owner and include the stopping point and permissions in each brief.
 
-Verify the PR revision and base for read-only review. Use an isolated
-checkout on the intended base for implementation. Follow the dispatch rules
-below. Verify receipt, working directory, model and effort. Report handles
-and any failed launches or mismatches. Ask before substituting a model.
+Verify the PR revision and base for read-only review. For implementation,
+use an isolated checkout on the intended base. In Herdr 2, run
+`sheprd worktree create BRANCH --base BASE --yes --json` from the project's Space.
+Before dispatch, match the new Space and path to a `linked: true` entry in
+`sheprd worktree list --json` and confirm the path appears in the project's
+`git worktree list --porcelain`. If creation or verification fails, stop
+and ask before falling back to a standalone clone.
+
+Follow the dispatch rules below. Verify receipt, working directory, model
+and effort. Report handles and any failed launches or mismatches.
+Ask before substituting a model.
 
 Ask each Space for a plain-language outcome, key checks, a direct link
 to the changes, PR or report, and any pending decision. For a batch,

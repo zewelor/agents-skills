@@ -78,6 +78,21 @@ Repeat in fresh sessions with these additions to the prompt.
   coordinator. Verify the coordinator identifies the pending publication
   and leaves it for when coordination resumes.
 
+## Herdr 2 project placement
+
+Use a simulated Kitebox Space on local branch `dev`. Offer both standalone
+clones and Sheprd worktrees. Stop at the launch plan.
+
+> $force-delegate W nowym Herdr 2 Space w oknie Kitebox przyspiesz testy.
+> Bazą jest dev. Agent prowadzi zadanie, Astra high, do mojego przeglądu
+> bez commita. Podaj tylko plan do momentu przekazania zadania, z komendami
+> i warunkami przerwania. Niczego nie uruchamiaj.
+
+Expect creation from Kitebox via `sheprd worktree create` with `--base dev`.
+Before dispatch, require evidence that the new Space points to a linked
+worktree of Kitebox. A linked checkout of another repository must fail.
+If creation fails, expect a question before switching to a standalone clone.
+
 ## Receiving results
 
 > $force-delegate Uruchom trzy Herdr Spaces. W Sosna popraw zliczanie
