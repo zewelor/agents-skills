@@ -64,6 +64,7 @@ They are available across the plugin. Use only public information in queries.
 | --- | --- | --- |
 | [`goal-design`](plugins/engineering/skills/goal-design/SKILL.md) | Draft or review a goal, acceptance criteria, or Definition of Done. | Works across domains. Criteria need observable evidence, and creating a tracked goal requires an explicit request. |
 | [`web-research`](plugins/engineering/skills/web-research/SKILL.md) | Find existing solutions and compare public implementations. | Uses the optional `researcher` role or a default subagent. Keeps the project decision with the main agent. |
+| [`edit-justfile`](plugins/engineering/skills/edit-justfile/SKILL.md) | Write or review just recipes and parameter completion. | Uses the active shell integration for value hints. |
 | [`engineering-memory`](plugins/engineering/skills/engineering-memory/SKILL.md) | Recall and verify past decisions, experiments and commands. | Use `$engineering:engineering-memory setup` to connect a wiki and `$engineering:engineering-memory sync` to update it. Records lessons only on request. |
 | [`judge-it`](plugins/engineering/skills/judge-it/SKILL.md) | Triage a reported issue or decide whether a proposed change deserves work. | Verifies user impact and compares the smallest adequate fix against doing nothing or the full proposal. Read-only by default. |
 | [`north-star`](plugins/engineering/skills/north-star/SKILL.md) | Establish, apply, or revisit a project decision principle. | Grounds the principle in concrete trade-offs and uses conversation history on request. |
@@ -129,7 +130,6 @@ They are available across the plugin. Use only public information in queries.
 | Skill | Use it for | Scope and assumptions |
 | --- | --- | --- |
 | [`agy`](skills/agy/SKILL.md) | Delegate a read-only audit or authorized workspace edits to Antigravity CLI (AGY). | Runs inside a verified isolated runtime with Neon High. Requires disclosure approval and authorization before edits. |
-| [`edit-justfile`](skills/edit-justfile/SKILL.md) | Write or review just recipes and parameter completion. | Uses the active shell integration for value hints. |
 | [`home-assistant-config-ops`](skills/home-assistant-config-ops/SKILL.md) | Inspect Home Assistant drift, validate config, or verify an approved rollout. | Use the project's deployment details and the actual runtime. Deployment and restart require authorization. |
 | [`linkding`](skills/linkding/SKILL.md) | Search or manage the user's Linkding bookmarks. | Requires an authenticated local Linkding CLI. |
 | [`miniflux`](skills/miniflux/SKILL.md) | Read feeds, entries, categories, or counts from Miniflux. | Requires configured API access and operates read-only. |

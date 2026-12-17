@@ -1,4 +1,4 @@
 interface:
   display_name: "Justfile Recipes"
   short_description: "Edit just recipes and check safe Tab completion"
-  default_prompt: "Use $edit-justfile to add a recipe parameter and verify its Tab completion."
+  default_prompt: "Use $engineering:edit-justfile to add a recipe parameter and verify its Tab completion."
