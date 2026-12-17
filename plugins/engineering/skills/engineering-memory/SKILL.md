@@ -1,6 +1,6 @@
 ---
 name: engineering-memory
-description: Find prior engineering lessons, past decisions or exact commands from earlier sessions. Choose between a technical wiki, session history and project evidence. Record lessons on explicit request. Use for questions like “Have we solved this elsewhere?” or “Why did we choose this approach last time?” Skip routine implementation and questions about current behavior alone.
+description: Use when recalling engineering lessons, decisions, experiments or exact commands from earlier sessions, including “Have we solved this elsewhere?” Set up or sync a shared technical wiki and record lessons only on explicit request. Skip routine implementation and questions about current behavior alone.
 ---
 
 # Engineering Memory
@@ -32,15 +32,24 @@ Keep private details out of public outputs and external queries.
 
 ## Technical wiki
 
-Use the explicit wiki path or, if none was given, `AI_MEMORY_DIR`. If the
-location is missing or inaccessible, skip the wiki and flag any resulting
-gap. Ask for the path only if needed. Do not search the machine or set up tools.
+For explicit setup or sync requests, follow [wiki setup and sync](references/setup.md).
+Otherwise use the local copy at the supplied path or check `AI_MEMORY_DIR`
+in the shell. If unavailable, flag any resulting gap, suggest
+`$engineering:engineering-memory setup` and continue with other sources.
+Ask for the path only if needed. Do not search the machine or install tools.
 
-Follow the Git wiki's own repository instructions and OKF conventions. Start
-with `index.md`. If needed, search only this wiki's configured QMD collection.
-If unavailable or inconclusive, use ripgrep within `wiki/` for lessons or
-`experiments/` for trials. Check the original page and preserve the limits
-of experimental results.
+Read the wiki's `AGENTS.md` and `index.md`. Follow its instructions and OKF
+conventions. If the index leads to the relevant pages, open them directly.
+
+If you need to search, check the wiki's root `.qmd/index.yml` or
+`.qmd/index.yaml` before using QMD. Require permission to write the local
+index and verify that the config and all collections resolve inside the wiki
+and define no update hooks or command processors. Never grant trust for a lookup.
+If these checks pass, run `qmd update` from the wiki root once per task
+immediately before the first `qmd search`. If any check is inconclusive or
+fails, QMD is unavailable, the update fails or results are inconclusive,
+use ripgrep within `wiki/` for lessons or `experiments/` for trials.
+Check the original page and preserve the limits of experimental results.
 
 Edit the wiki only when the user asks to record something there. Check for
 an existing entry first. Update it if needed or add the missing lesson with
