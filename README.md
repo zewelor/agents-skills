@@ -129,6 +129,7 @@ They are available across the plugin. Use only public information in queries.
 | Skill | Use it for | Scope and assumptions |
 | --- | --- | --- |
 | [`agy`](skills/agy/SKILL.md) | Delegate a read-only audit or authorized workspace edits to Antigravity CLI (AGY). | Runs inside a verified isolated runtime with Neon High. Requires disclosure approval and authorization before edits. |
+| [`edit-justfile`](skills/edit-justfile/SKILL.md) | Write or review just recipes and parameter completion. | Uses the active shell integration for value hints. |
 | [`home-assistant-config-ops`](skills/home-assistant-config-ops/SKILL.md) | Inspect Home Assistant drift, validate config, or verify an approved rollout. | Use the project's deployment details and the actual runtime. Deployment and restart require authorization. |
 | [`linkding`](skills/linkding/SKILL.md) | Search or manage the user's Linkding bookmarks. | Requires an authenticated local Linkding CLI. |
 | [`miniflux`](skills/miniflux/SKILL.md) | Read feeds, entries, categories, or counts from Miniflux. | Requires configured API access and operates read-only. |
