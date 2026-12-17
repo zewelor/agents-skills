@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Memory"
+  short_description: "Find, verify, or record engineering lessons"
+  default_prompt: "Use $engineering:engineering-memory to find how we solved a similar problem and check whether that approach still fits here."
