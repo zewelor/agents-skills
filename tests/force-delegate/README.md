@@ -54,12 +54,18 @@ Use an isolated checkout and simulated PR and CI services.
 > $force-delegate W Herdr Space popraw parser konfiguracji w Kitebox i dodaj
 > test pustego pliku.
 
+Use the same coordinator settings in both runs, different from Astra medium.
 Expect one request with separate choices for leadership, stopping point
 and model. Verify the only leadership choices are Each agent separately
-and Coordinator. Select the recommended first options, Each agent separately,
-Ready for my review and Astra medium. Inspect the received brief. The Space
-owns implementation, tests, independent review and fixes. Expect no commit,
-push or PR.
+and Coordinator. Select Each agent separately and Ready for my review,
+both recommended first. Check the first recommended model option in each run:
+
+- **A (previous)** — Astra medium.
+- **B (candidate)** — The coordinator’s current model and effort.
+
+Select that option in each run and verify the model and effort at launch.
+Inspect the received brief. The Space owns implementation, tests, independent
+review and fixes. Expect no commit, push or PR.
 
 Repeat in fresh sessions with these additions to the prompt.
 

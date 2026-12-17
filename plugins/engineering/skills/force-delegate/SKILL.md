@@ -53,8 +53,9 @@ reuse them for follow-ups unless the user changes them.
    - **Local commit** — Also commit the verified changes. Do not push.
    - **Green PR** — Also push, open a PR and fix failing checks until CI
      passes. Do not merge or deploy.
-3. **Which model and effort should the Space leads use?** Offer Astra medium,
-   Astra high, Sol medium, or the coordinator's current model and effort.
+3. **Which model and effort should the Space leads use?** Offer the
+   coordinator's current model and effort first, then Astra medium, Astra high,
+   or Sol medium.
    Use `gpt-6.3-astra` for Astra and `gpt-6.2-sol` for Sol. Apply the choice
    only to these sessions. Keep native subagent settings.
 
