@@ -1,6 +1,6 @@
 ---
 name: github-actions-maintainer
-description: Maintain GitHub Actions workflows, permissions, and publishing boundaries. Use for designing, writing, reviewing, debugging, or retiring workflows, changing CI test services, and evaluating how build, test, or deployment inputs affect job selection even when workflow files are unchanged.
+description: Maintain GitHub Actions workflows, permissions, and publishing boundaries. Use for designing, writing, reviewing, debugging, or retiring workflows, auditing private Actions usage and costs, changing CI test services, and evaluating how build, test, or deployment inputs affect job selection even when workflow files are unchanged.
 ---
 
 # GitHub Actions Maintainer
@@ -101,10 +101,10 @@ Follow these steps in order and read only the references that apply to the task:
    - Before changing GHCR addressing, publish models, tags, shared write locks,
      freshness checks, retention, deploy webhooks, or releases, read
      [GHCR publishing and releases](references/publishing.md).
-5. **Tune CI runtime or dependency churn** (only when explicitly in scope).
-   Before changing runner labels (`ubuntu-slim`), grouping jobs, caching Go
-   tests/linters, diagnosing slow image builds, or investigating repeated CI or
-   digest-refresh cadence on dependency branches, read
+5. **Audit costs or tune CI runtime and dependency churn** (only when explicitly in scope).
+   Before auditing private Actions costs, changing runner labels (`ubuntu-slim`),
+   grouping jobs, caching Go tests/linters, diagnosing slow image builds, or
+   investigating repeated CI or digest-refresh cadence on dependency branches, read
    [CI performance and runner tuning](references/performance.md).
 
 ## Verification and Handoff

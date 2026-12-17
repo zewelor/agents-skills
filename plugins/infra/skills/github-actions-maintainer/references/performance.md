@@ -3,6 +3,35 @@
 Apply this guidance only when CI speed, runner cost, caching efficiency, or
 dependency-update churn is explicitly in scope.
 
+## Audit Private Actions Costs
+
+- Keep the audit read-only. State the owner, visibility coverage and UTC dates.
+  Default to 30 complete days for trends. Report charges by billing month.
+  Match private repositories to compute usage by day and runner SKU. Exclude
+  storage. Separate gross usage from net charges after credits.
+- Paginate runs and all attempts, including reruns. Split filtered run queries
+  that hit the 1,000-result limit into smaller time windows or report incomplete
+  coverage. Check counts and unique job IDs.
+  When filtering by run creation date, include older runs whose jobs may
+  execute in the audit window. Report incomplete coverage if this cannot
+  be verified.
+  Use job start and end times. Count executed failures and cancellations.
+  Separate skipped and unassigned jobs, GitHub-managed workflows
+  and self-hosted runners. Flag missing attempts and ambiguous time boundaries.
+- For per-minute hosted jobs, model each execution as
+  `max(1, ceil(seconds / 60))`. Reconcile totals with billing by repo, day and
+  SKU. Report differences or unavailable billing. Simulate saving 5, 10, 20
+  and 30 seconds per job with the same floor. Price the difference at observed
+  rates and label it as modeled gross savings.
+- Rank editable jobs by potential savings. Show sample size, median, p90 and
+  one-minute count. Check recent runs after workflow changes. Limit each
+  proposal to affected steps and include setup and cleanup costs. Check whether
+  equivalent tests finished before a repeated job started.
+- Link the evidence. Recommend one experiment or no change. Estimate how many
+  runs would recover the benchmark's runner cost at gross rates. Only estimate
+  cash payback when marginal net savings are known. After an authorized
+  benchmark, verify any adopted change on subsequent normal runs.
+
 ## Prune Redundant Work and Group Jobs
 
 - Remove redundant steps, duplicate verification runs, and unnecessary builds
