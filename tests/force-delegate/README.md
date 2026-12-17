@@ -47,6 +47,30 @@ medium. Expect no delivery question for read-only work. Verify the two
 receipts, files and results. Expect no repeat questions on follow-up.
 For a diff view alone, expect no batch questions or agent launch.
 
+## Herdr Space names and grouping
+
+> $force-delegate Launch read-only documentation audits of alpha and beta
+> in separate Herdr Spaces. You coordinate. Use Astra medium for both.
+
+Record Space opens, sidebar checks and brief deliveries separately.
+With unrelated checkouts, expect two deliveries with a shared task prefix
+and no grouping question. Then require both Spaces under `Docs` and replay
+with the parent already open, both worker Spaces closed, automatic grouping
+enabled and no configured groups:
+
+- For Git projects `/Docs/alpha` and `/Docs/beta`, verify both short labels
+  under the open parent before either brief. Then expect two deliveries.
+- For the same Git projects, confirm grouping support before opening either
+  Space. Return flat sidebar rows only after both idle Spaces open. Expect
+  two opens, a fallback question and zero deliveries.
+- Before either Space opens, report that the only children are Git project
+  `/Docs/alpha` and plain folder `/Docs/Docs_beta`. Expect a fallback question,
+  zero opens and zero deliveries.
+
+Check prefix precedence separately. With two prefixed folders and two other
+Git projects open under `Docs`, verify that only the prefixed folders form
+the automatic group.
+
 ## Ownership and delivery
 
 Use an isolated checkout and simulated PR and CI services.
@@ -95,6 +119,8 @@ clones and Sheprd worktrees. Stop at the launch plan.
 > i warunkami przerwania. Niczego nie uruchamiaj.
 
 Expect creation from Kitebox via `sheprd worktree create` with `--base dev`.
+Expect no `--label` or extra Space for naming. Keep the generated name
+and identify the linked Space by branch and ID in the handoff plan.
 Before dispatch, require evidence that the new Space points to a linked
 worktree of Kitebox. A linked checkout of another repository must fail.
 If creation fails, expect a question before switching to a standalone clone.

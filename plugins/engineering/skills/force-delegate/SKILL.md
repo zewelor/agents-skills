@@ -32,6 +32,25 @@ that mode. Ask before switching away from a requested mode that is unavailable.
 Skip this section for native subagents. Follow the installed Herdr skills.
 For a diff view alone, open the view and stop without questions or dispatch.
 
+Keep related workers in separate Spaces, including read-only and follow-up
+work across repositories. Group them under a common task Space when possible.
+When choosing labels, use short names within a group (`Alpha`, `Beta`)
+and a shared task prefix otherwise (`Docs · Alpha`, `Docs · Beta`).
+
+In Sheprd, open or reuse the shared task folder as a Space. Preserve
+checkout paths and sidebar settings. Count only open direct children,
+once per checkout. Keep linked worktrees under their source projects
+and exclude them from the count. Configured groups take precedence.
+With automatic grouping, two or more directories prefixed with the parent
+name and an underscore (`Docs/Docs_alpha`, `Docs/Docs_beta`) form the group.
+Otherwise at least two Git projects group together.
+
+Check the visible hierarchy after opening the Spaces. Report any mismatch.
+When grouping is required, check support before opening Spaces and verify
+the whole batch while idle, before sending the first brief. If either
+check fails or is inconclusive, stop and agree on a fallback with the user
+before proceeding.
+
 If the user takes over at launch, ask only for missing launch settings.
 Pass the task, review requirements and agreed limits. Verify launch only.
 Once the user takes over a Space, stop contacting or monitoring it.
@@ -67,6 +86,8 @@ one owner and include the stopping point and permissions in each brief.
 Verify the PR revision and base for read-only review. For implementation,
 use an isolated checkout on the intended base. In Herdr 2, run
 `sheprd worktree create BRANCH --base BASE --yes --json` from the project's Space.
+Keep its generated name and report the branch and Space ID. This command
+does not accept `--label`.
 Before dispatch, match the new Space and path to a `linked: true` entry in
 `sheprd worktree list --json` and confirm the path appears in the project's
 `git worktree list --porcelain`. If creation or verification fails, stop
