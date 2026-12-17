@@ -36,7 +36,9 @@ Before implementation, select project-local skills using the stack guidance and
   a `README.md`, project contract, plan, or durable agent guidance.
 - [Docker](references/docker.md): after Docker is selected; apply image-build
   guidance when building project-owned images.
-- [Go](references/go.md) or [Ruby](references/ruby.md): for the selected stack.
+- Read [Go](references/go.md), [Python](references/python.md), or
+  [Ruby](references/ruby.md) before choosing the project layout and tools
+  for the selected stack.
 - [Android](references/android.md): read before selecting tools for an Android app.
 
 For other stacks, reuse project conventions. Consult official documentation for
