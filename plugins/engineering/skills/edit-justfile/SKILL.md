@@ -25,14 +25,17 @@ adding hints. Just exposes metadata. The shell integration defines what
 `complete` means and supplies candidates. Without a matching consumer, keep
 normal completion and explain the gap.
 
-For example, with a consumer that recognizes `book` and `book-language`,
-bind each source to the declared parameter name, even if the option differs.
+Bind each hint to the declared parameter name (`lang` for `--language`).
+For example, the Zsh `_just_recipe` completer uses `dirs` to suggest direct
+subdirectories of `books/` beside the justfile that contain `info.yaml`.
+Once you select `name`, `yaml-keys` uses Mike Farah's `yq` to suggest keys
+from the `languages` mapping in `books/<name>/info.yaml` for `--language`.
 
 ```just
 [positional-arguments]
 [arg("lang", long="language")]
-[metadata("complete", "name", "book")]
-[metadata("complete", "lang", "book-language")]
+[metadata("complete", "name", "dirs", "books", "info.yaml")]
+[metadata("complete", "lang", "yaml-keys", "name", "languages")]
 show name lang="en":
     @printf '%s\n' "$1" "$2"
 ```
