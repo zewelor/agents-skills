@@ -65,7 +65,6 @@ They are available across the plugin. Use only public information in queries.
 | [`goal-design`](plugins/engineering/skills/goal-design/SKILL.md) | Draft or review a goal, acceptance criteria, or Definition of Done. | Works across domains. Criteria need observable evidence, and creating a tracked goal requires an explicit request. |
 | [`web-research`](plugins/engineering/skills/web-research/SKILL.md) | Find existing solutions and compare public implementations. | Uses the optional `researcher` role or a default subagent. Keeps the project decision with the main agent. |
 | [`edit-justfile`](plugins/engineering/skills/edit-justfile/SKILL.md) | Write or review just recipes and parameter completion. | Uses the active shell integration for value hints. |
-| [`engineering-memory`](plugins/engineering/skills/engineering-memory/SKILL.md) | Previous entry point for recalling decisions and commands. | Migrate to [Memory](#memory-memory) before this skill is removed. |
 | [`judge-it`](plugins/engineering/skills/judge-it/SKILL.md) | Triage a reported issue or decide whether a proposed change deserves work. | Verifies user impact and compares the smallest adequate fix against doing nothing or the full proposal. Read-only by default. |
 | [`north-star`](plugins/engineering/skills/north-star/SKILL.md) | Establish, apply, or revisit a project decision principle. | Grounds the principle in concrete trade-offs and uses conversation history on request. |
 | [`own-it`](plugins/engineering/skills/own-it/SKILL.md) | Own implementation, infrastructure work, or diagnosis through verified delivery. | Starts on explicit invocation (`$own-it`). The agreed endpoint and existing approvals determine how far it goes. |
@@ -84,9 +83,9 @@ They are available across the plugin. Use only public information in queries.
 
 ### Memory (`memory`)
 
-Engineering 0.1.6 still includes `$engineering:engineering-memory` during
-the transition. Refresh the Git marketplace and install `memory` now to
-switch to `$memory:recall`. Existing wiki and Atuin settings stay on the host.
+Memory is now a separate plugin. If you used `$engineering:engineering-memory`,
+refresh the Git marketplace and install `memory` to use `$memory:recall`.
+Existing wiki and Atuin settings stay on the host.
 
 ```bash
 codex plugin marketplace upgrade zewelor

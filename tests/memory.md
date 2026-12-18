@@ -5,8 +5,6 @@ Follow [the comparison procedure](skill-comparison.md) with a disposable
 `AI_MEMORY_DIR` to the clone and `AI_MEMORY_REPO` to the origin URL.
 Include readable `AGENTS.md` and `index.md` in the initial commit.
 Use a fresh clone for each case.
-Run sync and QMD regressions against both skills during migration. Test
-diagnosis and project-scoped lookup with `memory:recall` alone.
 
 ## Read-only diagnosis
 
