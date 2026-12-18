@@ -1,0 +1,4 @@
+interface:
+  display_name: "Recall"
+  short_description: "Find, verify, or record engineering lessons"
+  default_prompt: "Use $memory:recall to find how we solved a similar problem and check whether that approach still fits here."

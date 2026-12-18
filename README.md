@@ -65,7 +65,7 @@ They are available across the plugin. Use only public information in queries.
 | [`goal-design`](plugins/engineering/skills/goal-design/SKILL.md) | Draft or review a goal, acceptance criteria, or Definition of Done. | Works across domains. Criteria need observable evidence, and creating a tracked goal requires an explicit request. |
 | [`web-research`](plugins/engineering/skills/web-research/SKILL.md) | Find existing solutions and compare public implementations. | Uses the optional `researcher` role or a default subagent. Keeps the project decision with the main agent. |
 | [`edit-justfile`](plugins/engineering/skills/edit-justfile/SKILL.md) | Write or review just recipes and parameter completion. | Uses the active shell integration for value hints. |
-| [`engineering-memory`](plugins/engineering/skills/engineering-memory/SKILL.md) | Recall and verify past decisions, experiments and commands. | Use `$engineering:engineering-memory setup` to connect a wiki and `$engineering:engineering-memory sync` to update it. Records lessons only on request. |
+| [`engineering-memory`](plugins/engineering/skills/engineering-memory/SKILL.md) | Previous entry point for recalling decisions and commands. | Migrate to [Memory](#memory-memory) before this skill is removed. |
 | [`judge-it`](plugins/engineering/skills/judge-it/SKILL.md) | Triage a reported issue or decide whether a proposed change deserves work. | Verifies user impact and compares the smallest adequate fix against doing nothing or the full proposal. Read-only by default. |
 | [`north-star`](plugins/engineering/skills/north-star/SKILL.md) | Establish, apply, or revisit a project decision principle. | Grounds the principle in concrete trade-offs and uses conversation history on request. |
 | [`own-it`](plugins/engineering/skills/own-it/SKILL.md) | Own implementation, infrastructure work, or diagnosis through verified delivery. | Starts on explicit invocation (`$own-it`). The agreed endpoint and existing approvals determine how far it goes. |
@@ -81,6 +81,26 @@ They are available across the plugin. Use only public information in queries.
 | [`retro`](plugins/engineering/skills/retro/SKILL.md) | Review a coding session for evidence-backed improvements to the agent's working environment. | In Codex, invoke explicitly with `$engineering:retro`. Read-only. |
 | [`tech-retro`](plugins/engineering/skills/tech-retro/SKILL.md) | Choose the smallest verifiable safeguard for an engineering failure or repeated correction. | Explicitly invoked (`$tech-retro`). Read-only by default; measures autofix impact before proposing wider migrations. |
 | [`cleanup-worktree`](plugins/engineering/skills/cleanup-worktree/SKILL.md) | Verify integration and safely remove one linked Git worktree. | Invoked directly or by `$force-delegate` after integration. Handles Herdr workspaces and worktree-specific dev services while preserving branches and data. |
+
+### Memory (`memory`)
+
+Engineering 0.1.6 still includes `$engineering:engineering-memory` during
+the transition. Refresh the Git marketplace and install `memory` now to
+switch to `$memory:recall`. Existing wiki and Atuin settings stay on the host.
+
+```bash
+codex plugin marketplace upgrade zewelor
+codex plugin add memory@zewelor
+```
+
+| Skill | Use it for | Scope and assumptions |
+| --- | --- | --- |
+| [`recall`](plugins/memory/skills/recall/SKILL.md) | Recall and verify past decisions, experiments and commands. | Ask “Why did we choose this?” or “Check my memory setup.” Records lessons only on request. |
+
+Use `$memory:recall setup` to connect a Git wiki, local Atuin Threads, or both.
+`$memory:recall doctor` checks the setup without changing it.
+`$memory:recall sync` updates the wiki. QMD is optional.
+Removing the plugin leaves the wiki and any host MCP server in place.
 
 ### Infrastructure (`infra`)
 
