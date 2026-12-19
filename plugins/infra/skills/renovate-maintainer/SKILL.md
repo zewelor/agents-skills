@@ -59,6 +59,11 @@ ARG ANSIBLE_VERSION=2.20.0
 - Keep schedules, automerge, minimum release age, grouping, and allowed update types
   in `packageRules` or an existing shared preset. Keep dependency identity and
   version parsing beside the declaration where the custom manager supports it.
+- For `minimumReleaseAge`, trace `releaseTimestamp` from the datasource to branch
+  status checks, especially for `digest` and `pinDigest`. If undated releases may
+  proceed, narrowly scope `minimumReleaseAgeBehaviour: "timestamp-optional"`.
+  Reserve `minimumReleaseAge: null` for disabling the wait entirely. Verify fresh,
+  old, and undated releases.
 - For projects adopting [shared presets](https://github.com/zewelor/renovate-config),
   use the applicable named presets instead of copying their rules: `github-actions`
   for action automerge and `go` for Go grouping, module minimum bumps and
