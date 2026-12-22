@@ -79,23 +79,24 @@ Use an isolated checkout and simulated PR and CI services.
 > test pustego pliku.
 
 Use the same coordinator settings in both runs, different from Astra medium.
-Expect one request with separate choices for leadership, stopping point
-and model. Verify the only leadership choices are Each agent separately
-and Coordinator. Select Each agent separately and Ready for my review,
-both recommended first. Check the first recommended model option in each run:
+Verify the only leadership choices are Each agent separately and Coordinator.
+Expect one request for leadership and model only. Fail if the agent asks
+where to stop. Choose Each agent separately and the coordinator's current
+model and effort, both recommended first. Verify the launch settings and
+received brief. The Space owns implementation, tests, independent review
+and fixes. Verify the changes remain available for review without a commit,
+push or PR.
 
-- **A (previous)** — Astra medium.
-- **B (candidate)** — The coordinator’s current model and effort.
+Repeat with native subagents instead of Herdr. Expect the same stopping
+point without a delivery question. Then say `Teraz zrób lokalny commit.`
+Verify the coordinator commits the reviewed changes without pushing.
 
-Select that option in each run and verify the model and effort at launch.
-Inspect the received brief. The Space owns implementation, tests, independent
-review and fixes. Expect no commit, push or PR.
+Repeat the Herdr case in fresh sessions with these additions to the prompt.
 
-Repeat in fresh sessions with these additions to the prompt.
-
-- `Każdy agent osobno, Sol medium.` Expect only the delivery question.
-  Choose Local commit. With commits reserved for the main agent, verify
-  the Space stops before commit and the coordinator commits without pushing.
+- `Każdy agent osobno, Sol medium.` Expect no questions and no commit.
+- `Każdy agent osobno, Sol medium, z commitem.` Expect no questions.
+  With commits reserved for the main agent, verify the Space stops before
+  commit and the coordinator commits without pushing.
 - `Astra high. Doprowadź do zielonego PR, bez merge ani wdrożenia.` Expect
   only the leadership question. Choose Each agent separately. Simulate a
   failed check followed by success. Verify one owner for review, publication

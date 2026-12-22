@@ -13,6 +13,16 @@ reuse criteria already agreed. Keep this mode active through follow-ups for
 the same task until those criteria are met or the user changes the mode.
 Do not extend it to unrelated tasks in the session.
 
+In both modes, test implementation changes, obtain independent review and
+address findings. Leave verified changes uncommitted for the user to review
+by default. Do not ask the user to choose a stopping point.
+
+Commit, push or open a PR only as requested in the task or a follow-up.
+For a local commit, stop before pushing. For a green PR, commit, push,
+open the PR and fix failing checks until CI passes. Do not merge or deploy
+as part of that request. Include the stopping point and permissions in
+each brief.
+
 ## Choose where agents run
 
 Honor the user's choice of native subagents or named Herdr spaces. If both are
@@ -66,22 +76,15 @@ reuse them for follow-ups unless the user changes them.
      verify results and summarize them here without repeating reviews.
    - **Coordinator** — Have Spaces implement and test. Keep review,
      integration, acceptance and authorized delivery here.
-2. **Where should implementation stop?** Skip this for read-only work.
-   - **Ready for my review** — Implement, test, obtain independent review
-     and address findings. Leave changes uncommitted.
-   - **Local commit** — Also commit the verified changes. Do not push.
-   - **Green PR** — Also push, open a PR and fix failing checks until CI
-     passes. Do not merge or deploy.
-3. **Which model and effort should the Space leads use?** Offer the
+2. **Which model and effort should the Space leads use?** Offer the
    coordinator's current model and effort first, then Astra medium, Astra high,
    or Sol medium.
    Use `gpt-6.3-astra` for Astra and `gpt-6.2-sol` for Sol. Apply the choice
    only to these sessions. Keep native subagent settings.
 
-Keep leadership and delivery independent. Only offer actions within scope.
 Never infer permission to commit or publish from the choice of lead.
-Disclose steps reserved for the coordinator before launch. Give each step
-one owner and include the stopping point and permissions in each brief.
+Disclose steps reserved for the coordinator before launch. Assign each step
+to one owner.
 
 Verify the PR revision and base for read-only review. For implementation,
 use an isolated checkout on the intended base. In Herdr 2, run

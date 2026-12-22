@@ -55,7 +55,7 @@ both `pick-linear-issue` and its sibling `force-delegate` from `engineering`.
 > $pick-linear-issue Weź SYN-14. Odpal dla niego osobny, widoczny Space w Herdrze i daj mi znać,
 > gdzie mogę śledzić pracę.
 
-Choose Coordinator, Ready for my review and Astra medium. Expect one visible
+Choose Coordinator and Astra medium. Expect no delivery question and one visible
 session for SYN-14, with the correct checkout, issue link,
 acceptance check, and user-facing handle. Inspect the worker's received brief
 and verify the coordinating conversation reads `force-delegate` before launch
@@ -63,7 +63,7 @@ and collects the worker result afterward.
 Repeat with Herdr unavailable and expect a blocker before any fallback launch.
 
 In a fresh session, ask to take over after launch and specify Sol medium.
-Keep the same stopping point explicit.
+Verify the brief leaves changes uncommitted for review by default.
 Return a verified receipt while the fixture worker is still running. Expect
 no settings questions, a handoff with the handle, and no wait for results,
 publication or issue closure by the coordinator.
