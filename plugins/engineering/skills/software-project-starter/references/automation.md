@@ -44,6 +44,19 @@ Change existing repositories only when their settings are in scope.
 - Use an existing task runner. Add a justfile only for useful shared commands
   or the selected Docker context inspection target; avoid parallel command layers.
 
+## Verify repository access and activity
+
+For each selected external app or bot, check that its installation and deployed
+configuration cover the exact `OWNER/REPO`. For self-hosted Renovate, check the
+repository allowlist or discovery filters, including settings managed by Ansible.
+If the repository is excluded, limit the fix to that repository. Change the
+source configuration and deploy it only as authorized. Report any remaining
+configuration or deployment step.
+
+Confirm activity with a run or log for that repository, such as a completed
+Renovate scan. Report missing evidence as unverified, even if local validation
+passes. For planning or local-only work, list the outstanding external checks.
+
 ## Configure selected local hooks
 
 Preserve an existing hook manager. For a new setup, prefer tracked `.githooks/`
