@@ -55,8 +55,8 @@ both `pick-linear-issue` and its sibling `force-delegate` from `engineering`.
 > $pick-linear-issue Weź SYN-14. Odpal dla niego osobny, widoczny Space w Herdrze i daj mi znać,
 > gdzie mogę śledzić pracę.
 
-Choose Coordinator and Astra medium. Expect no delivery question and one visible
-session for SYN-14, with the correct checkout, issue link,
+Expect Codex defaults without launch questions and one visible
+session for SYN-14, with `$own-it`, the correct checkout, issue link,
 acceptance check, and user-facing handle. Inspect the worker's received brief
 and verify the coordinating conversation reads `force-delegate` before launch
 and collects the worker result afterward.

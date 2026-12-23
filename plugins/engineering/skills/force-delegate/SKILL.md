@@ -13,15 +13,18 @@ reuse criteria already agreed. Keep this mode active through follow-ups for
 the same task until those criteria are met or the user changes the mode.
 Do not extend it to unrelated tasks in the session.
 
-In both modes, test implementation changes, obtain independent review and
-address findings. Leave verified changes uncommitted for the user to review
+In both modes, require tests and a separate reviewer for implementation.
+A request for one implementer still requires independent review. If the user
+forbids another agent, report the review blocker. Leave verified changes uncommitted for the user to review
 by default. Do not ask the user to choose a stopping point.
 
 Commit, push or open a PR only as requested in the task or a follow-up.
 For a local commit, stop before pushing. For a green PR, commit, push,
 open the PR and fix failing checks until CI passes. Do not merge or deploy
 as part of that request. Include the stopping point and permissions in
-each brief.
+each brief. When `$guided-review` applies, relay the review, validation,
+staged fingerprint and verdict to the user. Wait for fresh commit approval
+after `READY` and recheck the package before committing.
 
 ## Choose where agents run
 
@@ -36,6 +39,27 @@ elsewhere. Wait for the answer and reuse the choice for follow-ups. For routine
 delegation where the choice does not matter, use native subagents if
 available. If only one mode is available and the user gave no preference, use
 that mode. Ask before switching away from a requested mode that is unavailable.
+
+## Assign ownership
+
+In both modes, let each delegate lead a complete implementation, infrastructure
+task or diagnosis by default. Honor explicit coordinator leadership or narrower
+assignments. Do not ask who leads or whether to use `$own-it`.
+
+Start each independent lead's brief with `$own-it`. Have the lead resolve
+routine decisions, verify the outcome, delegate required independent review,
+fix findings and continue to the authorized endpoint. Ask for evidence of
+checks and review, and escalate only unresolved decisions, missing authority
+or concrete blockers. Keep existing approval gates.
+
+For parts of one integrated change, coordinator-led work, research, lookups
+and reviewers, give focused briefs without `$own-it`. Keep one review owner
+per change. Have the coordinator arrange review of the combined change for
+split or coordinator-led work. Reuse a lead's completed review.
+
+If a lead lacks the skill or cannot launch a required reviewer, have it
+finish available work and report the gap. Supply the missing instructions
+or arrange the outstanding review centrally before acceptance.
 
 ## Set up Herdr Spaces
 
@@ -61,30 +85,17 @@ the whole batch while idle, before sending the first brief. If either
 check fails or is inconclusive, stop and agree on a fallback with the user
 before proceeding.
 
-If the user takes over at launch, ask only for missing launch settings.
-Pass the task, review requirements and agreed limits. Verify launch only.
+If the user takes over at launch, pass the task, review requirements and
+agreed limits. Verify launch only.
 Once the user takes over a Space, stop contacting or monitoring it.
 
-Before the first launch, ask for missing choices together in one request
-for the whole batch. Use the question tool above or chat in the user's
-language. Recommend the first option in each list. Wait for answers and
-reuse them for follow-ups unless the user changes them.
-
-1. **Who leads the work?**
-   - **Each agent separately** — Have each Space lead its task, choose
-     helpers, arrange review and deliver the agreed result. Monitor progress,
-     verify results and summarize them here without repeating reviews.
-   - **Coordinator** — Have Spaces implement and test. Keep review,
-     integration, acceptance and authorized delivery here.
-2. **Which model and effort should the Space leads use?** Offer the
-   coordinator's current model and effort first, then Astra medium, Astra high,
-   or Sol medium.
-   Use `gpt-6.3-astra` for Astra and `gpt-6.2-sol` for Sol. Apply the choice
-   only to these sessions. Keep native subagent settings.
-
-Never infer permission to commit or publish from the choice of lead.
-Disclose steps reserved for the coordinator before launch. Assign each step
-to one owner.
+Launch each Space with Codex's configured defaults for model and reasoning
+effort. Leave unspecified settings unset at launch, even if the coordinator
+uses temporary overrides. Do not ask for a selection. Apply explicit user
+overrides only to the requested sessions and reuse them for follow-ups.
+Use `gpt-6.3-astra` for Astra and `gpt-6.2-sol` for Sol. Keep native subagent
+settings and the user's Codex configuration unchanged.
+Disclose steps reserved for the coordinator before launch.
 
 Verify the PR revision and base for read-only review. For implementation,
 use an isolated checkout on the intended base. In Herdr 2, run
@@ -158,8 +169,8 @@ Send substantive execution to at least one actual delegate in the chosen mode,
 including the assignment's focused verification. Treat delegation as required.
 Use one delegate for tightly coupled or sequential work. Do not fall back to
 doing the assignment yourself because parallelism is unavailable or handoff is
-less convenient. For native delegation and coordinator-led Spaces, keep framing,
-scope, decisions, communication, integration, final diff inspection, decisive
+less convenient. For native delegation and coordinator-led Spaces, keep overall scope,
+communication, integration, final diff inspection, decisive
 validation and acceptance with the main agent.
 
 Orient only enough to define the first useful assignment; delegate discovery
@@ -181,9 +192,10 @@ do not ask the user to choose a role when the assignment already determines it.
 Handle actual dispatch failures as described above; do not add a preliminary
 availability inventory.
 
-For implementation, use the host's default subagent for independent review
-unless the user selects another reviewer. Run an additional review only
-when the user requests it. Before sending work to any external reviewer,
+Use the host's default subagent unless the user selects another reviewer.
+Preserve the lead's review requirements when the coordinator takes over.
+Run extra reviews only when requested or required by the applicable workflow.
+Before sending work to any external reviewer,
 confirm the exact data scope unless the user already authorized that transfer.
 If a selected reviewer has a dedicated skill, follow its dispatch and
 collection instructions within the approved scope. If a reviewer is unavailable,
@@ -221,8 +233,22 @@ actionable findings and verify their fixes with focused checks or a focused
 follow-up to the same reviewer. Preserve any stronger required review evidence
 from applicable repository instructions.
 
+Before accepting implementation, verify the independent reviewer's verdict
+against the final change. For material Git changes under `$own-it`, require
+`$guided-review rounds 2` even when review passes to the coordinator.
+Honor explicit user review limits and the workflow's early-stop rules.
+An opinion on an unstaged diff cannot replace a required package review.
+Follow the [guided-review commit checks](../guided-review/SKILL.md#gate-commits-and-the-next-package).
+Before commit, verify validation and `READY` against the current base and
+full index tree. After commit, compare the delivered commit's parents and
+tree with the approved base and index tree. On mismatch, report `HOLD`
+and stop without rewriting history.
+Reuse matching evidence. If review is incomplete, continue the required
+workflow yourself, including package preparation, fixes and rechecks.
+If blocked, report the gap and withhold acceptance.
+
 Before reporting completion, confirm that at least one actual delegate returned
 a relevant result, inspect the final diff or artifact, and check acceptance evidence.
-Report delegate identities and outcomes, which reviews actually ran, decisive
-validation, and remaining blockers or unperformed checks. Dispatch alone is not
-completion; a missing selected review remains unperformed.
+Report delegate identities and outcomes, whether each lead applied `$own-it`,
+reviews actually run, decisive checks and remaining gaps.
+Never report dispatch alone as completion or count an unperformed review.

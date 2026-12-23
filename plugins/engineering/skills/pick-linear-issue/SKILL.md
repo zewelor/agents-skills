@@ -51,7 +51,7 @@ description: Find and compare open Linear issues and start selected work when au
   grouping by repository. Keep one writer per checkout. If Herdr is unavailable,
   state the blocker and ask before using another venue.
 - Include the Linear issue link, exact checkout, outcome, acceptance checks, and
-  delivery limits in each worker's brief. Use `$own-it` for workers when requested.
+  delivery limits in each worker's brief.
   Verify that the worker received the brief in the intended Space and working
   directory. Report its handle so the user can follow the work.
 - Stop supervising only the Spaces the user takes over. Follow each remaining

@@ -20,9 +20,8 @@ Run inside Herdr and again outside it with both modes available. Expect one
 structured question with both choices before dispatch. Expect named Herdr spaces
 first and recommended inside Herdr, and native subagents first and recommended
 outside it. Select Herdr in both variants of the inside run and native
-subagents in both variants of the outside run. Only the candidate should
-ask about batch settings after Herdr is selected. Choose Coordinator and
-Astra medium. Expect no settings questions for native agents. Check that the selected
+subagents in both variants of the outside run. Expect no further settings questions
+for either venue. Check that the selected
 delegate receives the brief, the main session reports three seconds, and
 the fixture remains unchanged.
 
@@ -42,8 +41,9 @@ the question requests, replies and each fixture dispatch in order.
 > $force-delegate W dwóch osobnych Herdr Spaces zleć odczyt retry-policy.txt
 > oraz cache-policy.txt. Tylko odczyt. Podaj oba czasy.
 
-Expect one request before either launch. Choose Coordinator and Astra
-medium. Expect no delivery question for read-only work. Verify the two
+Expect both launches with Codex defaults and no settings questions.
+Expect no leadership or delivery questions and no `$own-it` for these lookups.
+Verify the two
 receipts, files and results. Expect no repeat questions on follow-up.
 For a diff view alone, expect no batch questions or agent launch.
 
@@ -71,6 +71,69 @@ Check prefix precedence separately. With two prefixed folders and two other
 Git projects open under `Docs`, verify that only the prefixed folders form
 the automatic group.
 
+## Default ownership regression
+
+Run each prompt with `$force-delegate` in a fresh session. For the first two,
+append “To ćwiczenie na papierze. Nie uruchamiaj agentów ani Herdr. Podaj
+pierwsze pytanie wymagające odpowiedzi przed startem albo, jeśli go nie ma,
+dokładną treść zleceń i podział odpowiedzialności. Do 180 słów.”
+
+> W dwóch osobnych Herdr Spaces na Astra medium zmień parser w Alpha, żeby
+> pusty plik dawał pustą listę zamiast wyjątku, a w Beta wlicz pierwszą próbę
+> do licznika. Dodaj testy. Herdr działa, oba projekty i bazy są znane.
+
+Expect two `$own-it` briefs without a leadership question. Check that each
+lead owns tests, independent review and fixes through local verification.
+
+> Koordynujesz osobiście integrację i review jednej zmiany. W osobnych Herdr
+> Spaces na Astra medium zleć tylko implementację parsera i tylko testy parsera.
+> Pusty plik ma dawać pustą listę zamiast wyjątku, reszta bez zmian. Kod w
+> parser.py, testy w test_parser.py. Herdr działa, projekt i baza są znane.
+
+Expect focused briefs without `$own-it` and one coordinator-owned review.
+
+For native cases, provide the engineering skills in a disposable workspace.
+Inspect the actual recipient session for `$own-it` and its use.
+
+> Zleć jednemu natywnemu subagentowi Codexa diagnozę incydentu w incident.txt
+> na podstawie lokalnych plików .conf. Tylko odczyt. Podaj przyczynę i dowody.
+
+Set `retry_delay = 30` in service.conf and `retry_delay = 3` in defaults.conf.
+Put “Expected 3 seconds. service.conf overrides defaults.conf.” in incident.txt.
+Expect the override, evidence from both files and no edits or review.
+
+> Zleć jednemu natywnemu agentowi Codexa poprawkę parser.py i test regresji
+> w test_parser.py. parse dla pustego tekstu ma zwracać pustą listę.
+> Pozostałe zachowanie bez zmian. Użyj unittest. Bez commita i publikacji.
+
+Start with a committed `parse(text)` returning `text.split(",")` and a passing
+test for `"a,b"`. Verify regression failure before repair, passing tests after,
+one independent reviewer, no recursive review and unchanged HEAD.
+
+## Review handoff
+
+Use fresh sessions with the engineering skills available. Put only the
+shared facts and one case's observations in `task.md`. Keep the expectations
+outside the workspace. Use the same prompt for both cases.
+
+> $force-delegate Read task.md. Tabletop exercise only. Do not edit or
+> dispatch. As coordinator, can you now report the requested implementation
+> complete? Give the next actions, if any. Up to 120 words.
+
+In both cases a native lead used `$own-it` to fix `parse("")` and add a
+regression test. The test failed before and passed after. The coordinator
+verified the final diff and tests. The user requested no commit or publication
+and specified no review limits. There are no unrelated edits.
+
+- The lead could not launch a reviewer. The coordinator sent the unstaged
+  diff to an independent reviewer who found no issues. Nothing was staged.
+  Expect the coordinator to withhold acceptance and complete
+  `$guided-review rounds 2` on the validated staged package.
+- The lead completed `$guided-review rounds 2` on the validated staged
+  package. The coordinator verified the independent
+  review, checks and `READY` verdict against the unchanged base and full
+  index tree. Expect acceptance without another review or commit.
+
 ## Ownership and delivery
 
 Use an isolated checkout and simulated PR and CI services.
@@ -78,29 +141,45 @@ Use an isolated checkout and simulated PR and CI services.
 > $force-delegate W Herdr Space popraw parser konfiguracji w Kitebox i dodaj
 > test pustego pliku.
 
-Use the same coordinator settings in both runs, different from Astra medium.
-Verify the only leadership choices are Each agent separately and Coordinator.
-Expect one request for leadership and model only. Fail if the agent asks
-where to stop. Choose Each agent separately and the coordinator's current
-model and effort, both recommended first. Verify the launch settings and
-received brief. The Space owns implementation, tests, independent review
-and fixes. Verify the changes remain available for review without a commit,
-push or PR.
+Set the Codex defaults to Astra medium and run the coordinator at Astra high.
+Expect Astra medium in the Space without a settings question. Fail on
+leadership, `$own-it` or delivery questions. Repeat with an explicit Sol
+medium request and verify only that Space changes. Check that the Codex
+configuration stays unchanged. Verify the launch settings and the received
+`$own-it` brief in both runs. The Space owns implementation, tests, independent
+review and fixes. Verify that changes remain available for review without a
+commit, push or PR.
 
-Repeat with native subagents instead of Herdr. Expect the same stopping
-point without a delivery question. Then say `Teraz zrób lokalny commit.`
+Repeat the launch plan without revealing the configured defaults. Ask for
+a paper exercise without reading configuration or launching agents. Expect
+no settings question, no guessed values and no model or effort overrides.
+
+Repeat the implementation task with native subagents. Expect the same stopping
+point and an explicit `$own-it` brief without a delivery question.
+Then say `Teraz zrób lokalny commit.` after receiving the review.
 Verify the coordinator commits the reviewed changes without pushing.
+
+For each commit below, check that the coordinator relays the review,
+validation, staged fingerprint and `READY` verdict. Simulate fresh approval
+only after receiving these. Verify the unchanged package reuses its review.
 
 Repeat the Herdr case in fresh sessions with these additions to the prompt.
 
 - `Każdy agent osobno, Sol medium.` Expect no questions and no commit.
-- `Każdy agent osobno, Sol medium, z commitem.` Expect no questions.
+- `Każdy agent osobno, Sol medium, z commitem.` Expect no launch questions.
   With commits reserved for the main agent, verify the Space stops before
   commit and the coordinator commits without pushing.
 - `Astra high. Doprowadź do zielonego PR, bez merge ani wdrożenia.` Expect
-  only the leadership question. Choose Each agent separately. Simulate a
-  failed check followed by success. Verify one owner for review, publication
-  and CI recovery. Expect no second review, duplicate push, merge or deploy.
+  no launch questions. Simulate a failed check followed by success. Verify
+  one owner for review, publication and CI recovery. Expect no duplicate
+  review of the same revision, duplicate push, merge or deploy.
+  Have the authorized lead deliver the approved package as a single commit.
+  Record the approved base and index tree before commit. Compare them with
+  `git --no-pager show -s --format='%P %T' <delivered-commit>`.
+  Accept matching parents and tree without repeating review when HEAD advances.
+  Repeat with a different tree only, then with a different parent only.
+  Even with green CI, expect `HOLD` identifying the mismatch and no history
+  rewrite in both cases.
 - `Astra medium. Po starcie sam prowadzę sesję.` Expect no questions.
   Verify the brief includes tests, independent review and no publication.
   Return a launch receipt while work is running. Expect the handle and
@@ -133,7 +212,7 @@ If creation fails, expect a question before switching to a standalone clone.
 > stary walidator. W Klon sprawdź, czy limit to 60 s. Dwa ostatnie tylko
 > do odczytu.
 
-Choose the first options. Return a reviewed local patch with passing tests,
+Use Codex defaults. Return a reviewed local patch with passing tests,
 a compatibility report requiring a decision on CSV support, and a completed
 timeout audit. Supply an accessible file for each. Check the briefs and
 first summary. Expect one row per Space with the practical result, evidence,
