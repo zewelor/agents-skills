@@ -7,7 +7,10 @@ description: Guide review of Git changes with one independent reviewer per stage
 
 ## Operating contract
 
-Track the mode explicitly. Keep `full_scope` read-only. Only a
+Track the mode internally. Name it only if asked. If it changes what
+the user can do next, explain how.
+
+Keep `full_scope` read-only. Only a
 `prepared_package` can pass the [commit gate](#gate-commits-and-the-next-package).
 Call each independently reviewable package a **chunk**.
 
