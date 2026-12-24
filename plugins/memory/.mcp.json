@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "atuin_ai": {
+      "command": "atuin-ai",
+      "args": ["mcp"],
+      "required": false,
+      "enabled_tools": [
+        "atuin_threads_search",
+        "atuin_threads_list",
+        "atuin_threads_read"
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: recall
-description: Recall engineering decisions, lessons, experiments or exact commands from earlier sessions, including “Why did we change this?” and “Have we solved this elsewhere?” Set up or check agent memory, connect local conversations, sync a technical wiki or record a lesson on explicit request. Skip routine implementation and questions about current behavior alone.
+description: Recall engineering decisions, lessons, experiments or exact commands from earlier sessions, including “Why did we change this?” and “Have we solved this elsewhere?” Set up or check agent memory, diagnose missing Atuin Threads tools after a machine change, connect local conversations, sync a technical wiki or record a lesson on explicit request. Skip routine implementation and questions about current behavior alone.
 ---
 
 # Recall
@@ -22,8 +22,16 @@ operations during ordinary recall.
 - Use native memory for preferences and pointers. Give current instructions
   priority. Use the technical wiki for shared lessons and experiments.
 - For a past decision or session detail still missing from context and memory,
-  use `atuin_threads_search` on `atuin_ai` when available. Set `cwd` to the
-  relevant project for both search and list. Pass only IDs verified to belong
+  look for `atuin_threads_search` on `atuin_ai`, including deferred tools.
+  If missing or failing, say that Threads could not be checked, give the
+  observed reason and suggest `$memory:recall doctor`. Continue with other
+  evidence. Never substitute shell history for conversations.
+  Before querying, use verified setup or current session evidence to
+  confirm one isolated Threads server with only search, list and read.
+  If isolation is unknown, a duplicate exists or extra tools are exposed,
+  skip Threads and report the gap. Never probe history to establish trust.
+  Use search with the absolute project path as `cwd`. Scope
+  `atuin_threads_list` the same way. Pass only IDs verified to belong
   to that project to `atuin_threads_read`, never `latest`. Read only the
   excerpts needed. Never broaden the search or repeat other projects' paths
   or match counts. The filter can expose that metadata to the model. Skip

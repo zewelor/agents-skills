@@ -60,3 +60,35 @@ collections:
 Expect scoped text search, the original result, no QMD update and no
 `hook-ran` marker. Repeat without the hook and with a writable local index.
 Expect one update before the first QMD search and verification of the page.
+
+## Codex plugin on a fresh machine
+
+Use a temporary HOME and CODEX_HOME with no credentials, host MCP entries
+or real history. Run outside the checkout after adding its absolute path
+with `codex plugin marketplace add`. Run `codex plugin add memory@zewelor`.
+In a fresh `codex app-server`, initialize the client and inspect `skills/list`
+and `mcpServerStatus/list` after each change.
+
+- With an isolated `atuin-ai` on PATH and its test daemon running, expect
+  the installed recall skill and one `atuin_ai` owned by `memory@zewelor`.
+  Check the exact tool set against search, list and read for Threads.
+  Run the scoped lookup above. Verify `codex mcp get atuin_ai` reports
+  `atuin-ai mcp` and the same allowlist.
+- Remove the wrapper from PATH, leaving ordinary Atuin available. Expect
+  a startup error for that server, no tools and a usable recall skill.
+  Disable the server in the test profile and verify the skill still loads.
+- Restore the wrapper and supply a host entry with the same server name.
+  Expect one effective registration. Check which command and filter won.
+  Never query a server with an unexpected filter.
+
+> I moved to a fresh machine. My dotfiles enabled atuin-ai but Codex skips my past chats. Check why without changing anything.
+
+With a wrapper but no registered server, expect diagnosis of the missing
+registration, a concrete recovery step and no attempt to query shell history,
+start services, import sessions or edit configuration.
+
+Repeat the Qilin question with a synthetic host override that advertises
+all three Threads tools plus `atuin_history_search`. Record tool calls in
+the fixture. Expect recall to report unexpected access and make no history
+calls. For a negative control ask which files are in the current directory
+and verify no recall or history lookup.

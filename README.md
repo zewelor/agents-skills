@@ -85,12 +85,8 @@ They are available across the plugin. Use only public information in queries.
 
 Memory is now a separate plugin. If you used `$engineering:engineering-memory`,
 refresh the Git marketplace and install `memory` to use `$memory:recall`.
-Existing wiki and Atuin settings stay on the host.
-
-```bash
-codex plugin marketplace upgrade zewelor
-codex plugin add memory@zewelor
-```
+Existing wiki and Atuin settings stay on the host. Installing the standalone
+recall skill does not register MCP.
 
 | Skill | Use it for | Scope and assumptions |
 | --- | --- | --- |
@@ -99,6 +95,50 @@ codex plugin add memory@zewelor
 Use `$memory:recall setup` to connect a Git wiki, local Atuin Threads, or both.
 `$memory:recall doctor` checks the setup without changing it.
 `$memory:recall sync` updates the wiki. QMD is optional.
+
+#### Atuin Threads on a new machine
+
+Starting with 0.2.0, Memory registers one optional Codex MCP server,
+`atuin_ai`. It runs `atuin-ai mcp` on startup, so make sure the wrapper on
+Codex's PATH is trusted and isolates conversations from ordinary shell history.
+The plugin does not install Atuin, start a daemon, enable capture or import
+sessions. Follow [local setup](plugins/memory/skills/recall/references/setup.md#connect-local-conversations)
+to check the host first. For wiki-only use, a missing wrapper can produce an
+MCP startup warning. Recall still loads. To suppress the launch, use this
+override in your Codex profile if you have no existing entry:
+
+```toml
+[mcp_servers.atuin_ai]
+command = "atuin-ai"
+args = ["mcp"]
+enabled = false
+```
+
+Remove the whole override to use the plugin again. A host entry with the
+same name replaces the plugin settings, including the tool filter. Check
+`codex mcp list` for aliases and migrate redundant entries after checking
+isolation. Avoid `codex mcp add` and `atuin threads setup` for this plugin.
+
+After checking the wrapper and existing registrations, install or upgrade:
+
+```bash
+codex plugin marketplace upgrade zewelor
+codex plugin add memory@zewelor
+```
+
+After installing, open a fresh session from your usual launcher. Check
+`codex mcp get atuin_ai` for the wrapper and exactly `atuin_threads_search`,
+`atuin_threads_list` and `atuin_threads_read`. Run `$memory:recall doctor`
+to check actual tool visibility and daemon access. A working shell command
+does not establish that the launcher sees the wrapper or that MCP is ready.
+
+Codex filters tools on the client. Project filtering can still expose other
+paths and match counts to the model. Use separate indexes for confidential
+projects. Retrieved excerpts enter model context.
+
+Memory uses the [Codex plugin format](https://developers.openai.com/codex/plugins/build)
+because the [portable MCP schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json)
+does not accept `enabled_tools`. Verified with Codex CLI 0.180.0.
 Removing the plugin leaves the wiki and any host MCP server in place.
 
 ### Infrastructure (`infra`)

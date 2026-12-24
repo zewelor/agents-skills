@@ -15,13 +15,26 @@ Report configuration, available tools and actual probe results separately.
 - Check QMD configuration against the lookup rules in [Recall](../SKILL.md).
   If safe, run `qmd --version` from the wiki root. A shim on PATH alone
   does not establish that QMD works there.
-- For configured Threads, check isolation below before querying. Inspect
-  the service manager and compare the tools visible in Codex with the
-  allowlist. If safe, probe with a narrow project search following the Recall
-  privacy rules. Verify a minimal read only for a matching project ID.
-  Distinguish skipped by choice, unverified isolation, tool failure, successful
-  empty search and confirmed read. A connected server can still lack a
-  working daemon. A successful lookup cannot prove index completeness.
+- Check Threads unless explicitly skipped. Compare `codex plugin list`,
+  `codex mcp list` and `codex mcp get atuin_ai` in the launch profile
+  with the current session's tools. Report the first failing step and
+  the corresponding fix. Keep unrelated configuration private.
+  - **No registration.** A working wrapper or standalone skill alone
+    cannot register MCP. Check for enabled `memory@zewelor` 0.2.0 or later.
+    Suggest updating the marketplace, installing the plugin and reopening Codex.
+  - **Registered.** Expect one enabled `atuin_ai` running `atuin-ai mcp`
+    with only `atuin_threads_search`, `atuin_threads_list` and
+    `atuin_threads_read`. Check for host overrides and aliases. Flag any
+    extra access or duplicate and skip queries until resolved.
+  - **Tools missing.** Check wrapper and backing binary visibility in
+    Codex's launch environment, including GUI PATH, and MCP startup errors.
+    Distinguish intentional opt-out from a failed launch or stale session.
+  - **Tools visible.** Verify isolation below and inspect service status
+    before probing. If safe, run a narrow scoped search following
+    [Recall](../SKILL.md) and a minimal read only for a matching project ID.
+    Report unverified isolation, daemon failure, empty results and confirmed
+    reads separately. Tool discovery works even with a stopped daemon.
+    A successful lookup cannot prove index completeness.
 
 ## Set up memory
 
@@ -74,17 +87,12 @@ pages for recall and flag uncertain freshness.
    updates and daemon autostart there. Leave regular Atuin untouched.
 3. For an authorized local setup, enable Threads and the daemon there and
    run `atuin daemon start` as a supervised service in that environment.
-   Keep one registration in Codex's `config.toml`. With a clean parent
-   environment and no wrapper, use the absolute Atuin binary
-   as `command`, set `args = ["mcp"]` and supply the isolated environment
-   under `[mcp_servers.atuin_ai.env]`. Apply this client-side filter in Codex
-   and check for duplicate registrations that bypass it.
-
-   ```toml
-   [mcp_servers.atuin_ai]
-   enabled_tools = ["atuin_threads_search", "atuin_threads_list", "atuin_threads_read"]
-   ```
-
-4. Verify with the checks above. Uninstalling the plugin leaves the host
-   registration and service in place. Disable them only on request and
-   preserve local data.
+   Expose the verified wrapper as `atuin-ai` on Codex's PATH.
+   Never fall back to plain `atuin mcp` or run `atuin threads setup`.
+4. Use the plugin's registration. A host `[mcp_servers.atuin_ai]` overrides
+   it, including its allowlist. Check aliases too. With authorization,
+   migrate redundant entries after verifying the wrapper preserves their
+   isolation. Preserve intentional overrides and opt-outs. Never add a
+   second server. For wiki-only use, leave Threads unused.
+5. Verify in a new session with the checks above. Removing the plugin
+   leaves host entries, services and data intact.
