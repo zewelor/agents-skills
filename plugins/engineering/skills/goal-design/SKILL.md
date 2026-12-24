@@ -43,6 +43,10 @@ observation. Do not require a positive finding or claim certainty from absence.
 
 ## Challenge the draft
 
+- Challenge requirements you inferred. Consider what the simplest existing
+  workflow would cost the user. Keep additional guarantees only when justified
+  by a stated need, an existing contract, or an observed failure. When exploring
+  alternatives, revisit the assumptions they share.
 - Identify plausible ways an agent could satisfy the wording while missing the
   user's need: weaken a check, optimize a proxy, ignore relevant inputs, replace
   observation with inference, or produce an artifact without verifying it.
