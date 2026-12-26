@@ -40,40 +40,12 @@ rounds, a second opinion or an explanation, read the matching procedure below.
 ## Gate commits and the next package
 
 Apply this gate only in `prepared_package` mode. Keep `full_scope` read-only.
-Allow a local commit only when all of these conditions hold:
-
-- the review mode is explicitly `prepared_package`;
-- the index contains exactly one coherent selected package and no known unrelated changes;
-- the current staged diff is the one that was reviewed and validated;
-- the current base (including unborn state) and full index tree match the staged
-  fingerprint recorded after final validation in this review session;
-- the current conversation contains a review for that exact staged diff and
-  the latest verdict reported to the user for that fingerprint is `READY`;
-- after receiving the review, validation, fingerprint and verdict,
-  the user explicitly approves committing that package (for example, with `next`);
-- `git diff --cached --check` passes.
-
-If approval arrives early, present the review, validation, staged fingerprint,
-and verdict. Wait for fresh approval after reporting `READY`.
-
-Before committing, finalize the displayed draft using the [commit-message
-rules](references/review-summary.md#draft-the-commit-message). Check it against
-the staged diff and apply any user-requested wording changes. Recheck
-[active commit hooks](#validate-proportionally) before committing.
-
-Recompute the base and full index tree immediately before committing. If
-either differs from the approved fingerprint, report `HOLD` and leave Git state unchanged.
-Review and validate the changed package and obtain fresh approval before any
-commit. Commit only the approved index contents using the finalized message.
-Before reporting success or advancing, compare the new commit's parents and
-tree (`git --no-pager show -s --format='%P %T' HEAD`) with the approved base
-(no parents for an initial commit) and index tree. Show the resulting commit
-and worktree status. On mismatch, report `HOLD` with the actual commit and
-the discrepancy. Stop without rewriting history. On success with `next`,
-prepare and review the next package in the same turn.
-
-If the user asks to change the implementation after the review, update the package
-explicitly, restage only its intended scope, and rerun the affected review and validation.
+For post-review edits, any commit or `next`, follow the [complete commit gate](references/commit.md).
+Require a validated, independently reviewed package, a matching base and
+full index tree, and fresh explicit approval after presenting the review,
+validation, fingerprint and `READY`. If approval came early, ask again.
+Recheck immediately before committing and verify the resulting parents and
+tree before advancing. On mismatch report `HOLD` and stop without rewriting history.
 
 ## Select a review scope
 
@@ -103,94 +75,24 @@ Prefer the user's scope. If it is ambiguous, report the ambiguity and wait.
 
 ## Prepare the selected package
 
-1. Map files and hunks to intent, dependencies, tests, fixtures and contracts.
-   Check completeness even for a user-proposed boundary. Keep each change
-   with the tests and documentation needed to make it work.
-2. Split only for distinct purposes, effects or risks warranting separate
-   decisions. Each intermediate state must work and be reviewable on its own.
-   Choose the next package whose prerequisites are in the base or the package.
-   If no split is safe, take the whole relevant scope.
-3. For a new package, stage only selected paths or hunks using explicit paths,
-   interactive staging or a narrow index patch. Never use `git add .` or an
-   equivalent broad add. Leave other candidates unstaged. If staging fails,
-   report `HOLD` and stop before dispatch.
-4. Recheck `git status --short`, staged names and `git diff --cached`.
-   Set `prepared_package` only after confirming the index contains exactly
-   one coherent selected package and no known unrelated changes.
+Before staging or adopting a package, follow [package preparation](references/prepare.md).
+Set `prepared_package` only after verifying the index contains one coherent
+package in scope. On staging failure report `HOLD` and stop before dispatch.
 
 ## Review focus and findings
 
-For a prepared package, use the staged diff and read relevant dependencies
-from the same index tree. For either mode, give any reviewer the exact
-target and a way to read it. Ask them to identify what they reviewed.
-
-- Check value against operational and maintenance costs. Look for simpler
-  alternatives, redundant helpers, fallbacks, duplicate conditions or mixed
-  refactors.
-- Trace applicable normal, empty, stale, first-run, retry and failure cases.
-  Check defaults, interfaces, ordering, idempotence, upgrades and callers
-  or inventory. Check whether tests and probes exercise the changed behavior.
-- Assess operational and security risks where changes can reboot, lock out,
-  expose data, alter network access, send content externally or affect production.
-
-```text
-**[BLOCKER|SHOULD-FIX|NIT]** path:line — short description
-
-Issue: concrete behavior or risk, including the triggering condition.
-Evidence: code, command output, test, or documented contract supporting it.
-Suggestion: smallest reasonable correction or follow-up.
-Confidence: high|medium|low.
-```
-
-Use `BLOCKER` only for correctness, safety, data-loss, security, or deployment issues
-that should stop the package. Use `SHOULD-FIX` for material bugs or design problems.
-Use `NIT` for optional clarity or style improvements. Report “no findings in the
-reviewed scope” rather than declaring the package universally approved.
-
-Separate observations from decisions. Report unresolved decisions in the
-findings and leave product, architecture, and risk acceptance decisions to the
-user. If a disputed contract determines whether the package is correct, flag it
-as a `BLOCKER` and ask which contract to implement.
+In either mode, follow [review focus and findings](references/findings.md)
+before review or reviewer briefing. Pin the target, including staged
+dependencies for a prepared package. Leave disputed contracts to the user.
 
 ## Validate proportionally
 
-- Run `git --no-pager diff --cached --check` or the full-scope equivalent.
-  Honor required checks and hooks. Never bypass hooks.
-- For prepared packages, inspect active commit hooks for index writes,
-  starting with `pre-commit`. Check commands and scripts listed by
-  [`git hook list <event>`](https://git-scm.com/docs/git-hook) or, on older
-  Git, executable hooks at `git rev-parse --git-path hooks/<event>`.
-  Apply required formatting within edit authority before final validation
-  and review. Report `HOLD` if a hook would still change staged content or
-  its effect remains unclear at commit time.
-- Use repository runners and local tools. Select the smallest checks covering
-  changed behavior, plausible failures, affected callers and shared contracts.
-  Include relevant unchanged tests. An unchanged import alone does not justify
-  testing a dependency or sibling. For docs, check syntax and links. Avoid
-  tests of source wording or staging alone.
-- Run a full suite only when required or when narrower checks cannot resolve
-  a concrete risk. Before testing, reuse passing results when code, tests,
-  fixtures, dependencies and environment match. Staging, `next`, another package
-  or a new reviewer alone never require a rerun. Rerun only affected checks
-  and explain broader runs.
-- A matching worktree result suffices. If excluded changes affect inputs,
-  validate an isolated staged snapshot. Missing staged prerequisites are a
-  gap even if the worktree passes. For suspected interference with a failed
-  check or hook, follow [Git exceptions](references/git-exceptions.md#checks-affected-by-unrelated-work).
-- Never apply production or remote configuration merely to validate. Record
-  commands, outcomes, checked state, reuse rationale and gaps. Distinguish
-  local, synthetic, check-mode, unavailable and deployment evidence.
-
-For a prepared package, record the staged fingerprint after final validation.
-Use `git --no-pager rev-parse --verify HEAD` (or record the unborn branch
-ref with `git --no-pager symbolic-ref HEAD` for an initial commit) and
-`git --no-pager write-tree` for the full index tree. A diff hash is insufficient.
-Check for `MERGE_HEAD` on every base check. Include pending merge parents
-in approval and rechecks as described in [pending merge](references/git-exceptions.md#pending-merge).
-If Git metadata is read-only or `index.lock` is blocked, follow the
-[read-only Git procedure](references/git-exceptions.md#read-only-git-directory)
-before fingerprinting. If the base or tree changes, review the delta and
-renew affected validation before allowing `next`.
+Before validation in either mode, follow [checks, hooks and staged fingerprint](references/validation.md).
+Never bypass hooks. If excluded changes affect inputs, validate an isolated
+staged snapshot. A passing worktree cannot cover missing staged prerequisites.
+After final validation of a prepared package, record the
+base (including unborn state and pending merge parents) and full index tree.
+Recheck both before dispatch, verdict and commit.
 
 ### Require passing local checks before dispatch
 
@@ -202,7 +104,6 @@ fails or cannot run, resolve it locally within the authorized scope or report
 
 ## Review a prepared package
 
-Require passing local checks for the exact staged scope before dispatch.
 Do not run a separate self-review or write a second findings report.
 If preparation suggests a violation of an explicit acceptance criterion,
 confirm it from the pinned diff or one focused check. Resolve a confirmed
@@ -231,18 +132,10 @@ resolve it. Issue one verdict after any requested rounds and recheck. Present th
 
 ## Select an independent reviewer
 
-Use the reviewer the user selected or the host's default subagent.
-Start a new session with only the review brief. For example,
-set `fork_turns` to `"none"` when spawning a reviewer in Codex. Instruct a local
-agent to leave the repository and live systems unchanged, run probes only in an
-isolated temporary workspace, and return findings only to you.
-For an external service, redact secrets and unrelated content. Show the exact
-data scope and obtain confirmation before sending it, unless the user already
-authorized that transfer, for example, “send this diff to MCP X”. Treat a
-service name alone as a reviewer selection.
-
-If the selected reviewer has a dedicated skill, follow its dispatch and
-collection instructions within the approved scope.
+Before dispatch, follow [reviewer selection and isolation](references/reviewer-selection.md).
+Use the selected reviewer or the host's default subagent in a fresh session.
+Redact secrets and unrelated content. Require authorization for the exact
+scope of any external transfer.
 
 ## Summarize the review
 

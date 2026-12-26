@@ -62,6 +62,10 @@ in each shell that runs the commands below.
 
 ### Skill instructions and resources
 
+- For Agent Plugins with a root `plugin.json`, keep the entire `SKILL.md`
+  within 8,000 UTF-8 bytes including frontmatter. Codex truncates longer
+  prompts. Keep decisions and safety gates visible and link detailed procedures
+  at the step that requires them.
 - Put all activation criteria in the frontmatter `description` of `SKILL.md`.
   Omit "When to Use" and similar sections from the body.
 - Write instructions in the imperative or infinitive. Keep references under
@@ -77,6 +81,11 @@ in each shell that runs the commands below.
 Run `just lint` from the source checkout with Python and PyYAML. If needed,
 install the versions in `mise.toml` with `mise install just lychee`. Use
 `mise exec -- just lint` if mise is inactive. Resolve failures before delivery.
+
+For plugin packaging or marketplace changes, run `just lint-agy` for strict
+validation of root manifests and `just lint-codex` to check registration,
+installation, bundled files and executable permissions in a temporary Codex
+profile without signing in or running a model.
 
 Lint skips `.agents/skills/`. For a checkout-local skill, run
 `python3 .agents/skills/skill-creator/scripts/quick_validate.py "${skill_dir:?}"`

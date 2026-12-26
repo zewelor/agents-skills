@@ -30,29 +30,9 @@ keep audit-only work read-only and reuse authorization already given.
 
 ## Keep dependency metadata beside the version
 
-- Prefer built-in managers and suitable maintained presets. Avoid duplicate custom
-  extraction for dependencies already detected, including supported Docker image references.
-- For missed versions, prefer a shared comment-driven regex manager over separate
-  managers tied to individual variable names. Share a manager across declarations
-  with compatible syntax; keep distinct formats separate when that is clearer.
-- Place `# renovate:` metadata immediately above its version declaration. Capture
-  `datasource`, `depName` or `packageName`, and `currentValue`; support optional
-  `versioning` and `extractVersion` where the dependency requires them. Preserve
-  custom datasource configuration and nonstandard version handling.
-- Configure matching file paths and the annotation grammar together. Treat comments
-  as inputs to that manager, not as automatic Renovate support. Document supported
-  field order and quoting; match the adjacent declaration without consuming unrelated values.
-- Use RE2-compatible expressions and account for whole-file matching. Verify exact
-  capture and template behavior in the [regex manager documentation](https://docs.renovatebot.com/modules/manager/regex/)
-  before extending the grammar.
-
-Use an annotation like this for an otherwise undetected Dockerfile argument;
-adapt the manager to the actual file format:
-
-```dockerfile
-# renovate: datasource=pypi depName=ansible-core
-ARG ANSIBLE_VERSION=2.20.0
-```
+Prefer native detection and maintained presets. Before adding or changing
+extraction, especially for missed versions or comment annotations, follow
+[manager and metadata rules](references/dependency-metadata.md).
 
 ## Keep update policy in package rules
 
@@ -103,20 +83,8 @@ ARG ANSIBLE_VERSION=2.20.0
   to follow LTS schedules with `ignoreUnstable: true`. Add `allowedVersions`
   when the project must stay on a specific LTS major.
 
-## Trace repeated CI on update branches
-
-- For several green runs for the same update, map the runs to their head SHAs
-  and compare commit parents and patches. If the patch is unchanged and the
-  parent advances, check when each branch update was pushed against the
-  effective `schedule` and `timezone`. Inspect the resolved
-  `updateNotScheduled` (default `true`) and automerge mode before changing policy.
-- Consider `updateNotScheduled: false` for updates whose branch processing must
-  stay inside the schedule. Allow time for CI queueing and execution and, with
-  `automergeType: branch`, for another Renovate run to observe success and
-  merge. Verify whether the deployed version's update gate already defers
-  branch automerge before adding a separate `automergeSchedule`. If the bot
-  misses the window, the merge may wait for the next one. Base changes inside a
-  window can still cause rebases.
+For repeated CI runs on update branches, [trace rebases, schedules and
+automerge](references/repeated-ci.md) before changing update policy.
 
 ## Verify the result
 

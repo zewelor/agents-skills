@@ -5,18 +5,15 @@ description: Delegate a task to native subagents or named Herdr Spaces with a cl
 
 # Force Delegate
 
-Apply this mode to the supplied task, or the active task when no argument is
-given. If neither identifies a task, ask what to accomplish. Infer the expected
-result and completion criteria from the request and conversation. Ask for a
-definition of done only when material acceptance criteria remain unclear;
-reuse criteria already agreed. Keep this mode active through follow-ups for
-the same task until those criteria are met or the user changes the mode.
-Do not extend it to unrelated tasks in the session.
+Use the supplied task or, if omitted, the active task. Ask what to accomplish
+if neither is clear. Infer the outcome from the request and conversation.
+Reuse agreed criteria and ask only about material gaps. Keep this mode for
+the same task and follow-ups until completion or a user-requested mode change.
 
 In both modes, require tests and a separate reviewer for implementation.
 A request for one implementer still requires independent review. If the user
-forbids another agent, report the review blocker. Leave verified changes uncommitted for the user to review
-by default. Do not ask the user to choose a stopping point.
+forbids another agent, report the review blocker. By default leave verified
+changes uncommitted for user review. Do not ask the user to choose a stopping point.
 
 Commit, push or open a PR only as requested in the task or a follow-up.
 For a local commit, stop before pushing. For a green PR, commit, push,
@@ -27,6 +24,8 @@ staged fingerprint and verdict to the user. Wait for fresh commit approval
 after `READY` and recheck the package before committing.
 
 ## Choose where agents run
+
+For a Herdr diff view alone, open it and stop without questions or dispatch.
 
 Honor the user's choice of native subagents or named Herdr spaces. If both are
 available and the choice matters for this task, ask once before dispatching.
@@ -61,107 +60,10 @@ If a lead lacks the skill or cannot launch a required reviewer, have it
 finish available work and report the gap. Supply the missing instructions
 or arrange the outstanding review centrally before acceptance.
 
-## Set up Herdr Spaces
-
-Skip this section for native subagents. Follow the installed Herdr skills.
-For a diff view alone, open the view and stop without questions or dispatch.
-
-Keep related workers in separate Spaces, including read-only and follow-up
-work across repositories. Group them under a common task Space when possible.
-When choosing labels, use short names within a group (`Alpha`, `Beta`)
-and a shared task prefix otherwise (`Docs · Alpha`, `Docs · Beta`).
-
-In Sheprd, open or reuse the shared task folder as a Space. Preserve
-checkout paths and sidebar settings. Count only open direct children,
-once per checkout. Keep linked worktrees under their source projects
-and exclude them from the count. Configured groups take precedence.
-With automatic grouping, two or more directories prefixed with the parent
-name and an underscore (`Docs/Docs_alpha`, `Docs/Docs_beta`) form the group.
-Otherwise at least two Git projects group together.
-
-Check the visible hierarchy after opening the Spaces. Report any mismatch.
-When grouping is required, check support before opening Spaces and verify
-the whole batch while idle, before sending the first brief. If either
-check fails or is inconclusive, stop and agree on a fallback with the user
-before proceeding.
-
-If the user takes over at launch, pass the task, review requirements and
-agreed limits. Verify launch only.
-Once the user takes over a Space, stop contacting or monitoring it.
-
-Launch each Space with Codex's configured defaults for model and reasoning
-effort. Leave unspecified settings unset at launch, even if the coordinator
-uses temporary overrides. Do not ask for a selection. Apply explicit user
-overrides only to the requested sessions and reuse them for follow-ups.
-Use `gpt-6.3-astra` for Astra and `gpt-6.2-sol` for Sol. Keep native subagent
-settings and the user's Codex configuration unchanged.
-Disclose steps reserved for the coordinator before launch.
-
-Verify the PR revision and base for read-only review. For implementation,
-use an isolated checkout on the intended base. In Herdr 2, run
-`sheprd worktree create BRANCH --base BASE --yes --json` from the project's Space.
-Keep its generated name and report the branch and Space ID. This command
-does not accept `--label`.
-Before dispatch, match the new Space and path to a `linked: true` entry in
-`sheprd worktree list --json` and confirm the path appears in the project's
-`git worktree list --porcelain`. If creation or verification fails, stop
-and ask before falling back to a standalone clone.
-
-Follow the dispatch rules below. Verify receipt, working directory, model
-and effort. Report handles and any failed launches or mismatches.
-Ask before substituting a model.
-
-Ask each Space for a plain-language outcome, key checks, a direct link
-to the changes, PR or report, and any pending decision. For a batch,
-use one short row per Space with the project, status, linked result,
-evidence and any decision left to the user. Describe the outcome
-(e.g. ready for review, needs a decision, audit complete) and actual
-publication state. Verify Markdown links and use absolute local paths.
-If no artifact exists, link the relevant source or say what is missing.
-
-Limit each follow-up to the Spaces it concerns.
-Before further edits or publication, check current
-ownership, revision and any existing PR to avoid duplicating work.
-Change models in place and verify the new settings. For a closed session,
-use its history and disclose any unavailable change. Never launch a
-replacement just to switch models or rewrite a summary. For a request
-about remaining work, show only unresolved items.
-
-## Finish temporary Herdr 2 Spaces
-
-For Herdr 2, record the host, Space ID and path at launch. When work moves
-to another clone or temporary directory, ask the worker to return each
-task-created path, the exact result to integrate and any remaining changes.
-Keep cleanup with the coordinator.
-
-After verifying integration and required delivery, account for each copy.
-Keep all affected resources for review, an open PR, unmerged or pending
-changes, user takeover, active work, or uncertain ownership or safety.
-Preserve both branches and any shared or pre-existing resources.
-
-Verify each copy against the accepted revision. Distinguish delivered changes
-from remaining edits. For a staged patch, compare the index with the accepted
-files and check separately for unstaged and untracked changes. In the handoff
-or final report outside the temporary directories, record the host, paths,
-accepted commit and the actual matching tree or patch hash. For an index
-comparison, include the matching tree ID or the staged files’ blob IDs.
-
-Remove only authorized, disposable task directories and verify removal.
-Preserve standalone clones for separate authorization. Keep a Space open if
-its checkout is dirty or contains another checkout. Report retained paths
-and blockers. Limit Space and worktree cleanup to those created for this task.
-
-For a linked worktree, follow [$cleanup-worktree](../cleanup-worktree/SKILL.md)
-for that checkout only. Keep its Space open for removal. In Herdr 2, leave
-the Sheprd deletion dialog for the user to confirm. If the procedure is
-unavailable or blocked, preserve the Space and report what remains.
-
-For a Space without a task worktree, run all steps from another Space on
-the same verified host. Match the launch record with `sheprd space list --json`
-and check that all terminals are idle. Proceed only if
-`sheprd space close <id> --dry-run` identifies that Space alone. Run
-`sheprd space close <id>` without force and verify closure in the same list.
-Leave the checkout intact.
+For Herdr, follow [Space setup and handoff](references/herdr.md) before
+launch, follow-ups and reporting. For Herdr 2, also read [cleanup](references/herdr-cleanup.md)
+before launch to record ownership and again before removal. Keep cleanup
+with the coordinator. Stop monitoring or contacting a Space on user takeover.
 
 ## Delegate execution
 
@@ -220,32 +122,11 @@ diffs, and perform the decisive checks. Fix small integration defects directly;
 send substantive gaps back as focused follow-ups. Do not rerun every worker
 check without a new failure, change, or unresolved concern.
 
-For implementation, have only the review owner start the selected independent
-reviewer in a fresh session with the stable combined result and requirements.
-Instruct the reviewer to leave the repository and live systems unchanged, run
-probes only in an isolated temporary workspace, and return findings only to the
-review owner.
-Keep the implementer's conclusions out of the brief. For example, set `fork_turns` to
-`"none"` when spawning a reviewer in Codex.
-Run any user-selected extra review independently as well; that explicit choice
-permits an additional reviewer beyond the usual one broad review. Resolve
-actionable findings and verify their fixes with focused checks or a focused
-follow-up to the same reviewer. Preserve any stronger required review evidence
-from applicable repository instructions.
-
-Before accepting implementation, verify the independent reviewer's verdict
-against the final change. For material Git changes under `$own-it`, require
-`$guided-review rounds 2` even when review passes to the coordinator.
-Honor explicit user review limits and the workflow's early-stop rules.
-An opinion on an unstaged diff cannot replace a required package review.
-Follow the [guided-review commit checks](../guided-review/SKILL.md#gate-commits-and-the-next-package).
-Before commit, verify validation and `READY` against the current base and
-full index tree. After commit, compare the delivered commit's parents and
-tree with the approved base and index tree. On mismatch, report `HOLD`
-and stop without rewriting history.
-Reuse matching evidence. If review is incomplete, continue the required
-workflow yourself, including package preparation, fixes and rechecks.
-If blocked, report the gap and withhold acceptance.
+For implementation, follow [independent review and acceptance](references/review.md)
+before reviewer dispatch, acceptance or commit. Only the review owner may
+dispatch the reviewer. Require `$guided-review rounds 2` for material Git changes under
+`$own-it`, including handoffs. Honor explicit limits and early stops.
+Withhold acceptance if required review is incomplete.
 
 Before reporting completion, confirm that at least one actual delegate returned
 a relevant result, inspect the final diff or artifact, and check acceptance evidence.

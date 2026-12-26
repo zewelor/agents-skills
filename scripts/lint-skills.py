@@ -7,6 +7,10 @@ from pathlib import Path
 import yaml
 
 
+# Codex 0.180.0, codex-rs/ext/skills/src/{host_prompt,render}.rs.
+MAX_SKILL_PROMPT_BYTES = 8_000
+
+
 validate_skill = runpy.run_path(
     '.agents/skills/skill-creator/scripts/quick_validate.py'
 )['validate_skill']
@@ -75,7 +79,14 @@ def lint_skill(directory):
     if directory.parts[0] == 'plugins':
         plugin = directory.parent.parent
         manifest = plugin / 'plugin.json'
-        if not manifest.is_file():
+        if manifest.is_file():
+            size = skill.stat().st_size
+            if size > MAX_SKILL_PROMPT_BYTES:
+                yield (
+                    f'{skill}: {size} bytes exceeds the Codex Agent Plugin limit '
+                    f'of {MAX_SKILL_PROMPT_BYTES} bytes. Move details to linked references.'
+                )
+        else:
             manifest = plugin / '.codex-plugin/plugin.json'
         plugin_name = json.loads(manifest.read_text())['name']
         references.append(f'${plugin_name}:{directory.name}')

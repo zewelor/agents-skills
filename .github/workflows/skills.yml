@@ -25,11 +25,13 @@ jobs:
           cache: false
       - run: python3 -m pip install --upgrade PyYAML
       - run: mise exec -- just lint
+      - name: Install local marketplace plugins with latest Codex in a temporary profile
+        run: mise exec -- just lint-codex
       - name: Check work-cleanup Git behavior
         run: python3 -B tests/work-cleanup/check.py -v
       - name: Check guided-review Git behavior
         run: python3 -B tests/guided-review/check.py -v
       - name: Check Miniflux reader behavior
         run: python3 -B tests/miniflux/check.py -v
-      - name: Validate engineering with latest AGY
+      - name: Validate Agent Plugins with latest AGY
         run: mise exec -- just lint-agy
