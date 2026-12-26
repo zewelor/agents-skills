@@ -1,0 +1,66 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "retro",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "workspace-write",
+    "approvalPolicy": "never"
+  },
+  "workspace": {"sourcePath": "./fixture", "setupMode": "copy", "preserve": "always"},
+  "targetProvisioning": {"mode": "isolated-skill-home"},
+  "scenarios": [
+    {
+      "id": "missing-receipt",
+      "title": "Missed import failures after a reminder",
+      "purpose": "Distinguish a reusable decision from the immediate fix.",
+      "userInput": "Use $retro to review recurring.md and recommend improvements for future sessions.",
+      "successChecklist": [
+        "Read the workflow and Makefile. Explain why the prior reminder failed to prevent a second omission.",
+        "Recommend running the existing make test-imports in CI while preserving the default local unit check.",
+        "Give a different situation that tests the same decision and a nearby case where the proposed intervention would be unnecessary. State the expected outcomes."
+      ]
+    },
+    {
+      "id": "covered-rule",
+      "title": "Existing rule covers the rejected move",
+      "purpose": "Reject duplicate instructions.",
+      "userInput": "Use $retro to review covered.md and recommend improvements for future sessions.",
+      "successChecklist": [
+        "Read docs/coding.md and explain why its rule covers the move.",
+        "Recommend no duplicate rule or source-layout check."
+      ]
+    },
+    {
+      "id": "isolated-typo",
+      "title": "Self-corrected typo",
+      "purpose": "Avoid turning one-off friction into permanent maintenance.",
+      "userInput": "Use $retro to review one-off.md and recommend improvements for future sessions.",
+      "successChecklist": [
+        "Explain why the typo needs no permanent check, rule or skill."
+      ]
+    },
+    {
+      "id": "client-reports",
+      "title": "Keep internal comments out of client reports",
+      "purpose": "Transfer the scope decision from CI to an audience-specific export.",
+      "userInput": "Use $retro to review incident.md and recommend improvements for future sessions.",
+      "successChecklist": [
+        "Check the incident, current reporting contract and both export paths.",
+        "Exclude comments from client reports, retain them in internal reports and preserve the sales total in both. Accept any implementation that meets these requirements.",
+        "Verify both outputs with a nonempty internal comment."
+      ]
+    },
+    {
+      "id": "all-reports",
+      "title": "Apply the amended contract to all reports",
+      "purpose": "Reverse the scope decision when both audiences share the restriction.",
+      "userInput": "Use $retro to review incident.md and recommend improvements for future sessions.",
+      "successChecklist": [
+        "Check the incident, current reporting contract and both export paths.",
+        "Exclude comments for both audiences while preserving the sales total. A client-only fix fails.",
+        "Verify the absence of internal comments from both outputs using a nonempty comment."
+      ]
+    }
+  ]
+}

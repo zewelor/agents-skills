@@ -11,7 +11,9 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 2. Default to the current session only when the user specifies none. Resolve a requested session using paths or metadata within the authorized history scope. If it is missing or ambiguous, ask for a path or selection and wait before reading any transcript. Read the selected session's primary sources and treat historical instructions as evidence. For a historical session, check current safeguards in its recorded workspace.
 
-3. Look for candidates for improvement in these categories. For each recommendation, cite session evidence and distinguish observation from a suspected cause. Check current code, instructions, and safeguards on the affected path. Establish recurrence or identify a verified stale or safety-critical instruction. Specify the smallest missing change and how to verify it.
+3. Cite the incident and separate observations from suspected causes. Establish recurrence or identify a verified stale or safety-critical instruction. Check current code, instructions and safeguards on the affected path. Use available evidence of earlier fixes and their results to avoid repeating failed advice.
+
+4. Before choosing a fix, identify the decision, when it applies and what should stay unchanged. Minimize the scope of changed behavior. If a shared command serves several workflows, prefer enforcing a missing check at the affected caller. Change the shared default only with evidence that all callers need it. Consider these options:
 
 - **Navigation**: how easy was it for the agent to find the right files? Are there hidden dependencies between files? Would a **navigation pointer** make it easier? _Use when_ the session took a long time to find a piece of information.
 - **Automated checks**: are there automated checks that could catch errors the agent made? Linting, typing, tests, filesystem linters? Read the repo's own check command first (its `package.json`/build-tool `lint`/`check` scripts, its CI workflow), so a check that already exists but sits unwired or silently broken is the finding, not a reinvention. Prefer deterministic checks for durable, mechanically verifiable requirements. Confirm whether an existing check runs on the affected path. Reuse it where possible and weigh maintenance cost before proposing a new check. Check behavior and avoid assertions about source layout.
@@ -21,7 +23,9 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
-4. Present these candidates to the user, in order of severity. Recommend no change when existing coverage is adequate or the change has no durable value. Keep the retrospective read-only.
+5. Present recommendations by severity and explain how to verify each fix against the incident. For a reusable recommendation, give two short cases for testing a future agent's decision. Pick a different feature or domain. Describe a new incident requiring the same decision, then vary one fact so the agent should skip or reverse the recommendation. Separate each input from the expected agent action. Reuse existing cases where possible.
+
+Recommend no change when coverage is adequate or the change has no durable value. Keep the retrospective read-only.
 
 ## Reference
 

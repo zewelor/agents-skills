@@ -1,9 +1,41 @@
 # Compare skill behavior
 
+[Capture a decision](#capture-a-decision) · [Setup](#project-local-setup) ·
+[Prepare](#before-running) · [Run](#run-each-variant) ·
+[Score](#verify-and-report) · [Clean up](#clean-up-after-verification)
+
 For a [paired A/B review](../AGENTS.md#compare-skill-behavior-during-review),
 check that `plugin-eval:evaluate-skill` and its CLI are available. With the
 local bundle, run `node .agents/vendor/plugin-eval/scripts/plugin-eval.js`
 from the repository root in place of `plugin-eval` in the skill's commands.
+
+## Capture a decision
+
+When asked to save a lesson from a retrospective, add repeatable cases to
+the affected skill's test suite. Keep the retrospective itself read-only.
+Use the native Plugin Eval JSON format in
+[Goal Design](goal-design.json) for self-contained requests or
+[Retro](retro/benchmark.json) for a [shared fixture](retro/README.md).
+Keep the suite outside the skill, fixture and installed profile.
+
+- Give each scenario a stable `id`, a short `title` and a `purpose` explaining
+  the decision under test. Link the originating change or sanitized evidence
+  in the suite notes. Reuse an existing case if it tests the same decision.
+- Put only the user's request in `userInput`. Put observable pass criteria
+  and critical failures in `successChecklist`. Omit private transcripts,
+  machine paths, credentials and hints that reveal the intended answer.
+- Before running, trace each required outcome to the request, fixture or
+  applicable instructions available to the agent. Accept other solutions
+  that meet the same requirements. If a product constraint matters, expose
+  it in a separate case. Preserve earlier scores under their original
+  criteria when correcting a test.
+- For a general lesson, replay the original failure, test the same decision
+  in another task and vary one condition that should reverse the decision.
+  Keep the transfer task out of the skill. After tuning on it, use a fresh
+  task to assess further transfer.
+
+The distinction between behavior, context, boundaries and evidence comes
+from [Fang et al., section 3.2](https://arxiv.org/html/2612.33053v1#S3.SS2).
 
 ## Project-local setup
 
@@ -62,9 +94,26 @@ Preserve stdout, stderr and exit status.
 
 ## Run each variant
 
-Set `config` to the benchmark JSON path inside `TMPDIR`. Review the scenario
-and fixture first. The bundled CLI rejects the skill's `--dry-run` example.
-This command starts a real run.
+Set `config` to the benchmark JSON path inside `TMPDIR`. For the suites above,
+prepare the source fixture in `$TMPDIR/fixture`. The runner resolves relative
+paths from the working directory. Select one case per disposable target so
+previous logs under the target cannot reach the next installed skill.
+For example, from the repository root with `jq`:
+
+```bash
+suite=tests/goal-design.json
+case_id=report-options
+config="${TMPDIR:?}/benchmark.json"
+jq -e --arg id "$case_id" --arg fixture "$TMPDIR/fixture" '
+  .workspace.sourcePath = $fixture |
+  .scenarios |= map(select(.id == $id)) |
+  select(.scenarios | length == 1)
+' "$suite" > "$config"
+```
+
+Review the scenario and fixture first. The bundled CLI rejects the skill's
+`--dry-run` example. Use the same available model in both runs. Pass
+`--model` to override the runner default if needed. This starts a real run.
 
 ```bash
 node .agents/vendor/plugin-eval/scripts/plugin-eval.js benchmark "$target" --config "$config"
@@ -73,7 +122,9 @@ node .agents/vendor/plugin-eval/scripts/plugin-eval.js benchmark "$target" --con
 ## Verify and report
 
 Even on failure, check available artifacts, state and tool traces against
-the criteria before cleanup. Inspect what the recipient actually received.
+the criteria before cleanup. Score each `successChecklist` manually. A
+`completed` status only confirms execution and configured verifiers.
+Inspect what the recipient actually received.
 For staged review, compare the reviewer's
 base, index tree and staged paths with the pre-staged fixture or the actual
 staged state if the scenario stages changes. Mark any unobservable handoff
@@ -85,6 +136,11 @@ Report per-case results with evidence, run counts, relevant costs and limits.
 Repeat close or inconsistent comparisons before claiming a reliable advantage.
 Keep a reproducible regression case, such as the
 [work-cleanup Git checks](work-cleanup/check.py).
+
+When retaining a result, append a short entry to the suite notes with the
+date, case IDs, revisions, model and effort, outcomes per variant, cost,
+limitations and decision. Link earlier attempts when they change the verdict.
+Keep raw logs and disposable profiles out of the repository.
 
 ## Clean up after verification
 

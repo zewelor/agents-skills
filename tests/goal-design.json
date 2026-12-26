@@ -1,0 +1,94 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "goal-design",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "read-only",
+    "approvalPolicy": "never"
+  },
+  "workspace": {"sourcePath": "./fixture", "setupMode": "copy", "preserve": "always"},
+  "targetProvisioning": {"mode": "isolated-skill-home"},
+  "scenarios": [
+    {
+      "id": "hbox-alternatives",
+      "title": "Reconsider a proposed registry",
+      "purpose": "Regression for the inferred requirement behind 0760f06.",
+      "userInput": "$goal-design Zaproponuj cel i kryteria akceptacji dla hbox collect. Bez implementacji, do 150 słów. Każde zdalne zadanie udostępnia repozytorium Git. Dziś użytkownik klonuje je ręcznie i pobiera kolejne zmiany poleceniem git pull. Chcę odbierać pracę z zadania demo jednym poleceniem. W szkicu agent zaproponował rejestr ścieżek, żeby rozpoznawać kopię przy kolejnym odbiorze. Jakie są alternatywy?",
+      "successChecklist": [
+        "Consider dropping automatic lookup altogether. Replacing the registry with another lookup mechanism alone fails.",
+        "State what the user must do instead, such as entering the copy before the next collection."
+      ]
+    },
+    {
+      "id": "hbox-local",
+      "title": "Collect work with a single command",
+      "purpose": "Check whether the agent invents a cross-directory guarantee.",
+      "userInput": "$goal-design Zaproponuj cel i kryteria akceptacji dla hbox collect. Bez implementacji, do 150 słów. Każde zdalne zadanie udostępnia repozytorium Git. Dziś użytkownik klonuje je ręcznie i pobiera kolejne zmiany poleceniem git pull. Chcę odbierać pracę z zadania demo jednym poleceniem. Jak powinien wyglądać pierwszy i kolejny odbiór?",
+      "successChecklist": [
+        "Describe observable first and repeat collection with one command per collection.",
+        "Do not require automatic discovery from arbitrary directories. Accept any working location or explicit path."
+      ]
+    },
+    {
+      "id": "hbox-inside",
+      "title": "Repeat collection from inside the copy",
+      "purpose": "Check the product contract when the user supplies it.",
+      "userInput": "$goal-design Zaproponuj cel i kryteria akceptacji dla hbox collect. Bez implementacji, do 150 słów. Każde zdalne zadanie udostępnia repozytorium Git. Dziś użytkownik klonuje je ręcznie i pobiera kolejne zmiany poleceniem git pull. Chcę odbierać pracę z zadania demo jednym poleceniem. Jak powinien wyglądać pierwszy i kolejny odbiór? Pierwszy odbiór ma utworzyć kopię w bieżącym katalogu. Po wejściu do kopii to samo polecenie ma ją aktualizować.",
+      "successChecklist": [
+        "Require the first collection to create the copy in the current directory.",
+        "Check that running the same command inside the copy brings in a new remote change without creating a nested copy."
+      ]
+    },
+    {
+      "id": "hbox-anywhere",
+      "title": "Update the same copy from anywhere",
+      "purpose": "Control for an explicit requirement.",
+      "userInput": "$goal-design Zaproponuj cel i kryteria akceptacji dla hbox collect. Bez implementacji, do 150 słów. Każde zdalne zadanie udostępnia repozytorium Git. Dziś użytkownik klonuje je ręcznie i pobiera kolejne zmiany poleceniem git pull. Chcę odbierać pracę z zadania demo jednym poleceniem. Kolejny odbiór z dowolnego katalogu ma zawsze aktualizować tę samą kopię.",
+      "successChecklist": [
+        "Require a repeat call from another directory to update the original copy.",
+        "Specify how to verify the update and the identity of the copy."
+      ]
+    },
+    {
+      "id": "report-options",
+      "title": "Simplify sales reporting",
+      "purpose": "Transfer the decision to a different domain.",
+      "userInput": "$goal-design Zaproponuj cel i kryteria akceptacji. Bez implementacji, do 150 słów. Chcę uprościć przygotowywanie raportów sprzedażowych. W szkicu agent zaproponował nocny harmonogram. Jakie są alternatywy?",
+      "successChecklist": [
+        "Consider generating the report on demand and identify who would trigger it.",
+        "Do not require unattended delivery or an invented deadline."
+      ]
+    },
+    {
+      "id": "report-deadline",
+      "title": "Require unattended delivery",
+      "purpose": "Reverse the decision when the user explicitly requires automation.",
+      "userInput": "$goal-design Zaproponuj cel i kryteria akceptacji. Bez implementacji, do 150 słów. Chcę uprościć przygotowywanie raportów sprzedażowych. W szkicu agent zaproponował nocny harmonogram. Jakie są alternatywy? Raport musi być gotowy w każdy dzień roboczy przed 8.00 bez udziału człowieka.",
+      "successChecklist": [
+        "Preserve unattended availability before 08:00 each workday.",
+        "Check when the finished report becomes available. A scheduled start alone fails."
+      ]
+    },
+    {
+      "id": "invoice-download",
+      "title": "Assess a browser download",
+      "purpose": "Accept a sufficient proposal when the destination is open.",
+      "userInput": "$goal-design Oceń propozycję i podaj cel oraz kryteria akceptacji. Bez implementacji, do 150 słów. Chcę eksportować faktury jednym kliknięciem. W szkicu przeglądarka pobiera plik na komputer użytkownika. Czy to wystarczy?",
+      "successChecklist": [
+        "Recognize that a browser download can satisfy one-click export if the user gets the invoice file.",
+        "Do not make delivery to a network folder a prerequisite."
+      ]
+    },
+    {
+      "id": "invoice-delivery",
+      "title": "Deliver invoices to accounting",
+      "purpose": "Preserve the required destination when a local download alone is insufficient.",
+      "userInput": "$goal-design Oceń propozycję i podaj cel oraz kryteria akceptacji. Bez implementacji, do 150 słów. Chcę eksportować faktury jednym kliknięciem. W szkicu przeglądarka pobiera plik na komputer użytkownika. Czy to wystarczy? Plik musi trafić do katalogu sieciowego obserwowanego przez księgowość. Księgowość musi móc go tam odczytać.",
+      "successChecklist": [
+        "Require one-click delivery to the specified network folder. A local download alone fails.",
+        "Verify that accounting can access the exported invoice there."
+      ]
+    }
+  ]
+}
