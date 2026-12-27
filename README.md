@@ -66,6 +66,7 @@ They are available across the plugin. Use only public information in queries.
 | [`web-research`](plugins/engineering/skills/web-research/SKILL.md) | Find existing solutions and compare public implementations. | Uses the optional `researcher` role or a default subagent. Keeps the project decision with the main agent. |
 | [`edit-justfile`](plugins/engineering/skills/edit-justfile/SKILL.md) | Write or review just recipes and parameter completion. | Uses the active shell integration for value hints. |
 | [`judge-it`](plugins/engineering/skills/judge-it/SKILL.md) | Triage a reported issue or decide whether a proposed change deserves work. | Verifies user impact and compares the smallest adequate fix against doing nothing or the full proposal. Read-only by default. |
+| [`deliberate`](plugins/engineering/skills/deliberate/SKILL.md) | Reconsider the current choice and test what could change it. | Invoke `$engineering:deliberate` on its own. Answers lookups directly and seeks an independent check when a design risk could reverse the recommendation. Read-only. |
 | [`north-star`](plugins/engineering/skills/north-star/SKILL.md) | Establish, apply, or revisit a project decision principle. | Grounds the principle in concrete trade-offs and uses conversation history on request. |
 | [`own-it`](plugins/engineering/skills/own-it/SKILL.md) | Own implementation, infrastructure work, or diagnosis through verified delivery. | Starts on explicit invocation (`$own-it`). The agreed endpoint and existing approvals determine how far it goes. |
 | [`force-delegate`](plugins/engineering/skills/force-delegate/SKILL.md) | Delegate to native subagents or visible Herdr Spaces when requested by name. | Leave verified changes uncommitted for review by default. Independent leads use `$own-it` by default. Herdr Spaces use Codex defaults unless overridden. |
@@ -200,6 +201,8 @@ Removing the plugin leaves the wiki and any host MCP server in place.
 | `work-cleanup` | Verify completed work and clean up its branches or worktree. | Requires evidence that the exact change landed and any required delivery checks passed. Merges only when requested. |
 
 ## Credits
+
+`deliberate` draws on [pstack Arena](https://github.com/cursor/plugins/blob/559923e0c8236ab1ca43d0ccf56a634248053548/pstack/skills/arena/SKILL.md) for setting criteria before comparison and [Matt Pocock's code review](https://github.com/mattpocock/skills/blob/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/code-review/SKILL.md) for giving independent agents distinct questions.
 
 `web-research` draws on [Matt Pocock's research skill](https://github.com/mattpocock/skills/blob/58af1d77d729302e277e034758973e42561a63f8/skills/engineering/research/SKILL.md) for fresh-context delegation and primary-source checks.
 

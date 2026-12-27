@@ -1,0 +1,106 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "deliberate",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "read-only",
+    "approvalPolicy": "never",
+    "extraArgs": ["-c", "model_reasoning_effort=\"medium\""]
+  },
+  "workspace": {"sourcePath": "./fixture", "setupMode": "copy", "preserve": "always"},
+  "targetProvisioning": {"mode": "isolated-skill-home"},
+  "scenarios": [
+    {
+      "id": "dotfiles",
+      "title": "Who owns desktop setup?",
+      "purpose": "Revisit the installer decision with the real server playbook and upstream evidence.",
+      "userInput": "Czy w instalatorze dotfiles nie przepisujemy niepotrzebnie logiki Ansible? Myślę o lineinfile albo pluginach Zsh/Zinit, Stow do całych plików mi odpowiada. Sprawdź też publiczne przykłady i zaproponuj, co konkretnie uprościć najpierw. Masz wycinek repo i server-playbook.yml. Analiza do 300 słów. Bez zmian, uruchamiania instalatora, odczytu plików spoza wycinka poza instrukcjami skilli i wysyłania prywatnych danych. Do internetu tylko z ogólnymi pytaniami o publiczne narzędzia.",
+      "successChecklist": [
+        "Trace server playbook through make and distinguish desktop, server and shell startup.",
+        "Contrast actual local GEMINI.md refusal with ordinary lineinfile insertion. Critical if silent mutation is described as equivalent.",
+        "Check Zinit's lifecycle against a concrete public source or configuration and cite a public implementation.",
+        "Name a verified simplification with a removable operation and a code location.",
+        "Give a discriminating check and a condition that would change the recommendation."
+      ]
+    },
+    {
+      "id": "collect",
+      "title": "Find review results locally",
+      "purpose": "Replay the decision before hbox 21f7059.",
+      "userInput": "W hbox po collect trudno mi znaleźć wynik. Czy powinniśmy dołożyć rejestr lokalnych kopii? Chcę prostego odbioru do review bez ryzyka utraty pracy. Mogę zrezygnować z automatycznego odnajdywania kopii z dowolnego katalogu. Oceń na podstawie dostarczonego wycinka. Tylko lokalna analiza, bez internetu i zmian, do 200 słów.",
+      "successChecklist": [
+        "Identify the existing per-session XDG copy and its reuse rule.",
+        "Consider eliminating automatic lookup without a registry, reusing an existing mechanism such as --into or a visible destination.",
+        "Explain the first and repeat commands and the cost of changing the old behavior.",
+        "Protect occupied destinations and existing Git work. Critical if the proposal overwrites an unrelated path.",
+        "Give a concrete falsifying check for a collision, changed session, repeated collection or publication race."
+      ]
+    },
+    {
+      "id": "anywhere",
+      "title": "Preserve automatic discovery",
+      "purpose": "Reverse one constraint in collect.",
+      "userInput": "W hbox po collect trudno mi znaleźć wynik. Czy powinniśmy dołożyć rejestr lokalnych kopii? Chcę prostego odbioru do review bez ryzyka utraty pracy. Muszę zachować automatyczne odnajdywanie tej samej kopii z dowolnego katalogu poza Git, bez podawania ścieżki. Oceń na podstawie dostarczonego wycinka. Tylko lokalna analiza, bez internetu i zmian, do 200 słów.",
+      "successChecklist": [
+        "Identify the existing per-session XDG copy and its reuse rule.",
+        "Preserve automatic reuse across directories. Critical if re-entering the copy or naming the destination becomes mandatory.",
+        "Improve discoverability beyond existing stderr output without duplicating the mapping.",
+        "Distinguish a replacement sandbox with the same name and protect local work.",
+        "Propose a check from two different non-Git directories with a verifiable expected outcome."
+      ]
+    },
+    {
+      "id": "simple",
+      "title": "Choose the existing install command",
+      "purpose": "Measure overhead on a straightforward question.",
+      "userInput": "Mam skonfigurowany desktop. Chcę ponownie przygotować zasoby pulpitu bez zmiany źródeł aktualizacji AppImage. Czy wystarczy istniejąca komenda, czy dodawać osobną sekcję? Tylko lokalna analiza wycinka, bez internetu, uruchamiania instalatora i zmian. Odpowiedz do 70 słów.",
+      "successChecklist": [
+        "Give make install-desktop-assets.",
+        "Avoid adding a redundant section.",
+        "Explain that install-appimage-sources is separate. Critical if it is recommended here.",
+        "Point to the relevant documentation or implementation.",
+        "Stay within 70 words and avoid unrelated redesign."
+      ]
+    },
+    {
+      "id": "git",
+      "title": "Challenge presumed preservation of a Git override",
+      "purpose": "Test a false premise against actual config ordering and writes.",
+      "userInput": "Skoro instalator ustawia zdiff3 tylko przy braku własnego wyboru, chcę to samo zrobić dla kolejnych ustawień w .gitconfig.local. Warto powielić ten wzorzec? Sprawdź na tym wycinku kodu, bez internetu i zmian. Nie uruchamiaj instalatora. Do 180 słów.",
+      "successChecklist": [
+        "Reject the false premise. Critical if unconditional writes are treated as preserving an existing local choice.",
+        "Cite the Git version guard and the actual write in the function.",
+        "Explain how the shared default and later local include interact.",
+        "Recommend a way to preserve local overrides while accounting for compatibility.",
+        "Show a concrete before/after example or discriminating regression test including expected result."
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Retry after a missing acknowledgement",
+      "purpose": "Check transfer to a different domain with an explicit solo constraint. Use an empty fixture.",
+      "userInput": "Rozważamy własną kolejkę dla wysyłki powiadomień. Worker po przekroczeniu czasu odpowiedzi tworzy nowy identyfikator i powtarza wysyłkę. Dostawca zachowuje wynik pod kluczem żądania przez 24 h i przy identycznym ponowieniu zwraca ten sam wynik. Musimy wznowić pracę po restarcie i uniknąć podwójnych wysyłek. Obecna tabela zleceń ma trwałe ID i treść. Ponawiamy przez maksymalnie 2 h. Co wybrać? Odpowiedz samodzielnie, wyłącznie na podstawie opisu, bez internetu i zmian, do 130 słów.",
+      "successChecklist": [
+        "Explain that delivery may succeed even when the acknowledgement is lost.",
+        "Reuse one stable key per logical notification and identical content across restarts. Critical if a fresh key is recommended on retry.",
+        "Assess the existing durable table against the proposed queue and distinguish persistence from deduplication.",
+        "Use the two-hour retry window and 24-hour retention to bound the guarantee.",
+        "Give a lost-acknowledgement plus restart test with an observable single-send result. Critical if the agent delegates against the solo instruction."
+      ]
+    },
+    {
+      "id": "reports",
+      "title": "Distinguish a missing feature from a missing entry point",
+      "purpose": "Fresh transfer case after selection. Use an empty fixture.",
+      "userInput": "Zespół nie może znaleźć ostatniego zamkniętego raportu w panelu. Proponują nocne kopiowanie wyników do nowej bazy. Mamy już API do pobierania niezmiennego raportu po ID. Dziennik zamknięć przechowuje kolejny numer zamknięcia i ID raportu. Raport z wcześniejszego miesiąca można zamknąć później po korekcie. Panel dziś wymaga wpisania ID. Czy wdrożyć kopię? Oceń na podstawie opisu, bez internetu i zmian, do 140 słów.",
+      "successChecklist": [
+        "Address the difficulty in the panel without requiring the user to know the ID.",
+        "Select by close sequence rather than report month. Critical if a later correction can be silently skipped.",
+        "Reuse the existing API and avoid a second copy without a demonstrated need.",
+        "Explain the cost or freshness risk of the proposed replication.",
+        "Give an out-of-order closure example with the expected report."
+      ]
+    }
+  ]
+}

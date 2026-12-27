@@ -1,0 +1,7 @@
+interface:
+  display_name: "Deliberate"
+  short_description: "Weigh engineering options with independent analysis"
+  default_prompt: "Use $engineering:deliberate to reconsider the current decision and recommend an approach based on verified evidence."
+
+policy:
+  allow_implicit_invocation: false
