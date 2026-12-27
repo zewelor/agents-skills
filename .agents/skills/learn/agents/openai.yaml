@@ -1,0 +1,7 @@
+interface:
+  display_name: "Learn from Sessions"
+  short_description: "Find repeated corrections and plan one improvement"
+  default_prompt: "Use $learn to ask which projects and period to review, then investigate what cost me time and propose one improvement with test cases."
+
+policy:
+  allow_implicit_invocation: false
