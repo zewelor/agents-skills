@@ -121,6 +121,7 @@ durable skill change by editing an installed copy under a consumer repository's
    for lockfiles and Git commands.
 2. Run the complete pre-commit audit above, inspect the diff, then commit and
    push the source revision after receiving the required approvals.
+   After publishing plugin changes, run `scripts/update-local-plugins`.
 3. Update only consumer repositories explicitly in scope. In each consumer,
    verify that the installed skill has no independent local edits, then update
    only the project-scoped skill.

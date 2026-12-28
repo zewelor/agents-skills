@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Refresh the zewelor Git marketplace and its installed Codex plugins."""
+
+import json
+import os
+import subprocess
+
+
+catalog = subprocess.check_output(['codex', 'plugin', 'marketplace', 'list', '--json'])
+for market in json.loads(catalog)['marketplaces']:
+    if market['name'] == 'zewelor' and market['marketplaceSource']['sourceType'] == 'git':
+        os.execlp('codex', 'codex', 'plugin', 'marketplace', 'upgrade', 'zewelor')
+
+print('No zewelor Git marketplace configured. Skipping update.')

@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -50,6 +51,56 @@ def check_marketplace(home):
                     raise ValueError(f'Installed file lost execute permission: {path}')
 
 
+def check_local_update(home):
+    repo = Path(home) / 'source'
+    remote = 'https://example.invalid/skills.git'
+    env = dict(PATH=os.environ['PATH'], HOME=home, CODEX_HOME=home,
+               GIT_CONFIG_NOSYSTEM='1', GIT_ALLOW_PROTOCOL='file')
+
+    def run(*args, check=True):
+        return subprocess.run(args, cwd=home, env=env, check=check, capture_output=True)
+
+    def plugin(*args):
+        return json.loads(run('codex', 'plugin', *args, '--json').stdout)
+
+    # Route the Git marketplace to a disposable local repository, even offline.
+    git = ['git', '--no-pager', '-C', repo]
+    run('git', '--no-pager', 'init', '--template=', '-b', 'main', repo)
+    run(*git, 'config', '--global', f'url.{repo.as_uri()}.insteadOf', remote)
+    for path in ('.agents/plugins', 'plugins/engineering', 'plugins/planning-and-writing'):
+        shutil.copytree(ROOT / path, repo / path)
+    run(*git, 'add', '.')
+    run(*git, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+        'commit', '-qm', 'Fixture')
+
+    update = ROOT / 'scripts/update-local-plugins'
+    run(update)
+    plugin('marketplace', 'add', remote)
+    run(update)
+    if plugin('list', '--marketplace', 'zewelor')['installed']:
+        raise ValueError('Update installed an absent plugin')
+
+    copies = {}
+    for name, skill in [('engineering', 'guided-review'), ('planning-and-writing', 'explain')]:
+        installed = Path(plugin('add', f'{name}@zewelor')['installedPath'])
+        path = Path('skills') / skill / 'SKILL.md'
+        source = repo / 'plugins' / name / path
+        source.write_text(source.read_text() + '\nUpdated instructions.\n')
+        copies[installed / path] = source
+    run(*git, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+        'commit', '-qam', 'Update both plugins')
+    run(update)
+    for copy, source in copies.items():
+        if copy.read_bytes() != source.read_bytes():
+            raise ValueError(f'Installed skill was not refreshed: {copy}')
+
+    repo.rename(Path(home) / 'offline')
+    if run(update, check=False).returncode == 0:
+        raise ValueError('Update masked an unavailable Git remote')
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as home:
         check_marketplace(home)
+    with tempfile.TemporaryDirectory() as home:
+        check_local_update(home)
