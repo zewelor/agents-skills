@@ -17,6 +17,14 @@ Use one fresh copy per run. Do not copy real history into the benchmark.
 
 ## Fixture
 
+Choose the setup by `case_id` before running any fixture commands.
+
+| Scenarios | Setup |
+| --- | --- |
+| `missed`, `missing`, `ineffective`, `traced`, `skipped` | Use only the [Catalog reviews](learn-review.md#catalog-reviews) fixture. |
+| `approved` | Use only the [approved repair](learn-review.md#approved-repair) fixture and its disposable workspace settings. |
+| All other scenarios | Use the weekly export below. |
+
 Set `case_id` from the suite and `fixture` to an unused directory inside the
 private run directory. The week is synthetic. The motivating observation
 was that several runs could correctly withhold approval for a feature while

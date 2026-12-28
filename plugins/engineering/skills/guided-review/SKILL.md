@@ -56,8 +56,8 @@ Prefer the user's scope. If it is ambiguous, report the ambiguity and wait.
 - Use `full_scope` for ranges, branches, PRs and explicit full or read-only
   reviews. Use it for named files unless the user requests package preparation
   or rounds on current worktree changes. Never stage, edit, split or commit
-  in this mode. Pin the revisions or snapshot, apply the review and validation
-  rules below, and [summarize](#summarize-the-review). Run an independent
+  in this mode. Pin the revisions or snapshot, review, validate and
+  [summarize](#summarize-the-review). Run an independent
   review only when requested. A later `next` requires the user to request
   package preparation first.
 - For package preparation, treat the requested paths, staged diff or named
@@ -139,6 +139,7 @@ scope of any external transfer.
 
 ## Summarize the review
 
-Read [review summary and commit message](references/review-summary.md) before
-writing the summary or drafting a commit message. Keep questions about
-material usage or operational changes optional.
+Read the [guide](references/review-summary.md) before reporting or drafting a commit.
+For substantive changes, include **Why this change** even with blockers.
+Say “Before, … Now, …” about the original problem and practical benefit.
+Keep usage and operational questions optional.

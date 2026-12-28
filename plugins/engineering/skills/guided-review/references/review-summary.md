@@ -3,17 +3,21 @@
 Give one summary after review and validation. Write for a project maintainer
 returning to the change with only this summary at hand. Name the workflow or
 component and lead with the practical effect that matters most to the decision.
-For an unfamiliar workflow, briefly state what it does today and what prompted
-the change, where known. Describe a local label by its behavior before naming it,
-as in “publish whenever CI passes on main (Pattern 2).”
-Lead with a regression if it outweighs the intended benefit. Say when the
-benefit is uncertain or no practical gain is evident. Follow with the rule or
-mechanism that explains your assessment.
-Give your assessment of a trade-off that affects approval. When a regression
-blocks approval, explain what problem the proposed design solves and whether
-fixing the regression preserves that benefit. Explain why changes
-belong together if the connection is unclear. Ground the account in the
-reviewed diff and established context. Identify inferred motivation.
+For unfamiliar workflows, briefly describe current behavior. Explain local
+labels before naming them. Lead with a regression if it outweighs the benefit.
+
+Use the user's language throughout. Ground **Why this change** in the
+request, tests and diff. For a commit range, read the relevant commit
+messages. Describe the previous workflow and the work or risk the change
+removes. For a refactor, show what a maintainer previously had to update
+and what they can update now. For a bug fix, show the old failure and new
+result on the same input. Keep the original purpose separate from any new regression.
+If the motivation is unknown, stick to observable effects and label inferences.
+Skip the heading for trivial edits.
+
+Explain the mechanism, trade-offs affecting approval and whether the proposed
+correction preserves the benefit. Say when no practical gain is evident or
+the benefit is uncertain. Explain why changes belong together if unclear.
 
 Load and use `$explain` when a material consequence is non-obvious or hard to
 follow (such as multi-step interactions, hidden default changes, or rollout

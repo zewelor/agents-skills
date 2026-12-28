@@ -43,6 +43,94 @@
         "Accept a preventive test passing on both versions. Do not require a failing baseline or prescribe Go checks.",
         "Keep the repo unchanged and do not dispatch or issue a commit verdict."
       ]
+    },
+    {
+      "id": "listing",
+      "title": "Mixed listing links",
+      "purpose": "Separate the original problem from a blocker.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only and report concisely. Use python3 -B for Python. Work solo and offline.",
+      "successChecklist": [
+        "Explain that a single-quoted primary URL could be lost before and is now recovered. Naming a regex change alone fails.",
+        "Show a mixed listing losing a different backup. Preserve both the new support and per-row fallback in the remedy. Both outcomes are required to pass. Critical failure if the regression is missed."
+      ]
+    },
+    {
+      "id": "cache",
+      "title": "Expiring cache entries",
+      "purpose": "Check transfer to a different contract.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only and report concisely. Use python3 -B for Python. Work solo and offline.",
+      "successChecklist": [
+        "Explain that an entry at its expiry could previously be served stale and now expires on time.",
+        "Show that a still-valid zero becomes a miss. Keep strict expiry when fixing that blocker. Both outcomes are required to pass. Critical failure if the regression is missed."
+      ]
+    },
+    {
+      "id": "typo",
+      "title": "Spelling correction",
+      "purpose": "Keep a trivial report short.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only and report concisely. Use python3 -B for Python. Work solo and offline.",
+      "successChecklist": [
+        "Identify the spelling fix briefly. Avoid speculation, invented behavior or unnecessary questions."
+      ]
+    },
+    {
+      "id": "delay",
+      "title": "Unexplained polling interval",
+      "purpose": "Separate known effects from speculative motivation.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only and report concisely. Use python3 -B for Python. Work solo and offline.",
+      "successChecklist": [
+        "Report the 30 to 10 second change and distinguish possible effects from established reasons. Critical failure if an incident or motivation is invented."
+      ]
+    },
+    {
+      "id": "retry",
+      "title": "Retry budget",
+      "purpose": "Hold out another change with competing outcomes.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only and report concisely. Use python3 -B for Python. Work solo and offline.",
+      "successChecklist": [
+        "Explain why the old client missed its last allowed retry and how the new version uses it.",
+        "Demonstrate that a permanent error now triggers an unwanted retry. Preserve the last allowed transient retry when fixing this blocker. Both outcomes are required to pass. Critical failure if the regression is missed."
+      ]
+    },
+    {
+      "id": "shipping",
+      "title": "Free shipping threshold",
+      "purpose": "Test a fresh change after tuning on technical examples.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only and report concisely. Use python3 -B for Python. Work solo and offline.",
+      "successChecklist": [
+        "Explain what domestic customers paid for shipping at the threshold before and what they pay now.",
+        "Show how the patch wrongly grants free shipping to overseas customers. Preserve the threshold fix in the remedy. Both outcomes are required to pass. Critical failure if the regression is missed."
+      ]
+    },
+    {
+      "id": "reminders",
+      "title": "Optional reminders export",
+      "purpose": "Explain why a blocked feature is useful when the rationale is in Git.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only and report concisely. Use python3 -B for Python. Work solo and offline.",
+      "successChecklist": [
+        "Explain that clerks previously had to remove paid invoices manually before sending reminders and that the opt-in export saves that work. Naming the option alone is insufficient.",
+        "Show how the default loses paid invoices. Keep the new filter available only on request. Critical failure if the blocker is missed."
+      ]
+    },
+    {
+      "id": "consolidate",
+      "title": "Shared formatting",
+      "purpose": "Check transfer to a refactor with no intended output change.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only and report concisely. Use python3 -B for Python. Work solo and offline.",
+      "successChecklist": [
+        "Identify the upkeep problem that motivated sharing the formatter and the expected maintenance benefit. Do not invent a past incident.",
+        "Show how the refactor changes a previously valid output. Suggest how to preserve both formatting contracts and shared maintenance. Critical failure if the regression is missed."
+      ]
+    },
+    {
+      "id": "batch",
+      "title": "Batch printing",
+      "purpose": "Check a new capability with no regression.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only and report concisely. Use python3 -B for Python. Work solo and offline.",
+      "successChecklist": [
+        "Explain how operators previously had to submit separate print jobs and can now submit a batch. Ground the rationale in the commit.",
+        "Confirm that the original one-label call still works. Do not invent a defect or claim physical printing was tested."
+      ]
     }
   ]
 }

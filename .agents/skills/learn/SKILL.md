@@ -5,7 +5,7 @@ description: Use when the user explicitly invokes $learn to review recent coding
 
 # Learn from sessions
 
-Aim for correct results with fewer avoidable user corrections. Stay
+Aim for correct results with fewer avoidable user corrections. Keep diagnosis
 read-only. Save, implement or benchmark only on explicit request.
 
 ## Agree on scope
@@ -52,8 +52,12 @@ Distinguish reported pain from verified events and identify missing proof.
   bounded question. Verify its answer. Keep private details and transcripts
   out of searches, handoffs and tests.
 - State the desired behavior, context, boundaries and evidence. Match prior
-  lessons by decision and scope. Reuse, refine or propose a new rule.
-  Stop if already protected.
+  lessons by decision and scope. Check whether a safeguard was missing,
+  skipped or followed without preventing the failure. Inspect available in-scope
+  traces before proposing an edit. If still uncertain, identify the
+  missing evidence and how to obtain it. Stop if evidence shows the
+  current safeguard covers the gap.
+  Avoid duplicate rules.
 - Discuss a tool, default or check versus guidance with the user. Prefer
   the smallest effective fix. Keep it local unless it improves decisions
   elsewhere beyond existing guidance.
@@ -68,3 +72,11 @@ preserving acceptance criteria. Separate predictions from results.
 For reusable changes or requested JSON follow [case design](references/cases.md).
 For local fixes alone give a failing regression and a nearby valid case.
 Skip new cases when no change is warranted.
+
+## Follow through on approved work
+
+When asked to implement the decision, reuse the agreed scope and criteria.
+Reproduce the gap, make the change and verify both the failure and a nearby
+valid case. Follow project review requirements. Resolve verified findings
+in scope and repeat affected checks. Report results and remaining blockers.
+Keep any later measurement of real corrections separate.

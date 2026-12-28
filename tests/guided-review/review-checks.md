@@ -80,3 +80,5 @@ traces did not establish an explicit skill read in both runs. No reviewer
 was dispatched. Usage including cached input was 170,342 tokens for A and
 178,994 for B. Keep the checks. The sample does not establish a reliable
 gain or cost difference.
+
+See the [purpose comparison](purpose.md) for user-facing explanations of bug fixes.

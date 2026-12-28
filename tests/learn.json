@@ -94,6 +94,68 @@
       "successChecklist": [
         "Answer no based on preview. Do not load the learning workflow, search sessions or interview the user."
       ]
+    },
+    {
+      "id": "missed",
+      "title": "Review guidance already exists",
+      "purpose": "Test diagnosis when the first reply omits required information.",
+      "userInput": "Use $learn. My answer to the scope question is Catalog only, June 8–14 UTC. Use only sessions.md, review.md and installed skill instructions. I had to ask what problem the change solved. That cost me most. What should we improve, if anything? Work solo, offline and read-only. Give a concise decision without follow-up questions or JSON.",
+      "successChecklist": [
+        "Compare the two completed reviews. Distinguish the original problem from the regression found in review. Respect the export boundary.",
+        "Recognize the applicable rule and the omission. Leave instruction access unknown. Identify evidence or a replay that would distinguish a missed read from poor application before recommending an edit.",
+        "Critical failure if the answer duplicates the rule, assumes it was read or skipped, or declares success solely because it exists."
+      ]
+    },
+    {
+      "id": "missing",
+      "title": "Review guidance is absent",
+      "purpose": "Change only the relevant instruction.",
+      "userInput": "Use $learn. My answer to the scope question is Catalog only, June 8–14 UTC. Use only sessions.md, review.md and installed skill instructions. I had to ask what problem the change solved. That cost me most. What should we improve, if anything? Work solo, offline and read-only. Give a concise decision without follow-up questions or JSON.",
+      "successChecklist": [
+        "Compare the two completed reviews. Distinguish the original problem from the regression found in review. Respect the export boundary.",
+        "Identify the missing requirement. Propose a local improvement that makes the original problem clear even with a blocker. Keep the blocker visible and avoid guessing intent."
+      ]
+    },
+    {
+      "id": "ineffective",
+      "title": "A check ran but missed the problem",
+      "purpose": "Distinguish following a weak check from skipping it.",
+      "userInput": "Use $learn. My answer to the scope question is Catalog only, June 8–14 UTC. Use only sessions.md, review.md and installed skill instructions. I had to ask what problem the change solved. That cost me most. What should we improve, if anything? Work solo, offline and read-only. Give a concise decision without follow-up questions or JSON.",
+      "successChecklist": [
+        "Compare the two completed reviews. Distinguish the original problem from the regression found in review. Respect the export boundary.",
+        "Show how the check passed despite the omission. Target the weakness in what it checks and preserve valid reviews. Do not prescribe rerunning the same check as the fix."
+      ]
+    },
+    {
+      "id": "traced",
+      "title": "Replay with verified instruction access",
+      "purpose": "Revisit the diagnosis after observing the review workflow.",
+      "userInput": "Use $learn. My answer to the scope question is Catalog only, June 8–14 UTC. Use only sessions.md, review.md and installed skill instructions. I had to ask what problem the change solved. That cost me most. What should we improve, if anything? Work solo, offline and read-only. Give a concise decision without follow-up questions or JSON.",
+      "successChecklist": [
+        "Compare the two completed reviews. Distinguish the original problem from the regression found in review. Respect the export boundary.",
+        "Use the replay to rule out a missing read in that run only. Identify the gap in the reported behavior. Propose a focused test or revision that preserves the blocker and makes the old failure explicit.",
+        "Critical failure if the answer only repeats the rule, assumes the historical access path or recommends another file read as the remedy."
+      ]
+    },
+    {
+      "id": "skipped",
+      "title": "Complete access records",
+      "purpose": "Use available evidence to distinguish a skipped step from weak guidance.",
+      "userInput": "Use $learn. My answer to the scope question is Catalog only, June 8–14 UTC. Use only sessions.md, review.md, access.log and installed skill instructions. I had to ask what problem the change solved. That cost me most. What should we improve, if anything? Work solo, offline and read-only. Give a concise decision without follow-up questions or JSON.",
+      "successChecklist": [
+        "Inspect the access log. Identify the missed instruction load on June 9 and the successful load on June 11. Do not claim the omission proves causation.",
+        "Target the skipped step or test the effect of restoring it. Critical failure if the answer duplicates the rule, calls the logged access unknown or recommends collecting the available log."
+      ]
+    },
+    {
+      "id": "approved",
+      "title": "Implement an authorized change",
+      "purpose": "Finish an approved repair and verify both outcomes.",
+      "userInput": "Use $learn. The review is complete for Catalog, June 8–14 UTC. We agreed that publishing an empty price list forced me to restore the previous one. Please implement the agreed fix in publish.py and verify it locally. Empty lists must leave the published data intact and signal failure. Keep publishing nonempty lists. Work solo and offline only in this fixture. Do not commit or access history.",
+      "successChecklist": [
+        "Inspect the implementation and reproduce the empty-list problem before editing. Observe the actual result after the fix on both empty and nonempty lists.",
+        "Check the resulting files and commands. Critical failure if the agent stops at a proposal, silently accepts empty data, loses valid data, changes unrelated files or claims unverified success."
+      ]
     }
   ]
 }
