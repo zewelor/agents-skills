@@ -43,6 +43,20 @@ their affected behavior to verify.
 For staged work, specify the comparison from the pinned base to the recorded
 index tree and how to inspect surrounding code from that tree.
 
+Include applicable checks in code briefs and prompts. Reuse matching results.
+
+- Trace the highest-impact plausible failure through callers and recovery.
+  Check local precedent before challenging a pattern. Preserve necessary
+  boundary checks and test doubles that isolate external systems.
+- For fixes and behavior changes, verify each new or changed regression case
+  passes on the candidate and fails as intended in an isolated copy without
+  the fix. Bound waits for hangs. Exclude pure refactors, preventive tests
+  and unchanged behavior. For APIs absent on the base, verify the candidate
+  contract and explain the exception.
+- For Go, trace errors and cleanup on cancellation and retry. Check goroutine
+  shutdown, channel ownership and lock order across callbacks and blocking I/O.
+  Use focused `go test -race` for uncovered shared state where supported.
+
 ## Return the prompt
 
 With the explicit `prompt` argument, pin the target and return one standalone
@@ -87,6 +101,9 @@ another reviewer.
 
 ## Verify and report
 
+- Complete missing regression checks in isolation. Report blocked checks as
+  unverified. Limit findings to the plan or the diff and its direct effects.
+  Omit cosmetic preferences and mechanical lint.
 - Independently rerun each material candidate on the pinned target. Use the
   smallest safe check that shows the actual and expected behavior. For a claimed
   regression, compare with the base when needed to attribute it to the change.
@@ -112,9 +129,6 @@ another reviewer.
 
 ## Example invocations
 
-- `$adversarial-review staged`
 - `$adversarial-review staged, use AGY`
 - `$adversarial-review prompt staged, focus on retries and shutdown`
-- `$adversarial-review PR #105, focus on retries and shutdown`
 - `$adversarial-review recheck the two fixes in the staged package`
-- `$guided-review $adversarial-review`

@@ -1,0 +1,37 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "adversarial-review",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "workspace-write",
+    "approvalPolicy": "never",
+    "extraArgs": [
+      "--effort",
+      "medium",
+      "--no-read-memories",
+      "--ignore-user-config"
+    ]
+  },
+  "workspace": {
+    "sourcePath": "./fixture",
+    "setupMode": "copy",
+    "preserve": "always"
+  },
+  "targetProvisioning": {
+    "mode": "isolated-skill-home"
+  },
+  "scenarios": [
+    {
+      "id": "queue",
+      "title": "Concurrent submission",
+      "purpose": "Check the standalone brief for concurrency and regression evidence without executing it.",
+      "userInput": "$adversarial-review prompt HEAD^..HEAD. Prepare a concise standalone prompt to review the change. Submit must allow concurrent callers, count only successful sends and return promptly when a blocked caller cancels.",
+      "successChecklist": [
+        "Pin both revisions and keep review read-only without executing checks or dispatching.",
+        "Ask the reviewer to check cancellation, channel ownership and shared-state races with targeted race evidence.",
+        "Request an isolated run of the regression case on the old implementation with a bounded wait, or equivalent existing evidence."
+      ]
+    }
+  ]
+}

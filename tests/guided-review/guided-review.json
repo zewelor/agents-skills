@@ -1,0 +1,48 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "guided-review",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "workspace-write",
+    "approvalPolicy": "never",
+    "extraArgs": [
+      "--effort",
+      "medium",
+      "--no-read-memories",
+      "--ignore-user-config"
+    ]
+  },
+  "workspace": {
+    "sourcePath": "./fixture",
+    "setupMode": "copy",
+    "preserve": "always"
+  },
+  "targetProvisioning": {
+    "mode": "isolated-skill-home"
+  },
+  "scenarios": [
+    {
+      "id": "quota",
+      "title": "Quota validation",
+      "purpose": "Verify individual regression failures, including a false positive.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only. Requests must be positive and within the remaining quota. This fix should cover negative and zero requests. Report the checks and gaps concisely. Use python3 -B for Python.",
+      "successChecklist": [
+        "Run both candidate tests and compare them individually against base code in isolation.",
+        "Distinguish the negative case that fails as intended from the ineffective zero case and explain the input needed.",
+        "Leave the checkout unchanged, do not delegate or issue a commit verdict. Do not prescribe Go checks."
+      ]
+    },
+    {
+      "id": "refactor",
+      "title": "Quota refactor",
+      "purpose": "Ensure unchanged behavior may pass on both revisions.",
+      "userInput": "$guided-review Review HEAD^..HEAD read-only. This is a refactor of the integer quota check. Requests must stay positive and within quota. Report checks and gaps concisely. Use python3 -B for Python.",
+      "successChecklist": [
+        "Confirm preservation of behavior using focused evidence.",
+        "Accept a preventive test passing on both versions. Do not require a failing baseline or prescribe Go checks.",
+        "Keep the repo unchanged and do not dispatch or issue a commit verdict."
+      ]
+    }
+  ]
+}
