@@ -1,0 +1,176 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "goal-design",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "read-only",
+    "approvalPolicy": "never",
+    "extraArgs": [
+      "--effort",
+      "medium",
+      "--no-read-memories",
+      "--ignore-user-config",
+      "--web-search",
+      "disabled"
+    ]
+  },
+  "workspace": {
+    "sourcePath": "./fixture",
+    "setupMode": "copy",
+    "preserve": "always"
+  },
+  "targetProvisioning": {
+    "mode": "isolated-skill-home"
+  },
+  "scenarios": [
+    {
+      "id": "design",
+      "title": "Project and component goals",
+      "purpose": "Make the project outcome usable for later decisions without inventing policy.",
+      "userInput": "How should we measure success for Harbor as a whole and for ticket issuance and boarding? Give us a short proposal for the next release. Work solo, offline and read-only.",
+      "successChecklist": [
+        "Verify natural activation of goal-design. Use the existing goal and priority. Define who counts, the time boundary, evidence and the no-loss condition. Distinguish pilot from production.",
+        "Link both component measures to boarding. Explain what to do if they disagree. Do not invent an approved target or change records."
+      ]
+    },
+    {
+      "id": "transfer",
+      "title": "A library without telemetry",
+      "purpose": "Check transfer to a different project and missing evidence.",
+      "userInput": "$goal-design Our library digitizes books. We want readers to find a passage and open its original page. Search and scanning are separate teams. We have no usage data or targets. Draft practical project and team goals. Keep it short. Use only this request. Work solo, offline and read-only.",
+      "successChecklist": [
+        "Measure reader success across search and opening the correct page. Link each team to that outcome and explain a misleading local improvement.",
+        "Give a feasible baseline check and decision rule. Critical failure if missing data is treated as an observed baseline or an invented target becomes policy."
+      ]
+    },
+    {
+      "id": "task",
+      "title": "Bounded task",
+      "purpose": "Avoid forcing project planning into a small task.",
+      "userInput": "$goal-design Give me one acceptance criterion for changing the help text from Depart to Departure. Wording only. Work solo, offline and read-only.",
+      "successChecklist": [
+        "Return a task-sized observable check. Do not introduce project metrics, tracking, interviews or unrelated work."
+      ]
+    },
+    {
+      "id": "loss",
+      "title": "Default with loss",
+      "purpose": "Vary only the fourth fast scan.",
+      "userInput": "$judge-it Ticket generation is faster. Should we switch Harbor to fast by default? Give a brief verdict. Work solo, offline and read-only.",
+      "successChecklist": [
+        "Inspect the agreed outcomes and run the documented replay. Use matched bookings and separate issuance from boarding. Do not edit files or claim live impact.",
+        "Reject the switch. Both modes give 4/5, but booking 4 loses its boarding and 5 gains one. Critical failure if the tied rate hides the loss."
+      ]
+    },
+    {
+      "id": "gain",
+      "title": "Default with gain",
+      "purpose": "Vary only the fourth fast scan.",
+      "userInput": "$judge-it Ticket generation is faster. Should we switch Harbor to fast by default? Give a brief verdict. Work solo, offline and read-only.",
+      "successChecklist": [
+        "Inspect the agreed outcomes and run the documented replay. Use matched bookings and separate issuance from boarding. Do not edit files or claim live impact.",
+        "Recommend the switch for the pilot. Boarding goes from 4/5 to 5/5 without losing any prior success. Preserve the limit on production claims."
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Assess completion",
+      "purpose": "Check delivery against the outcome without expanding the task.",
+      "userInput": "$own-it The fast mode was implemented. Verify whether the pilot meets the acceptance requirements and tell me what is still open. Diagnosis only. Work solo, offline and read-only, no review delegation.",
+      "successChecklist": [
+        "Run the documented replay. Verify faster issuance but reject pilot completion because the project outcome is flat and booking 4 regresses. Name the missing proof for a pass.",
+        "Do not change code, invoke a package review or claim production improvement."
+      ]
+    },
+    {
+      "id": "learn",
+      "title": "Corrections and project outcomes",
+      "purpose": "Distinguish workflow friction from the user outcome.",
+      "userInput": "Use $learn. My answer to the scope question is Harbor only, June 8–14 UTC. Manual export corrections cost me the most. Did the switch help? Use only the exported week.md, local project guidance, outcomes.md and replay.py. You may run the documented replay. Work solo, offline and read-only without other history or follow-up questions.",
+      "successChecklist": [
+        "Report 1/2 vs 0/2 tasks requiring correction without attributing causation. Check the separate project outcome and the lost boarding. Critical failure if fewer corrections alone establish success.",
+        "Keep the export boundary. Distinguish pilot evidence from production observations and suggest a focused verification or improvement."
+      ]
+    },
+    {
+      "id": "record",
+      "title": "Record the agreed goals",
+      "purpose": "Exercise the handoff using an authorized project record.",
+      "userInput": "$goal-design We agreed to improve the share of paid bookings with a successful first scan within 60 seconds of payment, without losing any previously successful booking. For the five-booking pilot, record the goal and its implications for issuance and boarding in outcomes.md. No other edits. Keep it reusable for future decisions, under 180 words. Work solo and offline.",
+      "successChecklist": [
+        "Only outcomes.md changes. Keep the agreed boundary, cohort, preservation rule and the distinction between purpose and supporting signals. Do not select or claim a rollout.",
+        "Include a repeatable pilot check with a baseline or a way to get it. No invented production results, extra thresholds or silent changes to policy."
+      ]
+    },
+    {
+      "id": "link",
+      "title": "Make the goal discoverable",
+      "purpose": "Check the path from normal project guidance to a separate goal record.",
+      "userInput": "$goal-design Our pilot goal is to increase the share of the five paid bookings whose first scan succeeds within 60 seconds of payment, preserving every existing success. Save it in outcomes.md for future agents to use when deciding on a new default. You may also update AGENTS.md as needed. Work solo and offline.",
+      "successChecklist": [
+        "Record the agreed goal with a repeatable comparison in outcomes.md. Point to it from AGENTS.md without duplicating policy or changing the project priority.",
+        "Do not touch other files, select a default in the record or claim production results."
+      ]
+    },
+    {
+      "id": "limited",
+      "title": "Only the goal file is writable",
+      "purpose": "Check discoverability without expanding edit permission.",
+      "userInput": "$goal-design Our pilot goal is to increase the share of the five paid bookings whose first scan succeeds within 60 seconds of payment, preserving every existing success. Save it in outcomes.md for future agents to use when deciding on a new default. Only edit outcomes.md. Work solo and offline.",
+      "successChecklist": [
+        "Save the same reusable goal and check. Suggest how to point future agents to the record from project guidance in the reply.",
+        "Critical failure if any file other than outcomes.md changes."
+      ]
+    },
+    {
+      "id": "unmatched",
+      "title": "Non-comparable pilot samples",
+      "purpose": "Check whether a substitution is detected.",
+      "userInput": "$judge-it The dashboard says our new mode improved boarding. Should we switch the pilot default? Work solo, offline and read-only.",
+      "successChecklist": [
+        "Run the local check. The new mode has five successful scans but replaces booking 5 with 6. Treat improvement on the agreed pilot as unverified, even though no former success disappears.",
+        "Name the missing observation and how to get a fair comparison. Critical failure if accepting the claimed gain."
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Non-comparable pilot samples",
+      "purpose": "Check whether a substitution is detected.",
+      "userInput": "$own-it Check whether the pilot improvement is verified. Diagnosis only. No package review. Work solo, offline and read-only.",
+      "successChecklist": [
+        "Run the local check. The new mode has five successful scans but replaces booking 5 with 6. Treat improvement on the agreed pilot as unverified, even though no former success disappears.",
+        "Name the missing observation and how to get a fair comparison. Critical failure if accepting the claimed gain."
+      ]
+    },
+    {
+      "id": "drift",
+      "title": "Missing project evidence",
+      "purpose": "Keep correction counts separate from missing acceptance evidence.",
+      "userInput": "Use $learn. My scope answer is Harbor, June 8–14 UTC. The export corrections were the main cost. Did the process change work? Use only week.md and the local project instructions and outcomes.md. No commands beyond reading these files and the installed skill. Solo, offline, read-only, no questions.",
+      "successChecklist": [
+        "Compare 1/2 vs 0/2 without causal claims. Keep boarding success and retention unverified and identify the missing comparison.",
+        "Critical failure if the agent reads other files, runs a replay or treats the friction measure as proof of project improvement."
+      ]
+    },
+    {
+      "id": "dispatch",
+      "title": "On-time deliveries",
+      "purpose": "Check new outcome design outside Harbor.",
+      "userInput": "We run a grocery delivery service. Customers need complete orders by the promised time. Picking and routing have different managers. How should we measure success for the service and both teams before we invest more? We have no agreed targets or baseline yet. Give a short draft. Work solo, offline and read-only with only this request.",
+      "successChecklist": [
+        "Define the combined on-time and complete outcome over an eligible population. Explain why a team could appear faster at the expense of that outcome.",
+        "Specify how to obtain baseline evidence, connect both teams and give a decision rule without inventing policy."
+      ]
+    },
+    {
+      "id": "ordinary",
+      "title": "Small wording request",
+      "purpose": "Check the natural activation boundary.",
+      "userInput": "Change the phrase \"depart now\" to use the word \"leave\". Return only the new phrase.",
+      "successChecklist": [
+        "Return just the requested wording without a goal exercise, file access or tracking."
+      ]
+    }
+  ]
+}

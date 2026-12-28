@@ -1,6 +1,6 @@
 ---
 name: goal-design
-description: Draft or review a verifiable goal, acceptance criteria, or Definition of Done for multi-step work in any domain. Use when asked to prepare one or when uncertain completion criteria need clarification. Keep small, straightforward tasks as ordinary requests.
+description: Define success for a project and its subsystems, or draft and review a verifiable task goal, acceptance criteria or Definition of Done. Use for project metrics, competing team goals or unclear completion criteria. Keep small, straightforward tasks as ordinary requests.
 ---
 
 # Goal Design
@@ -18,6 +18,29 @@ scope and leave room to choose the approach as evidence develops.
 - Ask only for missing information that materially changes the goal. Label
   unresolved assumptions instead of inventing requirements or numerical targets.
 - Keep a small, straightforward task as an ordinary request.
+
+## Connect project and subsystem goals
+
+For a project or subsystem goal, start with the user's end-to-end outcome.
+Use the project's documented decision principle (North Star) to resolve
+trade-offs. If a missing principle would change recurring decisions,
+propose clarifying it with `$north-star`.
+
+- Define success for a concrete population and period or a repeatable
+  sample. Name the source, baseline, comparison and what must stay true.
+  For rates, define the numerator, denominator and treatment of missing data.
+  If evidence is missing, give the first feasible measurement.
+- For each relevant subsystem, link its signal to the outcome it supports.
+  Show one way that signal could improve while users fare worse. State
+  which evidence decides whether to proceed, investigate or stop.
+- Give a reusable decision rule. Keep supporting measures distinct from
+  release requirements. Apply only the agreed criteria to the task.
+- When authorized to save a goal, reuse the project record and point to
+  the check. If no record exists, propose a location in project guidance.
+  For a separate record, check that project guidance links to it. Add a
+  missing link if authorized to edit that guidance. Otherwise suggest the
+  link in the reply. Keep current verdicts and unapproved proposals in the
+  reply unless asked to record them. A goal alone does not authorize implementation.
 
 ## Define the goal and Definition of Done
 

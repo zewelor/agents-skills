@@ -53,6 +53,31 @@ and standalone skills.
   engineering failure or repeated manual correction to pick the smallest verifiable
   safeguard.
 
+## Use one project goal across decisions
+
+Start where the decision is unclear. Use `north-star` for a recurring
+trade-off and `goal-design` to define success for users and the subsystems
+that contribute to it. When saving an agreed goal, keep it in the project's
+existing guidance or link the authoritative record from there. Include the
+check another agent can run. Keep proposals and current results separate.
+
+For example, a ticket service wants more passengers to board on the first
+scan without losing anyone who could already board. Compare the same paid
+bookings before and after a change. Faster issuance helps diagnose problems.
+It cannot justify a rollout if a previously successful passenger loses access.
+
+- Ask `judge-it` to test a proposed change against that rule. When public
+  implementations could inform the choice, use `web-research` to find
+  alternatives and check the promising ones on the same local sample.
+- Use `own-it` for authorized delivery and verification against the same rule.
+- In this checkout, use [`$learn`](.agents/skills/learn/SKILL.md) to compare
+  corrections across sessions. Check the user outcome separately when the
+  agreed scope includes that evidence. Fewer interventions alone cannot
+  establish a better boarding rate.
+
+See the [project goal comparison](tests/project-goals.md) for a replay of
+this handoff. The local retrospective is optional and requires explicit use.
+
 ## Skill catalog
 
 ### Engineering (`engineering`)
@@ -62,7 +87,7 @@ They are available across the plugin. Use only public information in queries.
 
 | Skill | Use it for | Scope and assumptions |
 | --- | --- | --- |
-| [`goal-design`](plugins/engineering/skills/goal-design/SKILL.md) | Draft or review a goal, acceptance criteria, or Definition of Done. | Works across domains. Criteria need observable evidence, and creating a tracked goal requires an explicit request. |
+| [`goal-design`](plugins/engineering/skills/goal-design/SKILL.md) | Define project and subsystem success measures or review a task’s acceptance criteria. | Works across domains. Criteria need observable evidence, and creating a tracked goal requires an explicit request. |
 | [`web-research`](plugins/engineering/skills/web-research/SKILL.md) | Find existing solutions and compare public implementations. | Uses the optional `researcher` role or a default subagent. Keeps the project decision with the main agent. |
 | [`edit-justfile`](plugins/engineering/skills/edit-justfile/SKILL.md) | Write or review just recipes and parameter completion. | Uses the active shell integration for value hints. |
 | [`judge-it`](plugins/engineering/skills/judge-it/SKILL.md) | Triage a reported issue or decide whether a proposed change deserves work. | Verifies user impact and compares the smallest adequate fix against doing nothing or the full proposal. Read-only by default. |
