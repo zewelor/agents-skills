@@ -5,6 +5,12 @@ description: Own an engineering task from intent to verified delivery. Use when 
 
 # Own It
 
+For a delegated part of a combined change, apply this workflow within the
+assigned scope. When the coordinator owns review, verify your part, report
+checks and open questions, and address assigned findings. Leave staging,
+specialist and package reviews, integration and final acceptance to the
+coordinator.
+
 ## Establish what matters
 
 Read the request, prior decisions, relevant repository instructions and the

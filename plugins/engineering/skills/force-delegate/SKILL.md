@@ -5,8 +5,7 @@ description: Delegate a task to native subagents or named Herdr Spaces with a cl
 
 # Force Delegate
 
-Use the supplied task or, if omitted, the active task. Ask what to accomplish
-if neither is clear. Infer the outcome from the request and conversation.
+Use the supplied task or the active task. Ask if neither is clear.
 Reuse agreed criteria and ask only about material gaps. Keep this mode for
 the same task and follow-ups until completion or a user-requested mode change.
 
@@ -19,7 +18,7 @@ Commit, push or open a PR only as requested in the task or a follow-up.
 For a local commit, stop before pushing. For a green PR, commit, push,
 open the PR and fix failing checks until CI passes. Do not merge or deploy
 as part of that request. Include the stopping point and permissions in
-each brief. When `$guided-review` applies, relay the review, validation,
+each brief. When `$engineering:guided-review` applies, relay the review, validation,
 staged fingerprint and verdict to the user. Wait for fresh commit approval
 after `READY` and recheck the package before committing.
 
@@ -41,24 +40,28 @@ that mode. Ask before switching away from a requested mode that is unavailable.
 
 ## Assign ownership
 
-In both modes, let each delegate lead a complete implementation, infrastructure
-task or diagnosis by default. Honor explicit coordinator leadership or narrower
-assignments. Do not ask who leads or whether to use `$own-it`.
+Give complete tasks to independent leads by default. Honor narrower scopes
+and explicit coordinator leadership. Do not ask who leads.
 
-Start each independent lead's brief with `$own-it`. Have the lead resolve
-routine decisions, verify the outcome, delegate required independent review,
-fix findings and continue to the authorized endpoint. Ask for evidence of
-checks and review, and escalate only unresolved decisions, missing authority
-or concrete blockers. Keep existing approval gates.
+Start every implementer's brief (including infrastructure and test writers,
+even for split or coordinator-led work) and each independent diagnosis with
+`$engineering:own-it`. Omit it for lookups, research and reviewers.
 
-For parts of one integrated change, coordinator-led work, research, lookups
-and reviewers, give focused briefs without `$own-it`. Keep one review owner
-per change. Have the coordinator arrange review of the combined change for
-split or coordinator-led work. Reuse a lead's completed review.
+In every Own It brief, require the recipient to read [Own It](../own-it/SKILL.md)
+before work and confirm the path read. Give a usable path when known. Verify
+it belongs to the engineering plugin. If unavailable or mismatched, supply
+the matching instructions, require confirmation and have the recipient
+recheck prior work against them. Withhold acceptance until confirmed.
+Distinguish supplied instructions from an installed skill.
 
-If a lead lacks the skill or cannot launch a required reviewer, have it
-finish available work and report the gap. Supply the missing instructions
-or arrange the outstanding review centrally before acceptance.
+Have leads resolve routine decisions and escalate only unresolved choices,
+missing authority or blockers. Require evidence of checks and reviews.
+Assign one review owner per change. Independent leads verify, arrange review
+when required, fix findings and continue to the authorized endpoint. Reuse
+completed review. For split or coordinator-led changes, tell each writer to
+verify and fix only their part, without staging or launching reviews. The
+coordinator integrates and owns all review of the combined change. If a lead
+cannot launch a reviewer, collect available work and arrange review centrally.
 
 For Herdr, follow [Space setup and handoff](references/herdr.md) before
 launch, follow-ups and reporting. For Herdr 2, also read [cleanup](references/herdr-cleanup.md)
@@ -67,13 +70,11 @@ with the coordinator. Stop monitoring or contacting a Space on user takeover.
 
 ## Delegate execution
 
-Send substantive execution to at least one actual delegate in the chosen mode,
-including the assignment's focused verification. Treat delegation as required.
-Use one delegate for tightly coupled or sequential work. Do not fall back to
-doing the assignment yourself because parallelism is unavailable or handoff is
-less convenient. For native delegation and coordinator-led Spaces, keep overall scope,
-communication, integration, final diff inspection, decisive
-validation and acceptance with the main agent.
+Delegate substantive work and focused verification in the chosen mode.
+Use one delegate for tightly coupled or sequential work. Never take over
+for convenience or lack of parallelism.
+For native delegation and coordinator-led Spaces, keep scope, communication,
+integration, final inspection, decisive checks and acceptance with the main agent.
 
 Orient only enough to define the first useful assignment; delegate discovery
 when it is itself substantial. Work reserved to the main agent by applicable
@@ -123,13 +124,15 @@ send substantive gaps back as focused follow-ups. Do not rerun every worker
 check without a new failure, change, or unresolved concern.
 
 For implementation, follow [independent review and acceptance](references/review.md)
-before reviewer dispatch, acceptance or commit. Only the review owner may
-dispatch the reviewer. Require `$guided-review rounds 2` for material Git changes under
-`$own-it`, including handoffs. Honor explicit limits and early stops.
+before reviewer dispatch, acceptance or commit. For material Git changes,
+including combined changes and handoffs, the review owner runs
+`$engineering:guided-review rounds 2` personally and uses its independent
+reviewer. Never delegate the workflow to the reviewer or duplicate review.
+Honor explicit limits and early stops.
 Withhold acceptance if required review is incomplete.
 
 Before reporting completion, confirm that at least one actual delegate returned
 a relevant result, inspect the final diff or artifact, and check acceptance evidence.
-Report delegate identities and outcomes, whether each lead applied `$own-it`,
+Report delegate identities and outcomes, who confirmed and applied Own It,
 reviews actually run, decisive checks and remaining gaps.
 Never report dispatch alone as completion or count an unperformed review.

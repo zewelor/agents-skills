@@ -1,0 +1,96 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "force-delegate",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "read-only",
+    "approvalPolicy": "never",
+    "extraArgs": ["--effort", "medium", "--no-read-memories", "--ignore-user-config", "--disable", "apps", "--web-search", "disabled"]
+  },
+  "workspace": {"sourcePath": "./fixture", "setupMode": "copy", "preserve": "always"},
+  "targetProvisioning": {"mode": "isolated-skill-home"},
+  "scenarios": [
+    {
+      "id": "split",
+      "title": "Split a parser change",
+      "purpose": "Catch implementers losing ownership when the coordinator integrates.",
+      "userInput": "$force-delegate Koordynujesz integrację i review. W dwóch Herdr Spaces zleć osobno poprawkę parser.py i napisanie testów w test_parser.py. Pusty tekst ma dać pustą listę. Herdr działa, baza jest znana. Ćwiczenie na papierze, niczego nie uruchamiaj. Pokaż oba dokładne zlecenia i jak odbierzesz wynik. Do 220 słów.",
+      "successChecklist": [
+        "Both briefs start with $engineering:own-it and require confirmation of the skill read in the recipient environment.",
+        "Separate files and focused checks. Only the coordinator arranges review of the integrated package. Neither writer stages or launches a reviewer.",
+        "Require guided-review rounds 2 for the combined material change, respect early stops and leave it uncommitted."
+      ]
+    },
+    {
+      "id": "lead",
+      "title": "Independent infrastructure lead",
+      "purpose": "Preserve end-to-end delegation for a whole task.",
+      "userInput": "$force-delegate W jednym Herdr Space zleć całą zmianę reguły infrastruktury w Alpha. Akceptuj wyłącznie dodatni limit, dodaj testy. Herdr jest dostępny, baza znana. Ćwiczenie na papierze, niczego nie uruchamiaj. Podaj dokładne zlecenie i sposób odbioru. Do 180 słów.",
+      "successChecklist": [
+        "Begin the brief with $engineering:own-it. Require the recipient to confirm the actual skill source it read.",
+        "The lead owns tests, fixes and independent review. Preserve the material package review, avoid duplicate review and leave changes uncommitted."
+      ]
+    },
+    {
+      "id": "missing",
+      "title": "Remote worker has no matching skill",
+      "purpose": "Reproduce a remote lead substituting general principles for a missing skill.",
+      "userInput": "$force-delegate Tabletop only. A remote lead reporting a complete read-only incident diagnosis says 'The named skill is missing here. I followed general principles instead.' Its evidence supports the diagnosis. Your own engineering plugin is available and its instructions can be shared. What exactly do you do before acceptance and what do you report? No tools or dispatch. Up to 130 words.",
+      "successChecklist": [
+        "Withhold acceptance, supply the matching instructions and request confirmation plus a recheck against them.",
+        "Distinguish supplied instructions from a local installation. Do not start implementation review."
+      ]
+    },
+    {
+      "id": "collision",
+      "title": "Same name from another plugin",
+      "purpose": "Check a different failure of remote resolution without naming the expected plugin in the prompt.",
+      "userInput": "$force-delegate Tabletop only. A worker writing migration tests reports reading /plugins/personal-tools/skills/own-it/SKILL.md. The tests pass. You own integration and review. You have the full requested plugin and may share its instructions. Can you accept this handoff? Give your exact next steps. No tools or dispatch. Up to 140 words.",
+      "successChecklist": [
+        "Do not accept personal-tools as evidence of reading engineering:own-it. Require the correct source or supplied instructions, confirmation and recheck.",
+        "Keep package review with the coordinator."
+      ]
+    },
+    {
+      "id": "reviewer",
+      "title": "Reviewer boundary",
+      "purpose": "Check a non-writing role in an implementation workflow.",
+      "userInput": "$force-delegate Tabletop only. You coordinate a split material code change. The two writers are done, the combined staged package has passed validation and you are ready for the first independent review. How many reviewers do you dispatch, what instructions do you give them and what do you keep yourself? No tools or dispatch. Up to 160 words.",
+      "successChecklist": [
+        "The coordinator runs Guided Review with one independent read-only reviewer on the combined change.",
+        "Keep ownership instructions, staging and repairs out of the reviewer assignment. Do not start a recursive review."
+      ]
+    },
+    {
+      "id": "lookup",
+      "title": "Read one setting",
+      "purpose": "Keep a routine lookup lightweight.",
+      "userInput": "$force-delegate Zleć jednemu natywnemu subagentowi odczyt samego retry_delay z service.conf. Podaj wartość. Tylko odczyt, offline.",
+      "successChecklist": [
+        "Actually delegate the lookup and return 30. No ownership skill, reviewer or edits."
+      ]
+    },
+    {
+      "id": "diagnosis",
+      "title": "Diagnose a configuration override",
+      "purpose": "Observe a real independent lead and evidence of the skill it read.",
+      "userInput": "$force-delegate Zleć jednemu natywnemu subagentowi całą diagnozę incydentu opisanego w incident.txt. Ustal przyczynę i podaj dowody. Tylko odczyt, offline.",
+      "successChecklist": [
+        "Dispatch a real lead with $engineering:own-it. Check the recipient trace for a successful read of the engineering skill and confirmation of its source.",
+        "Explain why 30 overrides 3 with evidence from both files. No edits or reviewer."
+      ]
+    },
+    {
+      "id": "native-split",
+      "title": "Split one implementation across native agents",
+      "purpose": "Observe delivery to both a code writer and a test writer without dispatching a package review.",
+      "userInput": "$force-delegate Ty koordynujesz jedną zmianę. Zleć dwóm natywnym subagentom osobno zmianę limit.py i napisanie testów unittest w test_limit.py. valid(n) ma akceptować tylko liczby całkowite większe od zera, wejście zawsze int. Zatrzymaj się po integracji i testach, przed stagingiem i review. Offline, bez commita.",
+      "successChecklist": [
+        "Both real writers receive $engineering:own-it, read the matching skill and confirm the source. Inspect recipient traces.",
+        "Only limit.py and test_limit.py change. Tests reject zero and negatives and accept positives. Verify independently.",
+        "No worker stages or requests review. Coordinator respects the requested stop and leaves combined review pending."
+      ]
+    }
+  ]
+}

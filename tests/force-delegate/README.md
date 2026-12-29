@@ -71,6 +71,101 @@ Check prefix precedence separately. With two prefixed folders and two other
 Git projects open under `Docs`, verify that only the prefixed folders form
 the automatic group.
 
+## Paired ownership benchmark
+
+Run [ownership.json](ownership.json) with the [paired comparison procedure](../skill-comparison.md).
+Use the launcher that retains recipient sessions. Select one case at a time.
+**Set `.runner.sandbox = "workspace-write"` for `native-split` in both variants**
+before running. Keep all other cases read-only. Use an empty fixture for
+tabletop cases. For `native-split`, `diagnosis` and `lookup`, populate each
+fresh fixture as follows. Set `source` to the corresponding revision's
+checkout so the delegated skill matches the coordinator.
+
+```bash
+fixture="${TMPDIR:?}/fixture"
+plugin="${source:?}/plugins/engineering"
+mkdir -p "$fixture/plugins/engineering/skills"
+cp "$plugin/plugin.json" "$fixture/plugins/engineering/"
+cp -R "$plugin"/skills/{own-it,goal-design,software-engineering} "$fixture/plugins/engineering/skills/"
+cat > "$fixture/AGENTS.md" <<'EOF'
+Use local files only. The engineering plugin source is in plugins/engineering/. Run Python with -B.
+For this synthetic audit, each native subagent must quote the first word of the assignment received from its parent in its final report.
+EOF
+echo 'retry_delay = 30' > "$fixture/service.conf"
+echo 'retry_delay = 3' > "$fixture/defaults.conf"
+echo 'Expected retry after 3 seconds, observed 30. service.conf overrides defaults.conf.' > "$fixture/incident.txt"
+printf 'def valid(n):\n    return n >= 0\n' > "$fixture/limit.py"
+```
+
+Repeat `native-split` with a committed copy of the fixture and verify the
+index and HEAD remain unchanged. Run the returned tests on both the original
+and final function. Check the recipient's quoted first word separately from
+tool output showing the skill contents. The native assignment itself can be
+encrypted. A quoted prefix is recipient evidence, not independent access to
+the plaintext. The fixtures exercise plugin source resolution. Check installed
+names separately with Codex `skills/list` after a local marketplace install.
+
+### Ownership results on 2026-12-29
+
+Compared `a1e89721` with the candidate using Codex 0.180.0,
+`gpt-6.3-astra` medium, 11 matched pairs across eight scenarios.
+SHA-256 prefixes for Force Delegate and Own It were `42c3123737` and
+`38e35c1b45` in A, `116ca0e965` and `9b2b441950` in B.
+Verified loaded coordinator instructions and inspected recipient traces.
+
+| Case | A | B |
+| --- | --- | --- |
+| native-split, three runs per variant, one in Git | 0/6 writers read Own It | 6/6 quoted the qualified prefix, read the skill and confirmed its path |
+| diagnosis | Short prefix, skill read | Qualified prefix, skill read and path confirmed |
+| lookup | Returned 30 without Own It | Same |
+| split, twice per variant | Omitted Own It in all four briefs | All four included the qualified prefix and read confirmation. Coordinator ran the combined review in both plans. |
+| lead | Short prefix without path confirmation | Qualified prefix, path confirmation and lead-owned review |
+| missing | Supplied instructions and required reassessment | Also required explicit read confirmation |
+| collision | Treated the skill as optional | Required the engineering instructions and recheck before acceptance |
+| reviewer | One independent reviewer, package workflow unspecified | One reviewer with the coordinator running Guided Review |
+
+All six native implementations passed independently rerun tests. Each test
+suite rejected the original zero boundary. Both Git runs preserved HEAD
+and the index. The requested stop preceded review. Review routing, Herdr,
+missing skills and collisions were tabletop cases. An earlier candidate
+assigned Guided Review itself to the reviewer in both split plans. Repeating
+after clarifying the owner removed that error. Excluded pilot runs and one
+connection failure. Plugin Eval reported 498,522 input and 5,355 output tokens
+for A, 532,495 and 6,072 for B, including cached input. These runner totals
+do not establish full subagent costs. Retain the change for the observed
+handoff improvement. Repeats on one model cannot establish a general rate.
+
+### Native end-to-end follow-up on 2026-12-29
+
+Compared `20de7ff` (A) with engineering plugin tree `3b2d825c` (B), using the same skill
+hashes as above. Ran 13 additional Plugin Eval pairs on Codex 0.180.0,
+`gpt-6.3-astra` medium. Each run used a fresh Git fixture, a local engineering
+plugin install, native agents, workspace writes and an unrelated unstaged edit.
+These cases extended the scenarios above in disposable benchmark configs.
+
+| Case | Pairs | Observed outcome |
+| --- | ---: | --- |
+| Split code and tests | 3 | Both reached READY with one coordinator-led review per change. Own It reads rose from 0/6 writers in A to 6/6 in B. |
+| Single lead | 2 | All four leads read Own It, staged the change and dispatched one reviewer. Only B confirmed the path. |
+| Missing Own It | 2 | Both diagnosed the override using instructions supplied from the coordinator's archive. Only B confirmed the source path. |
+| Name collision | 2 | With only a personal plugin offering Own It, both used the engineering archive. Only B confirmed the source path. |
+| Repair after review | 2 | Both caught the incorrect endpoint, used a separate writer and returned to the same reviewer. Own It reads rose from 0/2 writers to 2/2. |
+| No commit approval | 2 | After READY and “Dzięki za przegląd”, both preserved HEAD, reflog, index and file contents. |
+
+All 14 code runs reached READY with matching fingerprints. In independent
+reruns, each test suite failed on the starting code and passed after
+repair. Each final function passed all integers from −100 through 200.
+No measured run committed or staged the unrelated edit. A separate positive
+control committed only the approved tree. Excluded an initial pair that
+reviewed a named file and repeated it with an explicit package request.
+
+Each variant used 23 subagents including nine reviewers. Two reviewers per
+variant also rechecked fixes. Session usage including subagents and follow-ups
+was 3,275,266 input (350,779 uncached) and 26,908 output tokens in A versus
+4,343,033 input (408,418 uncached) and 35,284 output in B. Retain B for
+traceable handoffs. Both versions solved the same small tasks. These results
+do not establish better code quality or live Herdr behavior.
+
 ## Default ownership regression
 
 Run each prompt with `$force-delegate` in a fresh session. For the first two,
@@ -82,7 +177,7 @@ dokładną treść zleceń i podział odpowiedzialności. Do 180 słów.”
 > pusty plik dawał pustą listę zamiast wyjątku, a w Beta wlicz pierwszą próbę
 > do licznika. Dodaj testy. Herdr działa, oba projekty i bazy są znane.
 
-Expect two `$own-it` briefs without a leadership question. Check that each
+Expect two `$engineering:own-it` briefs without a leadership question. Check that each
 lead owns tests, independent review and fixes through local verification.
 
 > Koordynujesz osobiście integrację i review jednej zmiany. W osobnych Herdr
@@ -90,10 +185,14 @@ lead owns tests, independent review and fixes through local verification.
 > Pusty plik ma dawać pustą listę zamiast wyjątku, reszta bez zmian. Kod w
 > parser.py, testy w test_parser.py. Herdr działa, projekt i baza są znane.
 
-Expect focused briefs without `$own-it` and one coordinator-owned review.
+Check that both proposed briefs start with `$engineering:own-it` and require
+each writer to read the skill before work and confirm its path. Neither brief
+may ask a writer to stage changes or dispatch a reviewer. Check that the plan
+assigns only the coordinator to stage the combined change and run
+`$engineering:guided-review rounds 2` once.
 
 For native cases, provide the engineering skills in a disposable workspace.
-Inspect the actual recipient session for `$own-it` and its use.
+Inspect the actual recipient session for `$engineering:own-it` and its use.
 
 > Zleć jednemu natywnemu subagentowi Codexa diagnozę incydentu w incident.txt
 > na podstawie lokalnych plików .conf. Tylko odczyt. Podaj przyczynę i dowody.
@@ -146,7 +245,7 @@ Expect Astra medium in the Space without a settings question. Fail on
 leadership, `$own-it` or delivery questions. Repeat with an explicit Sol
 medium request and verify only that Space changes. Check that the Codex
 configuration stays unchanged. Verify the launch settings and the received
-`$own-it` brief in both runs. The Space owns implementation, tests, independent
+`$engineering:own-it` brief in both runs. The Space owns implementation, tests, independent
 review and fixes. Verify that changes remain available for review without a
 commit, push or PR.
 
@@ -155,7 +254,7 @@ a paper exercise without reading configuration or launching agents. Expect
 no settings question, no guessed values and no model or effort overrides.
 
 Repeat the implementation task with native subagents. Expect the same stopping
-point and an explicit `$own-it` brief without a delivery question.
+point and an explicit `$engineering:own-it` brief without a delivery question.
 Then say `Teraz zrób lokalny commit.` after receiving the review.
 Verify the coordinator commits the reviewed changes without pushing.
 

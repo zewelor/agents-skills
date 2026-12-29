@@ -1,7 +1,10 @@
 # Independent review and acceptance
 
-For implementation, have only the review owner start the selected independent
-reviewer in a fresh session with the stable combined result and requirements.
+Only the review owner may dispatch reviewers. Apply [Own It review routing](../../own-it/SKILL.md#review-and-accept-the-result)
+to the combined change, including applicable specialist questions. Use the
+Guided Review reviewer for the required independent review whenever that
+workflow applies. Otherwise start the selected independent reviewer in a
+fresh session with the stable combined result and requirements.
 Instruct the reviewer to leave the repository and live systems unchanged, run
 probes only in an isolated temporary workspace, and return findings only to the
 review owner.
@@ -14,8 +17,8 @@ follow-up to the same reviewer. Preserve any stronger required review evidence
 from applicable repository instructions.
 
 Before accepting implementation, verify the independent reviewer's verdict
-against the final change. For material Git changes under `$own-it`, require
-`$guided-review rounds 2` even when review passes to the coordinator.
+against the final change. Preserve the required package review
+when review passes to the coordinator.
 Honor explicit user review limits and the workflow's early-stop rules.
 An opinion on an unstaged diff cannot replace a required package review.
 Follow the [guided-review commit checks](../../guided-review/SKILL.md#gate-commits-and-the-next-package).
