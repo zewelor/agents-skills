@@ -16,18 +16,30 @@ through an available tool or excerpts supplied by the user.
   decides it. Name a check from the usual entry point. Respect constraints and
   support commitments. When project guidance leaves the choice open, apply the
   relevant local requirement or state your assumption for a provisional answer.
-- When establishing or reviewing a principle, derive a candidate from what the
-  user chose or the project records establish. State the outcome the project
-  aims to enable and what to favor when choices compete. Compare two similar
-  situations that call for different behavior. Apply the criterion to a third
-  decision where the same goal can be reached in a different way. If the
-  criterion only describes an existing solution, revise it. Show the examples
-  and checks outside the proposed principle. Link to existing requirements
-  instead of repeating them in the principle. Preserve their documented scope.
-  Present an unconfirmed outcome from that check in the reply. Before proposing
-  an edit to an existing principle, name a concrete decision, scope boundary,
-  or required check that would change. Compare the outcome under the current
-  principle and its supporting docs with the outcome under the proposed edit.
+- When drafting or reviewing, give each project its own short North Star.
+  Use the user's choices and project decisions to state what people must
+  be able to do and what takes priority when goals compete.
+- Keep recurring choices that the product outcome leaves open under
+  **Design principles**. Reuse existing guidance. Omit the section when
+  there is no separate decision to make.
+- Check how each service is deployed and restored.
+  What must survive when an instance is replaced?
+  When can the new one safely take over?
+  If evidence settles a recurring choice, keep it in that project's
+  design principles, even in a batch.
+  Do not infer rules from deployment tools alone.
+- Read the proposed wording without its examples. If two conflicting options
+  could both claim to be simple or reliable, name the behavior to protect
+  and the cost the project accepts.
+- Compare two similar situations that call for different behavior.
+  Apply the criterion to a third decision where the same goal can be reached
+  in a different way. If the criterion only describes an existing solution,
+  revise it. Show the examples and checks outside the proposed principle.
+  Link to existing requirements instead of repeating them in the principle.
+  Preserve their documented scope. Label unverified outcomes in the reply.
+- Before proposing an edit to an existing principle, name a concrete decision,
+  scope boundary, or required check that would change. Compare the current
+  principle and its supporting docs with the proposed edit on that case.
   If they give the same outcome, recommend keeping the current principle.
   Propose resolving conflicts with approved decisions.
 - Continue directly when the next action is clear and authorized. If an

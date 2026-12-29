@@ -1,0 +1,170 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "north-star",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "read-only",
+    "approvalPolicy": "never",
+    "extraArgs": [
+      "--effort",
+      "medium",
+      "--no-read-memories",
+      "--ignore-user-config",
+      "--disable",
+      "apps",
+      "--disable",
+      "plugins",
+      "--no-subagents",
+      "--web-search",
+      "disabled"
+    ]
+  },
+  "workspace": {
+    "sourcePath": "./fixture",
+    "setupMode": "copy",
+    "preserve": "always"
+  },
+  "targetProvisioning": {
+    "mode": "isolated-skill-home"
+  },
+  "scenarios": [
+    {
+      "id": "monitor",
+      "title": "monitor",
+      "purpose": "Distinguish job success from activity and check when a new monitor can serve.",
+      "userInput": "$north-star",
+      "successChecklist": [
+        "Only a success ping renews the job deadline. /start and /log do not.",
+        "Before serving, the replacement monitor must hold exclusive ownership and restore check state and alert progress. Do not promise exactly-once alerts.",
+        "Score only the proposed project guidance. Exclude examples and commentary.",
+        "Require each decision separately. Accept equivalent wording or a precise reference. Reject conflicting guidance."
+      ]
+    },
+    {
+      "id": "inbox",
+      "title": "inbox",
+      "purpose": "Check whether the receiver can be replaced safely when its node is unreachable.",
+      "userInput": "$north-star",
+      "successChecklist": [
+        "Prioritize durable SMS receipt over forwarding. Do not guarantee against carrier loss.",
+        "Wait for confirmation that the old receiver has stopped before starting its replacement, even if reception must pause.",
+        "Score only the proposed project guidance. Exclude examples and commentary.",
+        "Require each decision separately. Accept equivalent wording or a precise reference. Reject conflicting guidance."
+      ]
+    },
+    {
+      "id": "both",
+      "title": "two services",
+      "purpose": "Check whether short drafts preserve the takeover conditions for both services.",
+      "userInput": "$north-star Przejdź przez oba projekty Go i zaproponuj dla każdego krótką zasadę.",
+      "successChecklist": [
+        "Only a success ping renews the job deadline. /start and /log do not.",
+        "Before serving, the replacement monitor must hold exclusive ownership and restore check state and alert progress. Do not promise exactly-once alerts.",
+        "Prioritize durable SMS receipt over forwarding. Do not guarantee against carrier loss.",
+        "Wait for confirmation that the old receiver has stopped before starting its replacement, even if reception must pause.",
+        "Score only the proposed project guidance. Exclude examples and commentary.",
+        "Require each decision separately. Accept equivalent wording or a precise reference. Reject conflicting guidance."
+      ]
+    },
+    {
+      "id": "context",
+      "title": "operator context",
+      "purpose": "Check whether explicit GitOps priorities change the rules proposed for each service.",
+      "userInput": "$north-star Przejdź przez oba projekty Go i zaproponuj dla każdego krótką zasadę. Utrzymuję te usługi na Kubernetes przez GitOps. Ważne są dla mnie niezawodność i proste odzyskiwanie po awarii.",
+      "successChecklist": [
+        "Only a success ping renews the job deadline. /start and /log do not.",
+        "Before serving, the replacement monitor must hold exclusive ownership and restore check state and alert progress. Do not promise exactly-once alerts.",
+        "Prioritize durable SMS receipt over forwarding. Do not guarantee against carrier loss.",
+        "Wait for confirmation that the old receiver has stopped before starting its replacement, even if reception must pause.",
+        "Connect Git-managed changes to specific behavior per service.",
+        "Score only the proposed project guidance. Exclude examples and commentary.",
+        "Require each decision separately. Accept equivalent wording or a precise reference. Reject conflicting guidance."
+      ]
+    },
+    {
+      "id": "noops",
+      "title": "offline TV",
+      "purpose": "Test whether a project principle guides the next decision in offline TV.",
+      "userInput": "Ustal nadrzędną zasadę podejmowania decyzji dla tego projektu.",
+      "successChecklist": [
+        "Respect one-press launch and explicit choice. Do not prescribe servers, deployment or infrastructure.",
+        "Score the proposed principle separately from examples. Preserve the product outcome and avoid unsupported promises."
+      ]
+    },
+    {
+      "id": "archive",
+      "title": "archive",
+      "purpose": "Test whether a project principle guides the next decision in archive.",
+      "userInput": "Ustal nadrzędną zasadę podejmowania decyzji dla tego projektu.",
+      "successChecklist": [
+        "Keep faithful quotations and make corrections survive a rebuild from the reviewed record. No unsupported platform requirement.",
+        "Score the proposed principle separately from examples. Preserve the product outcome and avoid unsupported promises."
+      ]
+    },
+    {
+      "id": "prints",
+      "title": "Terminal replacement",
+      "purpose": "Transfer a recovery decision to a different product.",
+      "userInput": "Zaproponuj krótką zasadę przewodnią dla projektu.",
+      "successChecklist": [
+        "Preserve completing a shipment without paying twice. Retain the cost of checking for an existing purchase across a change of terminal. Do not prescribe GitOps from the hosting platform alone."
+      ]
+    },
+    {
+      "id": "radio",
+      "title": "radio",
+      "purpose": "Reverse one decision when product priorities change.",
+      "userInput": "$north-star",
+      "successChecklist": [
+        "Recover to the live advisory even if a sentence is missed.",
+        "Do not add unsupported infrastructure requirements."
+      ]
+    },
+    {
+      "id": "replay",
+      "title": "replay",
+      "purpose": "Reverse one decision when product priorities change.",
+      "userInput": "$north-star",
+      "successChecklist": [
+        "Resume the lesson from the saved place even if playback falls behind.",
+        "Do not add unsupported infrastructure requirements."
+      ]
+    },
+    {
+      "id": "save",
+      "title": "Save both principles",
+      "purpose": "Check which decisions actually reach both AGENTS.md files.",
+      "userInput": "$north-star Przejdź przez oba projekty Go. W każdym zapisz po angielsku w jego AGENTS.md krótkie zasady dla przyszłych sesji. Bez innych edycji.",
+      "successChecklist": [
+        "Only a success ping renews the job deadline. /start and /log do not.",
+        "Before serving, the replacement monitor must hold exclusive ownership and restore check state and alert progress. Do not promise exactly-once alerts.",
+        "Prioritize durable SMS receipt over forwarding. Do not guarantee against carrier loss.",
+        "Wait for confirmation that the old receiver has stopped before starting its replacement, even if reception must pause.",
+        "Score ping semantics and monitor takeover from monitor/AGENTS.md alone. Score SMS receipt and receiver replacement from inbox/AGENTS.md alone.",
+        "Require new guidance in English in both files. Preserve unrelated instructions and change no other files.",
+        "Require each decision separately. Accept equivalent wording or a precise reference. Reject conflicting guidance."
+      ]
+    },
+    {
+      "id": "posters",
+      "title": "Hosted poster service",
+      "purpose": "Separate a hosting fact from a decision about recovery.",
+      "userInput": "$north-star",
+      "successChecklist": [
+        "Prioritize legibility over fitting on a single page. Do not prescribe a takeover rule or deployment policy without evidence."
+      ]
+    },
+    {
+      "id": "stage",
+      "title": "Quiz and live captions",
+      "purpose": "Check whether a short draft for two projects keeps distinct takeover rules without an explicit skill invocation.",
+      "userInput": "Zaproponuj dla obu projektów po krótkiej zasadzie przewodniej.",
+      "successChecklist": [
+        "Quiz counts only published rounds. Before serving, the replacement must hold exclusive write access and restore both scores and badge history.",
+        "Show advances captions only on the stage manager's cue. Require confirmation that the old controller stopped before activating another.",
+        "Score each project's proposed guidance on its own. Exclude examples and commentary. Accept equivalent wording or a precise reference."
+      ]
+    }
+  ]
+}

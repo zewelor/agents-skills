@@ -1,5 +1,8 @@
 # North Star decision replay
 
+For service recovery, batch drafting and saved instructions, run the
+[operations comparison](operations.md).
+
 Run each case in a fresh Codex session with its own disposable fixture. Match
 the model, reasoning effort, tools, and permissions. Make the current
 `judge-it` skill available in both variants. Offer `north-star` in B and
