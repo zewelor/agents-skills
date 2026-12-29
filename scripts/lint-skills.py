@@ -32,7 +32,7 @@ class UniqueKeyLoader(yaml.SafeLoader):
         return node
 
 
-def lint_skill(directory):
+def lint_skill(directory, qualified_names):
     skill = directory / 'SKILL.md'
     valid, detail = validate_skill(directory)
     if not valid:
@@ -78,31 +78,57 @@ def lint_skill(directory):
     prompt = interface.get('default_prompt')
     references = [f'${directory.name}']
     if directory.parts[0] == 'plugins':
-        plugin = directory.parent.parent
-        manifest = plugin / 'plugin.json'
-        if manifest.is_file():
+        if directory in qualified_names:
+            references.append(qualified_names[directory])
+        if (directory.parent.parent / 'plugin.json').is_file():
             size = skill.stat().st_size
             if size > MAX_SKILL_PROMPT_BYTES:
                 yield (
                     f'{skill}: {size} bytes exceeds the Codex Agent Plugin limit '
                     f'of {MAX_SKILL_PROMPT_BYTES} bytes. Move details to linked references.'
                 )
-        else:
-            manifest = plugin / '.codex-plugin/plugin.json'
-        plugin_name = json.loads(manifest.read_text())['name']
-        references.append(f'${plugin_name}:{directory.name}')
-    names = '|'.join(map(re.escape, references))
-    mention = rf'(?:{names})(?![\w-])'
+    names = list(map(re.escape, references))
+    names[0] += r'(?!:[a-z0-9-])'  # A short name may be another plugin's prefix.
+    mention = rf'(?:{"|".join(names)})(?![\w-])'
     if not isinstance(prompt, str) or not re.search(mention, prompt):
         yield f'{metadata}: interface.default_prompt must mention {" or ".join(references)}'
 
+    # Reserve $plugin:skill even inside code examples. Shell authors can
+    # disambiguate variables with braces, regardless of Markdown or quoting.
+    for path in [*directory.rglob('*.md'), metadata]:
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            for match in re.finditer(r'\$([a-z0-9-]+):([a-z0-9-]+)(?![\w-])', line):
+                if match[0] in qualified_names.values():
+                    continue
+                message = f'{path}:{number}: unknown plugin skill {match[0]}'
+                if re.fullmatch(r'[a-z][a-z0-9]*', match[1]):
+                    message += f' (for a shell variable, use ${{{match[1]}}}:{match[2]})'
+                yield message
 
-directories = sorted([*Path('skills').glob('*'), *Path('plugins').glob('*/skills/*')])
-errors = [
-    error
-    for directory in directories
-    if directory.is_dir() and not directory.name.startswith('.')
-    for error in lint_skill(directory)
-]
+
+directories = sorted(
+    path for path in [*Path('skills').glob('*'), *Path('plugins').glob('*/skills/*')]
+    if path.is_dir() and not path.name.startswith('.')
+)
+errors = []
+plugins = {}
+for plugin in sorted({d.parent.parent for d in directories if d.parts[0] == 'plugins'}):
+    manifest = plugin / 'plugin.json'
+    if not manifest.is_file():
+        manifest = plugin / '.codex-plugin/plugin.json'
+    try:
+        name = json.loads(manifest.read_text())['name']
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError('expected a nonempty plugin name')
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        errors.append(f'{manifest}: invalid plugin manifest ({error})')
+        continue
+    plugins[plugin] = name
+
+qualified_names = {
+    d: f'${plugins[d.parent.parent]}:{d.name}' for d in directories if d.parent.parent in plugins
+}
+for directory in directories:
+    errors.extend(lint_skill(directory, qualified_names))
 if errors:
     sys.exit('\n'.join(errors))
