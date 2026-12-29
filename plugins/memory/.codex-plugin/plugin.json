@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "Recall past decisions and connect a technical wiki or local Atuin Threads.",
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./.codex-plugin/mcp.json",
   "interface": {
     "displayName": "Memory"
   }

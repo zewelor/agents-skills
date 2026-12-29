@@ -4,9 +4,11 @@ lint:
     lychee --offline --include-fragments 'skills/*/**/*.md' 'plugins/*/**/*.md'
 
 lint-agy:
-    @for manifest in plugins/*/plugin.json; do \
-        mise exec agy@latest -- agy plugin validate --strict --json "${manifest%/*}" || exit 1; \
-    done
+    @found=0; for plugin in plugins/*; do \
+        [ -f "$plugin/plugin.json" ] || [ -f "$plugin/.antigravity-plugin/plugin.json" ] || continue; \
+        found=1; \
+        mise exec agy@latest -- agy plugin validate --strict --json "$plugin" || exit 1; \
+    done; [ "$found" -gt 0 ]
 
 lint-codex:
     mise exec codex@latest -- python3 -B tests/test_codex_plugins.py
