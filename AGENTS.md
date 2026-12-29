@@ -62,10 +62,8 @@ in each shell that runs the commands below.
 
 ### Skill instructions and resources
 
-- For Agent Plugins with a root `plugin.json`, keep the entire `SKILL.md`
-  within 8,000 UTF-8 bytes including frontmatter. Codex truncates longer
-  prompts. Keep decisions and safety gates visible and link detailed procedures
-  at the step that requires them.
+- For Agent Plugins, apply the [Codex prompt size rule](plugins/planning-and-writing/skills/writing-for-agents/SKILL.md#4-respect-the-package-and-host)
+  from `writing-for-agents`. The repository lint checks the byte count.
 - Put all activation criteria in the frontmatter `description` of `SKILL.md`.
   Omit "When to Use" and similar sections from the body.
 - Write instructions in the imperative or infinitive. Keep references under

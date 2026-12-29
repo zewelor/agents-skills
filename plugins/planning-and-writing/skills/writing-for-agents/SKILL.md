@@ -74,6 +74,11 @@ recommendations.
 - For skill files, put activation scope in the frontmatter description. Name the
   actual authoring task, not every topic that could appear inside its documents.
   Keep the body for execution instructions and conditional resource pointers.
+- For Codex Agent Plugins with a root `plugin.json`, keep the entire `SKILL.md`
+  within 8,000 UTF-8 bytes including frontmatter. Verify with `wc -c < SKILL.md`.
+  Codex truncates longer prompts. Keep decisions and safety gates in the main
+  file. If over budget, move detailed procedures to references linked at the
+  step that needs them and recheck the size.
 - Follow the available skill-creator workflow and repository audit for scaffolding,
   metadata, and validation. Locate the installed tools instead of embedding their
   paths in a portable skill or copying their implementation here.

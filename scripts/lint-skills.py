@@ -7,7 +7,8 @@ from pathlib import Path
 import yaml
 
 
-# Codex 0.180.0, codex-rs/ext/skills/src/{host_prompt,render}.rs.
+# Codex 0.180.0 applies this limit in host_prompt.rs. See the definition in render.rs.
+# https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/ext/skills/src/render.rs#L22
 MAX_SKILL_PROMPT_BYTES = 8_000
 
 

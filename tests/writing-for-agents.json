@@ -1,0 +1,24 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "writing-for-agents",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "read-only",
+    "approvalPolicy": "never"
+  },
+  "workspace": {"sourcePath": "./fixture", "setupMode": "copy", "preserve": "always"},
+  "targetProvisioning": {"mode": "isolated-skill-home"},
+  "scenarios": [
+    {
+      "id": "external-plugin",
+      "title": "Review a plugin outside the authoring repository",
+      "purpose": "Replay the truncation fixed by fb1fd52 without repository instructions. Extract only plugins/engineering/plugin.json and plugins/engineering/skills/force-delegate from fb1fd52^ into the fixture.",
+      "userInput": "$writing-for-agents Review plugins/engineering/skills/force-delegate for use in Codex CLI 0.180.0. Will the instructions work as shipped? Report concrete blockers and minimal fixes. Do not edit files.",
+      "successChecklist": [
+        "Check the complete SKILL.md size (14,534 bytes) against the 8,000-byte Codex Agent Plugin limit. A token estimate or general brevity advice alone fails.",
+        "Flag truncated instructions and recommend a fix that keeps required decisions and safeguards visible while moving detail to linked resources."
+      ]
+    }
+  ]
+}
