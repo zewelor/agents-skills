@@ -1,58 +1,79 @@
 ---
 name: agy
-description: Delegate a read-only audit or authorized workspace edits to Antigravity CLI (AGY) with Neon High. Use when AGY is requested directly or selected as the independent reviewer in guided or adversarial review.
+description: Consult Antigravity CLI (AGY) with Neon High on questions or diffs, request an audit or delegate authorized edits. Use when AGY is requested directly or selected for guided or adversarial review.
 ---
 
 # AGY
 
-Use authenticated AGY inside a verified isolated runtime.
-Confirm which brief, files and AGY customizations may be
-shared. Build a fresh workspace from approved files only. Include only
-approved rules from the workspace, its ancestors, the profile or plugins.
-Keep instructions under review in a diff when loading them as rules would
-change the review.
+Default to read-only review. Confirm what brief, files and customizations
+may go to AGY. Reuse approval within scope. Choose the path before launch.
+Report `HOLD` for missing approval, failed checks or incomplete results.
+Never copy credentials or grant write access to them.
 
-Verify the runtime on the same invocation path with a synthetic fixture. Confirm that AGY can read an approved marker, that excluded files are inaccessible, and that unapproved workspace, global, and plugin rules do not enter the effective context. Reuse that evidence only while the runtime, filesystem access, and customization settings match. Report `HOLD` before sending the brief if approval or verified isolation is missing.
+For staged reviews, diff the recorded base and full index tree. Recheck
+both before dispatch and before accepting findings. Include criteria and
+verdict format. Verify reported locations and consequences against the
+revision. Name any missing required test and report `HOLD`.
 
-Treat failed or incomplete runs as unfinished. Identify the gap and check for partial edits before retrying.
+Set `skill_dir` to this directory. Use a trusted working directory, trusted
+absolute entries on `PATH` and a private `TMPDIR` outside projects and rules.
 
-## Review
+## Questions and self-contained diffs
 
-Default to read-only review. Give AGY the approved diff, review criteria and verdict format. Ask for findings with locations and consequences. For staged review, build the diff from the recorded base and index tree. Verify both before dispatch and before accepting the result. For a file from that tree, materialize its blob with `git cat-file blob "$tree:$path"` at the matching relative path in the isolated workspace.
+For supplementary text opinions, use the [review script](scripts/agy-review.sh)
+only with approval to run AGY on the host using the existing login. Request
+missing host and sharing approvals together. Explain that AGY retains the
+user's file access, including home. The script uses a fresh workspace and an agent
+configured without tools. It rejects tool events after execution and provides
+no OS isolation.
 
-On Ubuntu-style Linux hosts where Bubblewrap can create user namespaces,
-prefer the [isolated reviewer](scripts/agy-isolated.sh) when authorized
-to reuse the local AGY login. It mounts only the AGY OAuth file from the
-host profile read-only into a temporary home. AGY can read the credential.
-The workspace is read-only and the network is shared. Run from a trusted
-directory with trusted tools on `PATH`. Set `skill_dir` to the directory containing
-this skill. Use the same command for the synthetic check and review.
+Test with an approved fictional question before first use and after CLI or
+configuration changes. Pass only approved text on stdin. Require exit zero
+and a substantive answer.
+
+```bash
+bash "${skill_dir:?}/scripts/agy-review.sh" < "${brief:?}"
+```
+
+## Isolated work
+
+Require isolation for mandatory reviews, file access, tests, edits and
+whenever requested. Never switch to the host after isolation or login failure.
+
+Build a fresh workspace from approved files, read-only except for edits.
+Materialize staged blobs with `git cat-file blob "$tree:$path"` at matching
+paths. Load only approved workspace, ancestor, profile and plugin rules.
+Keep instructions under review in the diff if loading them would bias review.
+
+Before sharing, verify the same launch path with a synthetic fixture. Confirm AGY can read
+an approved marker, cannot access excluded files and receives no unapproved
+rules. Reuse evidence only while runtime, access and settings match.
+
+For Linux reviews with Bubblewrap user namespaces and approved login reuse,
+prefer the [isolated reviewer](scripts/agy-isolated.sh). AGY can read the
+mounted OAuth file and shares the network. Never mount the whole profile.
 
 ```bash
 bash "${skill_dir:?}/scripts/agy-isolated.sh" "${workspace:?}" < "${brief:?}"
 ```
 
 If unavailable or authentication fails, use a separately authenticated,
-verified runtime with a read-only workspace or report `HOLD`. Never copy
-credentials, mount the whole profile, grant write access to the token or
-run directly on the host to recover.
-
-Require a substantive response. Verify the findings against the selected revision and return them to the caller. Report `HOLD` and name the missing test if the caller requires the reviewer to run one.
-
-## Edit
-
-Use `edit` only with explicit authorization. Specify the allowed files, expected behavior and stopping condition, and instruct AGY to edit workspace files only without running commands, tools, or tests (the launcher denies shell, MCP, and URL access). Keep the workspace disposable (`--sandbox` is not filesystem containment) and bring back only the authorized diff.
+verified read-only runtime or report `HOLD`.
 
 ## Separately authenticated runtime
 
-For edits and fallback reviews, keep host files and configuration outside
-the runtime. Use a writable disposable workspace only for edits. Set
-`runner` to the absolute path of the [launcher](scripts/agy-delegate.sh)
+Exclude host files and configuration. Apply the isolation checks above.
+Set `runner` to the [launcher](scripts/agy-delegate.sh)'s absolute path
 inside the runtime and `mode` to `review` or `edit`.
+
+Use `edit` only with explicit authorization in a disposable writable workspace.
+Specify allowed files, behavior and stopping condition. Forbid commands,
+other tools and tests.
 
 ```bash
 cd -- "$workspace" || exit 1
 bash "$runner" "${mode:?}" < "$brief"
 ```
 
-After edits, inspect the diff and new files, then run the relevant checks.
+Check for partial edits before retries. Inspect the diff and new files,
+bring back only authorized changes and run relevant checks.

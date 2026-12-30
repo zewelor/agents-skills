@@ -213,7 +213,7 @@ Removing the plugin leaves the wiki and any host MCP server in place.
 
 | Skill | Use it for | Scope and assumptions |
 | --- | --- | --- |
-| [`agy`](skills/agy/SKILL.md) | Delegate a read-only audit or authorized workspace edits to Antigravity CLI (AGY). | Runs inside a verified isolated runtime with Neon High. Requires disclosure approval and authorization before edits. |
+| [`agy`](skills/agy/SKILL.md) | Consult Antigravity CLI (AGY) with Neon High or delegate an authorized edit. | Text opinions can use the local login with host and sharing approval. Required reviews, file access and edits run in verified isolation. |
 | [`home-assistant-config-ops`](skills/home-assistant-config-ops/SKILL.md) | Inspect Home Assistant drift, validate config, or verify an approved rollout. | Use the project's deployment details and the actual runtime. Deployment and restart require authorization. |
 | [`linkding`](skills/linkding/SKILL.md) | Search or manage the user's Linkding bookmarks. | Requires an authenticated local Linkding CLI. |
 | [`miniflux`](skills/miniflux/SKILL.md) | Read feeds, entries, categories, or counts from Miniflux. | Requires configured API access and operates read-only. |
