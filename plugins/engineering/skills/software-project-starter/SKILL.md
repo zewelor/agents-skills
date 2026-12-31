@@ -40,6 +40,8 @@ Before implementation, select project-local skills using the stack guidance and
   [Ruby](references/ruby.md) before choosing the project layout and tools
   for the selected stack.
 - [Android](references/android.md): read before selecting tools for an Android app.
+- Read the [Home Assistant guidance](references/home-assistant.md) before
+  selecting skills for a custom Home Assistant integration.
 
 For other stacks, reuse project conventions. Consult official documentation for
 version-sensitive choices; add new references only when real use warrants them.
