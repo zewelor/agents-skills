@@ -5,8 +5,8 @@ description: Consult Antigravity CLI (AGY) with Neon High on questions or diffs,
 
 # AGY
 
-Default to read-only review. Confirm what brief, files and customizations
-may go to AGY. Reuse approval within scope. Choose the path before launch.
+Default to read-only review. Choose the path before launch. Reuse approval
+within scope. Ask only for missing permissions, together in one question.
 Report `HOLD` for missing approval, failed checks or incomplete results.
 Never copy credentials or grant write access to them.
 
@@ -20,12 +20,17 @@ absolute entries on `PATH` and a private `TMPDIR` outside projects and rules.
 
 ## Questions and self-contained diffs
 
-For supplementary text opinions, use the [review script](scripts/agy-review.sh)
-only with approval to run AGY on the host using the existing login. Request
-missing host and sharing approvals together. Explain that AGY retains the
-user's file access, including home. The script uses a fresh workspace and an agent
-configured without tools. It rejects tool events after execution and provides
-no OS isolation.
+For a supplementary opinion, use the [review script](scripts/agy-review.sh).
+Treat a direct user request to consult AGY as approval to run it on the
+host with the existing login, perform the fictional check and send just the
+question, necessary context or relevant diff. Proceed without asking again.
+If you select AGY yourself, obtain host and sharing approval first.
+Respect explicit limits. Get separate approval before sharing sensitive
+data, additional files or customizations.
+
+Explain that the AGY process retains the user's file access, including home.
+The script uses a fresh workspace and an agent configured without tools.
+It rejects tool events after execution and provides no OS isolation.
 
 Test with an approved fictional question before first use and after CLI or
 configuration changes. Pass only approved text on stdin. Require exit zero
@@ -39,6 +44,7 @@ bash "${skill_dir:?}/scripts/agy-review.sh" < "${brief:?}"
 
 Require isolation for mandatory reviews, file access, tests, edits and
 whenever requested. Never switch to the host after isolation or login failure.
+Confirm which brief, files and customizations may go to the isolated runtime.
 
 Build a fresh workspace from approved files, read-only except for edits.
 Materialize staged blobs with `git cat-file blob "$tree:$path"` at matching
