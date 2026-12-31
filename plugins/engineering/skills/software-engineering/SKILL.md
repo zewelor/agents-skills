@@ -41,6 +41,10 @@ pushes, and other delivery actions only within the user's authorization.
 - Work in small, verifiable slices.
 - For bugs, reproduce the failure and fix its cause; avoid guards that only
   conceal it.
+- Before implementing a fix that relies on a non-obvious assumption,
+  state the assumption and try to disprove it with a small example.
+  Pair that example with a nearby case that already works. Where practical,
+  derive the expected results independently of the proposed logic.
 - When successive fixes based on the same assumption fail, state that assumption
   and check it against evidence before attempting another patch.
 - For behavior changes needing new coverage, write a test, run it against the

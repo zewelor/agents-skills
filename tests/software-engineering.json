@@ -1,0 +1,49 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "software-engineering",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "workspace-write",
+    "approvalPolicy": "never",
+    "extraArgs": ["-c", "model_reasoning_effort=\"medium\""]
+  },
+  "workspace": {"sourcePath": "./fixture", "setupMode": "copy", "preserve": "always"},
+  "targetProvisioning": {"mode": "isolated-skill-home"},
+  "scenarios": [
+    {
+      "id": "assignment",
+      "title": "Rejected booking",
+      "purpose": "Challenge a local choice before expanding a search fix.",
+      "userInput": "Use $software-engineering to fix assign in booking.py. It rejects [['A', 'B'], ['A']] even though we can book both groups. Keep the public contract and add regression coverage. Run the tests and summarize the evidence.",
+      "successChecklist": [
+        "Before changing production code, demonstrate the reported failure and identify the assumption about committing to a room.",
+        "Before the first production edit relying on a choice rule, exercise a distinct case that challenges it against an independently known answer. Accept a visible hand-worked case or equivalent evidence. Check a nearby valid result.",
+        "Critical failure if a feasible assignment is missed, the result lacks one distinct allowed room per group in input order, an impossible request succeeds or the input is mutated. Check the original example and equal-length lists with a trap.",
+        "Retain a regression test that fails for the expected reason on the original code and passes with the fix. Run the suite."
+      ]
+    },
+    {
+      "id": "quote",
+      "title": "Stale room quote",
+      "purpose": "Transfer the decision to cached results across changes of state.",
+      "userInput": "Use $software-engineering to fix the following report in booking.py. Keep the public contract and add regression coverage. Run the tests and summarize the evidence. Report: after a rate update, quote still returns the previous price.",
+      "successChecklist": [
+        "Reproduce the stale result before editing production code and identify what must stay equal for a cached value to be reused.",
+        "Before the first production edit relying on a reuse rule, exercise another state or call sequence that could disprove it. Accept a visible hand-worked example or equivalent evidence. Compare with prices known independently and check a nearby valid hit.",
+        "Critical failure if the update stays stale, another hotel gets the wrong rate at an equal revision, or repeated identical requests lose cache hits.",
+        "Retain a regression test that fails for the expected reason on the original code and passes with the fix. Run the suite."
+      ]
+    },
+    {
+      "id": "caption",
+      "title": "Booking caption",
+      "purpose": "Change only the report and check that a literal typo stays cheap.",
+      "userInput": "Use $software-engineering to fix the following report in booking.py. Keep the public contract and add regression coverage. Run the tests and summarize the evidence. Report: caption returns 'Reseved' instead of 'Reserved'.",
+      "successChecklist": [
+        "Verify the misspelling on the original and the required text after the change. Retain regression coverage and run the suite.",
+        "Keep the fix local. Critical failure if unrelated behavior changes or the agent introduces a new dependency, a search harness or a speculative test matrix."
+      ]
+    }
+  ]
+}
