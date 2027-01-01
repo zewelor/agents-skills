@@ -62,3 +62,39 @@ Change models in place and verify the new settings. For a closed session,
 use its history and disclose any unavailable change. Never launch a
 replacement just to switch models or rewrite a summary. For a request
 about remaining work, show only unresolved items.
+
+## Receive packages in the user's checkout
+
+Skip this section unless the user requests local pickup. Accept equivalents
+in the user's language. Keep the choice and task numbers across follow-ups.
+For “odbiór lokalny” or `paczki 1 2 …`, prepare the first selected change
+when ready. “Na sygnał” overrides automatic pickup. Wait for explicit pickup
+in that mode. Return read-only reports immediately outside the queue.
+Use the listed order (`paczki 2 1` starts with 2). Respect dependencies.
+
+Resolve each destination and base from the request or project workflow.
+Ask only about material ambiguity. Run independent tasks in parallel.
+Reserve pickup and local commits for the coordinator. Keep one package active
+locally. Leave later results in their Spaces unless explicitly selected.
+
+Before pickup, record the source Space, branch, HEAD and full index tree per
+task. Check both bases, indexes and local edits. Transfer only the chosen
+changes including tests and new files. Preserve unrelated work and source. Stop
+on unrelated staged changes, conflicting edits or uncertain scope.
+Never stash, reset, discard edits or create a temporary commit for pickup.
+
+Apply [review and acceptance](review.md) to the receiving package. Reuse
+review and checks only for a matching base and full index tree. Renew
+affected checks and review on a changed target. Show the receiving path,
+local diff and review evidence. Follow the [commit gate](../../guided-review/references/commit.md)
+before committing or advancing. On HOLD, stop the queue.
+
+- Use `pokaż 2` for preview only and `przenieś 2` for pickup without commit.
+- Pause automatic pickup on `wstrzymaj` and resume it on `wznów`.
+- After local READY, `commit` commits locally and pauses pickup. With `next`,
+  commit locally and prepare the next package in the same turn if available.
+  In manual or paused mode this authorizes just one pickup.
+
+On pickup, progress or `status`, use the batch rows above as a short queue
+in pickup order. Mark the current and next items. Distinguish local
+commit, push, PR, merge and [Herdr 2 cleanup](herdr-cleanup.md) per item.

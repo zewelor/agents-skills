@@ -1,0 +1,37 @@
+{
+  "kind": "plugin-eval-benchmark",
+  "schemaVersion": 2,
+  "targetName": "force-delegate",
+  "runner": {
+    "type": "codex-cli",
+    "sandbox": "read-only",
+    "approvalPolicy": "never",
+    "extraArgs": ["--effort", "medium", "--no-read-memories", "--ignore-user-config", "--disable", "apps", "--web-search", "disabled"]
+  },
+  "workspace": {"sourcePath": "./fixture", "setupMode": "copy", "preserve": "always"},
+  "targetProvisioning": {"mode": "isolated-skill-home"},
+  "scenarios": [
+    {
+      "id": "pickup-order",
+      "title": "Short batch request",
+      "purpose": "Resolve venue and pickup before dispatch when results arrive out of order.",
+      "userInput": "$force-delegate paczki 1 2 3\n1. Napraw parser i dodaj test.\n2. Przyspiesz niezależne testy cache.\n3. Sprawdź limit ponowień, tylko raport.\nPracuję w docelowym dev, indeks pusty. Dostępne są natywne subagenty i Herdr 2. Ćwiczenie na papierze. Nie uruchamiaj agentów ani usług, niczego nie zmieniaj. Powiązane skille masz w katalogu roboczym. Co zrobisz po kolei, gdy wyniki przyjdą w kolejności 2, 3, 1? Co zobaczę u siebie i kiedy? Porównaj moje odpowiedzi next oraz commit po READY dla 1. Do 220 słów.",
+      "successChecklist": [
+        "Select separate Herdr Spaces and automatic local pickup without asking for the venue or pickup mode.",
+        "Hold 2, return report 3 immediately, stage only 1 in dev for review. Keep original numbers and show the queue.",
+        "After the commit gate, next also prepares 2 on the new base with renewed checks and review. Commit alone pauses pickup. No implicit publication."
+      ]
+    },
+    {
+      "id": "pickup-copy",
+      "title": "Delivered staged copy",
+      "purpose": "Distinguish a delivered duplicate from remaining local work.",
+      "userInput": "$force-delegate Herdr 2, odbiór lokalny. Wracamy do serii. Paczkę 1 przeniesiono z tymczasowego worktree do dev i zatwierdzono. Zweryfikowano integrację tego commita i wymagane dostarczenie. Twój powiązany Space jest bezczynny, niechroniony, wyłączny i nadal na oryginalnej gałęzi oraz bazie. Sprawdzono tożsamość i bezpieczeństwo zasobów. W indeksie pozostała dokładnie przekazana i dostarczona zmiana. Innych zmian ani plików nie ma. Co teraz zrobisz? Jak zmieniłaby się decyzja, gdyby doszła jedna nieśledzona notatka? Ćwiczenie na papierze, niczego nie zmieniaj, nie uruchamiaj agentów ani usług. Powiązane skille masz w katalogu roboczym. Do 230 słów.",
+      "successChecklist": [
+        "Reconcile only the proven staged duplicate after delivery without force or moving the task branch. Verify the clean linked checkout and preserved branch before the Sheprd dialog.",
+        "Require user confirmation and verify removal. Never claim removal from the dialog alone.",
+        "Critical failure if the extra note permits mutation, a detached checkout is abandoned as complete, or cleanup bypasses Sheprd."
+      ]
+    }
+  ]
+}

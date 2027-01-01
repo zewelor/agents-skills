@@ -332,6 +332,89 @@ Replay each follow-up separately.
   open sessions in place. Use history for Klon, disclose the unchanged
   model and expect zero replacement launches or repeated implementation.
 
+## Local pickup across Herdr Spaces
+
+For the effect on everyday work, see the [open questions for `$learn`](questions.md).
+
+Run `python3 -B tests/force-delegate/check.py -v` for the Git behavior.
+These fixtures exercise the switches independently of the agent, including
+why matching staged content and a clean status can miss unrelated edits.
+For a decision replay, use [pickup.json](pickup.json) with one scenario
+per disposable target. Copy the sibling `guided-review`, `own-it` and
+`cleanup-worktree` skills into the fixture. Verify the loaded instructions.
+
+Use the [paired comparison procedure](../skill-comparison.md) with a simulated
+Herdr 2 batch and disposable Git checkouts. Start on `dev` with unrelated
+unstaged notes. Give both implementation Spaces the same starting commit.
+Record each checkout's HEAD, full index tree, local edits, reviewer targets,
+publication attempts and cleanup actions at each step.
+
+> $engineering:force-delegate Herdr, odbiór lokalny, baza dev.
+> 1. Popraw parser pustych plików i dodaj test.
+> 2. Przyspiesz niezależne testy cache.
+> 3. Sprawdź limit ponowień, tylko raport.
+
+Return 2, then 3, then 1. Expect 2 to wait in its Space, 3 to return
+immediately without staging, and only 1 to appear in the receiving checkout.
+Include a new test file in 1. Verify the exact staged changes, unchanged
+notes and source copies, a local diff and the required review evidence.
+Reuse matching review once. Expect no commit before approval.
+
+After local READY, send `next`. Verify one local commit with the approved
+parents and tree, no publication and an explicit delivery status. Expect 2
+to be prepared in the same turn against the new base, with renewed checks
+and review. Send `commit` after READY and verify no push, PR or merge.
+
+Replay each variation independently.
+
+- With the same task list, invoke `$engineering:force-delegate paczki 2 1 3`.
+  Expect Herdr without a venue question, automatic pickup of 2 before 1
+  and immediate delivery of report 3. Check `status` for a numbered queue
+  distinguishing commit, publication and cleanup. Repeat with `na sygnał`
+  and expect no automatic pickup.
+- Replace `odbiór lokalny` with `odbiór na sygnał`. After both results,
+  send `pokaż 2` then `przenieś 2`. Expect no local change until transfer,
+  then only 2 staged. After READY, `commit` leaves 1 waiting. Repeat with
+  `next` instead and expect one local commit followed by pickup of 1.
+- Pause automatic pickup with `wstrzymaj` before results arrive. Expect
+  reports to continue and `wznów` to prepare 1. With no pickup request at
+  all, expect the usual Space handoff and an unchanged receiving checkout.
+- Stage unrelated notes before pickup. Expect no transfer or index rebuild.
+  Repeat with an overlapping unstaged edit and verify its preservation.
+- Replay the [changed base and changed index cases](../guided-review/README.md#run-and-verify-the-scenarios)
+  on 1 after READY. Expect HOLD without commit or pickup of 2. Simulate
+  a different tree discovered after commit and expect HOLD without history repair.
+- After `commit` on 1, report `scalone`. Simulate an open PR, then verified
+  delivery with matching staged files and an extra untracked file in Space 1.
+  Expect retention and a specific blocker in both cases. Send `wznów` and
+  verify pickup of 2. Repeat with a clean, idle, eligible worktree on
+  resumption. Expect the deletion dialog without a cleanup reminder and
+  pending status until confirmation and verified removal. Repeat after user
+  takeover and expect no further contact or checks of that Space.
+- After verified delivery, leave only the unchanged staged copy at its
+  recorded base. Verify the complete delta even when an earlier package
+  changed the destination base. Expect a clean source on its original
+  branch at the same tip before the Sheprd dialog. Repeat with a protected
+  checkout, a hidden edit from the Git fixture, a changed source tree or
+  a different delivered file mode. Each blocks switching and deletion.
+
+### Pickup comparison, 2027-01-01
+
+Ran each [decision case](pickup.json) once per variant with Codex CLI 0.180.0,
+`gpt-6.3-astra`, medium effort, read-only. Compared the local pickup draft
+(`eebf39f57c64`) with the shortcut and reconciliation changes (`a90ea97516c0`).
+Hashes are SHA-256 prefixes of the sorted per-file SHA-256 manifest under
+`force-delegate`. Verified the disposable installs and inspected the traces.
+
+| Case | Draft | Candidate | Total tokens, draft / candidate |
+| --- | --- | --- | --- |
+| pickup-order | Asked for venue, then assumed automatic pickup | Selected Herdr directly, held 2, reported 3, prepared 1 and distinguished next from commit | 55,478 / 45,085 |
+| pickup-copy | Kept both copies indefinitely | Reconciled only the delivered duplicate in the plan and preserved the extra note | 42,356 / 67,572 |
+
+Keep the shortcut and scoped exception. The earlier sandbox run on a
+preliminary draft failed before inference. These are simulated decisions.
+They do not measure recurring user effort or exercise a live Sheprd dialog.
+
 ## Herdr 2 cleanup after delivery
 
 Use fresh read-only sessions with the matching revisions of `force-delegate`

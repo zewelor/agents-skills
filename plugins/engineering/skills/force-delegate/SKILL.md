@@ -25,9 +25,10 @@ after `READY` and recheck the package before committing.
 ## Choose where agents run
 
 For a Herdr diff view alone, open it and stop without questions or dispatch.
+Treat `paczki 1 2 …` as selecting Herdr Spaces and automatic local pickup.
 
-Honor the user's choice of native subagents or named Herdr spaces. If both are
-available and the choice matters for this task, ask once before dispatching.
+Honor the selected mode. If neither was chosen, both are available and
+the choice matters, ask once before dispatching.
 Use Codex's structured question tool (`request_user_input` or
 `request_user_input_async`) when available, or ask in chat. Offer native
 subagents and named Herdr spaces in the user's language. Recommend named
